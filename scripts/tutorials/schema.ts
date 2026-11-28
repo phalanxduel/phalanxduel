@@ -51,6 +51,7 @@ const TutorialActionSchema = z.object({
     'selectAttack',
     'reinforce',
     'joinOpponent',
+    'prepareCombatColumn',
     'watchMatch',
     'reconnect',
     'finishMatch',
@@ -62,6 +63,14 @@ const TutorialActionSchema = z.object({
   selector: z.string().optional(),
   value: z.string().optional(),
   urlPath: z.string().optional(),
+  seat: z.literal('opponent').optional(),
+  cards: z
+    .object({
+      attacker: z.string().regex(/^[2-9TJQKA][♠♣♦♥]$/u),
+      front: z.string().regex(/^[2-9TJQKA][♠♣♦♥]$/u),
+      back: z.string().regex(/^[2-9TJQKA][♠♣♦♥]$/u),
+    })
+    .optional(),
 });
 
 export const TutorialCueStepSchema = TutorialActionSchema.partial({ action: true }).extend({
@@ -70,6 +79,13 @@ export const TutorialCueStepSchema = TutorialActionSchema.partial({ action: true
   setup: z.array(TutorialActionSchema).optional(),
   actions: z.array(TutorialActionSchema).min(1).optional(),
   focus: z.array(z.string().min(1)).min(1).optional(),
+  framing: z.literal('focus').optional(),
+  onScreen: z
+    .string()
+    .min(1)
+    .max(28)
+    .regex(/^[^\r\n]+$/u)
+    .optional(),
   expect: z.string().min(1).optional(),
   holdMs: z.number().int().min(500).default(2500),
 });

@@ -7,74 +7,136 @@
   "format": "9:16",
   "targetDurationSec": 20,
   "mode": "classic",
-  "startingLp": 30,
-  "seed": 42003,
-  "botTier": "grunt",
+  "startingLp": 40,
+  "seed": 75,
   "cardSkinId": "obsidian-heraldry",
   "playerName": "TutorialHost",
   "tags": ["Phalanx Duel", "Combat Cascade", "Card Game Rules", "Tutorial", "Shorts"],
   "summary": "See how column combat cascades in Phalanx Duel: front-rank attackers strike the opposing front card, excess damage spills into the back card, and any remaining overkill can reach enemy Life Points.",
   "cues": [
     {
-      "id": "enter-combat",
-      "label": "Line up a column",
-      "actions": [
-        {
-          "action": "selectAttack",
-          "selector": "[data-testid=\"opponent-battlefield\"] .valid-target[data-preview-rules~=\"PD-RULE-020\"]:is([data-preview-rules~=\"PD-RULE-064\"],[data-preview-rules~=\"PD-RULE-023\"],[data-preview-rules~=\"PD-RULE-024\"])"
-        }
-      ],
-      "expect": "[data-testid=\"opponent-battlefield\"] .valid-target[data-preview-rules~=\"PD-RULE-020\"]:is([data-preview-rules~=\"PD-RULE-064\"],[data-preview-rules~=\"PD-RULE-023\"],[data-preview-rules~=\"PD-RULE-024\"])",
-      "focus": [
-        "[data-testid=\"player-battlefield\"] .selected",
-        "[data-testid=\"opponent-battlefield\"] .valid-target[data-preview-rules~=\"PD-RULE-020\"]:is([data-preview-rules~=\"PD-RULE-064\"],[data-preview-rules~=\"PD-RULE-023\"],[data-preview-rules~=\"PD-RULE-024\"])"
-      ],
-      "holdMs": 2200,
+      "id": "line-up",
+      "label": "Identify all three cards in column one",
       "setup": [
         {
           "action": "goto",
           "urlPath": "/"
         },
         {
-          "action": "quickStart",
-          "selector": "lobby-bot-btn-med"
+          "action": "fill",
+          "selector": "[data-testid=\"lobby-name-input\"]",
+          "value": "TutorialHost"
         },
         {
           "action": "click",
-          "selector": "[data-testid=\"quick-deploy-aggressive\"]"
+          "selector": "[data-testid=\"advanced-options-toggle\"]"
         },
         {
-          "action": "waitForSelector",
-          "selector": "[data-testid=\"player-battlefield\"] .attack-playable"
+          "action": "select",
+          "selector": "[data-testid=\"lobby-damage-mode\"]",
+          "value": "classic"
+        },
+        {
+          "action": "fill",
+          "selector": "[data-testid=\"lobby-starting-lp\"]",
+          "value": "40"
+        },
+        {
+          "action": "click",
+          "selector": "[data-testid=\"lobby-create-btn\"]"
+        },
+        {
+          "action": "prepareCombatColumn",
+          "cards": {
+            "attacker": "T♥",
+            "front": "3♣",
+            "back": "4♣"
+          }
         }
-      ]
-    },
-    {
-      "id": "column-overflow",
-      "label": "Resolve the attack",
+      ],
       "actions": [
         {
           "action": "click",
-          "selector": "[data-testid=\"opponent-battlefield\"] .valid-target[data-preview-rules~=\"PD-RULE-020\"]:is([data-preview-rules~=\"PD-RULE-064\"],[data-preview-rules~=\"PD-RULE-023\"],[data-preview-rules~=\"PD-RULE-024\"])"
+          "selector": "[data-testid=\"player-cell-r0-c0\"][data-card-suit=\"hearts\"]:has(.phx-card-rank:text-is(\"T\")).attack-playable"
+        },
+        {
+          "action": "highlight",
+          "selector": "[data-testid=\"sidebar-stats\"]"
         }
       ],
-      "expect": "[data-attack-owner=\"player\"] [data-testid=\"combat-math-log\"]",
-      "focus": ["[data-testid=\"opponent-battlefield\"]", "[data-testid=\"opponent-stats\"]"],
-      "holdMs": 2200
+      "expect": "[data-testid=\"game-layout\"][data-damage-mode=\"classic\"]:has([data-testid=\"opponent-cell-r0-c0\"][data-card-suit=\"clubs\"]:has(.phx-card-rank:text-is(\"3\")).valid-target[data-preview-rules~=\"PD-RULE-020\"][data-preview-rules~=\"PD-RULE-064\"]):has([data-testid=\"opponent-cell-r1-c0\"][data-card-suit=\"clubs\"]:has(.phx-card-rank:text-is(\"4\")))",
+      "focus": [
+        "[data-testid=\"player-cell-r0-c0\"]",
+        "[data-testid=\"opponent-cell-r0-c0\"]",
+        "[data-testid=\"opponent-cell-r1-c0\"]"
+      ],
+      "framing": "focus",
+      "holdMs": 2500,
+      "onScreen": "Follow column one"
     },
     {
-      "id": "classic-reset",
-      "label": "Read the resolution",
+      "id": "resolve",
+      "label": "Resolve the attack in column one",
       "actions": [
         {
           "action": "click",
-          "selector": "[data-attack-owner=\"player\"] [data-testid=\"combat-math-log\"] button:text-is(\"ANALYST\")"
+          "selector": "[data-testid=\"opponent-cell-r0-c0\"][data-card-suit=\"clubs\"]:has(.phx-card-rank:text-is(\"3\")).valid-target[data-preview-rules~=\"PD-RULE-020\"][data-preview-rules~=\"PD-RULE-064\"]"
         }
       ],
-      "expect": "[data-attack-owner=\"player\"] [data-testid=\"combat-math-log\"][data-mode=\"analyst\"]:has([data-rule-id=\"PD-RULE-020\"])",
-      "focus": ["[data-attack-owner=\"player\"] [data-testid=\"combat-math-log\"]"],
-      "holdMs": 2200
+      "expect": "[data-testid=\"game-layout\"][data-damage-mode=\"classic\"]:has([data-testid=\"opponent-cell-r0-c0\"][data-state=\"empty\"]):has([data-testid=\"opponent-cell-r1-c0\"][data-state=\"empty\"]):has([data-attack-owner=\"player\"]:has(> span:text-is(\"T1\")):has-text(\"T♥ ATK COL 1\")):has([data-testid=\"opponent-stats\"][data-lp=\"37\"])",
+      "focus": [
+        "[data-testid=\"player-cell-r0-c0\"]",
+        "[data-testid=\"opponent-cell-r0-c0\"]",
+        "[data-testid=\"opponent-cell-r1-c0\"]"
+      ],
+      "framing": "focus",
+      "holdMs": 2500,
+      "onScreen": "Front → back → player"
+    },
+    {
+      "id": "arithmetic",
+      "label": "Read the decisive combat equations",
+      "setup": [
+        {
+          "action": "click",
+          "selector": "[data-attack-owner=\"player\"]:has(> span:text-is(\"T1\")):has-text(\"T♥ ATK COL 1\") [data-testid=\"combat-math-log\"] button:text-is(\"ANALYST\")"
+        },
+        {
+          "action": "highlight",
+          "selector": "[data-attack-owner=\"player\"]:has(> span:text-is(\"T1\")):has-text(\"T♥ ATK COL 1\") [data-testid=\"combat-math-log\"] .combat-math-equation:has-text(\"Carryover = 7 − 4 = 3\")"
+        }
+      ],
+      "actions": [
+        {
+          "action": "hold"
+        }
+      ],
+      "expect": "[data-testid=\"game-layout\"][data-damage-mode=\"classic\"]:has([data-testid=\"opponent-cell-r0-c0\"][data-state=\"empty\"]):has([data-testid=\"opponent-cell-r1-c0\"][data-state=\"empty\"]):has([data-attack-owner=\"player\"]:has(> span:text-is(\"T1\")):has-text(\"T♥ ATK COL 1\") [data-testid=\"combat-math-log\"][data-mode=\"analyst\"]:has([data-rule-id=\"PD-RULE-020\"]):has([data-rule-id=\"PD-RULE-064\"])):has([data-testid=\"opponent-stats\"][data-lp=\"37\"])",
+      "focus": [
+        "[data-attack-owner=\"player\"]:has(> span:text-is(\"T1\")):has-text(\"T♥ ATK COL 1\") [data-testid=\"combat-math-log\"] .combat-math-equation:has-text(\"Carryover = 10 − 3 = 7\")",
+        "[data-attack-owner=\"player\"]:has(> span:text-is(\"T1\")):has-text(\"T♥ ATK COL 1\") [data-testid=\"combat-math-log\"] .combat-math-equation:has-text(\"Carryover = 7 − 4 = 3\")"
+      ],
+      "framing": "focus",
+      "holdMs": 2500,
+      "onScreen": "10 → 7 → 3"
+    },
+    {
+      "id": "outcome",
+      "label": "Read the life-point result in column one",
+      "actions": [
+        {
+          "action": "hold"
+        }
+      ],
+      "expect": "[data-testid=\"game-layout\"][data-damage-mode=\"classic\"]:has([data-testid=\"opponent-cell-r0-c0\"][data-state=\"empty\"]):has([data-testid=\"opponent-cell-r1-c0\"][data-state=\"empty\"]):has([data-attack-owner=\"player\"]:has(> span:text-is(\"T1\")):has-text(\"T♥ ATK COL 1\") [data-testid=\"combat-math-log\"][data-mode=\"analyst\"]:has([data-rule-id=\"PD-RULE-020\"]):has([data-rule-id=\"PD-RULE-064\"])):has([data-testid=\"opponent-stats\"][data-lp=\"37\"])",
+      "focus": [
+        "[data-testid=\"sidebar-stats\"] .phx-stats-row:has(.phx-label:text-is(\"HOSTILE\")) .phx-val:text-is(\"37 LP\")"
+      ],
+      "framing": "focus",
+      "holdMs": 2500,
+      "onScreen": "Opponent LP 40 → 37"
     }
   ],
-  "companionUrl": "https://phalanxduel.com/learn/rules/"
+  "companionUrl": "https://phalanxduel.com/learn/rules/",
+  "requiredRuleIds": ["PD-RULE-020", "PD-RULE-064"]
 }

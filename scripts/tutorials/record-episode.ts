@@ -22,6 +22,10 @@ const passiveOverlay =
   '.phx-modal-overlay, .cinematic-modal, .cinematic-overlay, .pz-splash-overlay, .nr-overlay, .help-overlay';
 const uiError = '.error-banner, .toast-error';
 
+interface TutorialSeats {
+  opponent?: Page;
+}
+
 function isAllowedCaptureHost(hostname: string): boolean {
   return (
     hostname === '127.0.0.1' ||
@@ -47,6 +51,67 @@ async function open(page: Page, url: URL): Promise<void> {
   }
 }
 
+async function joinOpponent(page: Page, bot: GameAutomator, baseUrl: string): Promise<Page> {
+  const code = await bot.getWaitingMatchId();
+  const browser = page.context().browser();
+  if (!browser) throw new Error('No browser for the second player');
+  const guest = await browser.newPage({ viewport: page.viewportSize() });
+  const guestBot = new GameAutomator(guest, { hoverDelayMs: 280 });
+  await open(guest, new URL('/', baseUrl));
+  await guestBot.enterGuestOperativeId('TutorialRival');
+  const invite = new URL('/', baseUrl);
+  invite.searchParams.set('action', 'join');
+  invite.searchParams.set('match', code);
+  await guest.goto(invite.toString(), { waitUntil: 'domcontentloaded' });
+  await expect(page.locator(arena)).toBeVisible();
+  return guest;
+}
+
+async function deployTutorialColumn(
+  page: Page,
+  guest: Page,
+  cards: NonNullable<TutorialAction['cards']>,
+): Promise<void> {
+  const firstPlays = await Promise.race(
+    [page, guest].map((seat) =>
+      seat
+        .locator(`${hand}.playable`)
+        .first()
+        .waitFor()
+        .then(() => seat),
+    ),
+  );
+  const local = {
+    page,
+    bot: new GameAutomator(page, { hoverDelayMs: 200 }),
+    cards: [cards.attacker],
+  };
+  const remote = {
+    page: guest,
+    bot: new GameAutomator(guest, { hoverDelayMs: 200 }),
+    cards: [cards.front, cards.back],
+  };
+  const seats = firstPlays === page ? [local, remote] : [remote, local];
+  for (let col = 0; col < 4; col++) {
+    for (let row = 0; row < 2; row++) {
+      for (const seat of seats) {
+        const card = col === 0 ? seat.cards[row] : undefined;
+        const source = card
+          ? `${hand}.playable:has(.phx-card-rank:text-is("${card[0]}")):has(.phx-card-suit:text-is("${card[1]}"))`
+          : `${hand}.playable`;
+        const cardInHand = seat.page.locator(source).first();
+        await expect(cardInHand).toBeVisible();
+        const cardId = await cardInHand.getAttribute('data-id');
+        const destination = seat.page.getByTestId(`player-cell-r${row}-c${col}`);
+        await seat.bot.clickTarget(cardInHand);
+        await expect(destination).toHaveClass(/\bvalid-target\b/);
+        await seat.bot.clickTarget(destination);
+        await expect(destination).toHaveAttribute('data-id', cardId ?? '');
+      }
+    }
+  }
+}
+
 async function runAction(
   page: Page,
   bot: GameAutomator,
@@ -54,6 +119,7 @@ async function runAction(
   baseUrl: string,
   spec: TutorialEpisodeScenario,
   terminal: TutorialTerminal,
+  seats: TutorialSeats,
 ): Promise<void> {
   const target = page.locator(step.selector ?? 'body').first();
   switch (step.action) {
@@ -61,10 +127,10 @@ async function runAction(
       const url = new URL(step.urlPath ?? '/', baseUrl);
       if (url.origin !== new URL(baseUrl).origin)
         throw new Error('Capture URL must stay same-origin');
-      if (step.value === 'fresh') {
+      if (step.value === 'fresh' && new URL(page.url()).origin === url.origin) {
         await page.evaluate(() => sessionStorage.removeItem('phalanx_session'));
       }
-      if (url.pathname === '/') {
+      if (url.pathname === '/' && !url.searchParams.has('seed')) {
         url.searchParams.set('seed', String(spec.seed));
       }
       await open(page, url);
@@ -149,18 +215,9 @@ async function runAction(
       await bot.reinforceFirst();
       break;
     case 'joinOpponent': {
-      const code = await bot.getWaitingMatchId();
-      const browser = page.context().browser();
-      if (!browser) throw new Error('No browser for the second player');
-      const guest = await browser.newPage({ viewport: page.viewportSize() });
+      const guest = await joinOpponent(page, bot, baseUrl);
+      seats.opponent = guest;
       const guestBot = new GameAutomator(guest, { hoverDelayMs: 280 });
-      await open(guest, new URL('/', baseUrl));
-      await guestBot.enterGuestOperativeId('TutorialRival');
-      const invite = new URL('/', baseUrl);
-      invite.searchParams.set('action', 'join');
-      invite.searchParams.set('match', code);
-      await guest.goto(invite.toString(), { waitUntil: 'domcontentloaded' });
-      await expect(page.locator(arena)).toBeVisible();
       if (step.value === 'ensurePlayerTurn') {
         const localCard = page.locator(`${hand}.playable`).first();
         const remoteCard = guest.locator(`${hand}.playable`).first();
@@ -170,6 +227,14 @@ async function runAction(
         ]);
         if (!localStarts) await guestBot.deployFirstCard();
       }
+      break;
+    }
+    case 'prepareCombatColumn': {
+      if (!step.cards)
+        throw new Error('prepareCombatColumn requires an attacker, front and back card');
+      const guest = await joinOpponent(page, bot, baseUrl);
+      seats.opponent = guest;
+      await deployTutorialColumn(page, guest, step.cards);
       break;
     }
     case 'watchMatch': {
@@ -323,16 +388,24 @@ async function main(): Promise<void> {
     });
     const startedAt = performance.now();
     const phases = [];
+    const seats: TutorialSeats = {};
+    const perform = async (step: TutorialAction) => {
+      const targetPage = step.seat === 'opponent' ? seats.opponent : page;
+      if (!targetPage) throw new Error('The opponent must join before taking a tutorial action');
+      const targetBot =
+        targetPage === page ? bot : new GameAutomator(targetPage, { hoverDelayMs: 280 });
+      await runAction(targetPage, targetBot, step, values['base-url'], spec, terminal, seats);
+    };
     for (const cue of spec.cues) {
       console.log(`[tutorial:record] ${spec.id}/${cue.id}`);
       const actions = cue.actions ?? [{ ...cue, action: cue.action ?? 'hold' }];
       try {
         for (const step of cue.setup ?? []) {
-          await runAction(page, bot, step, values['base-url'], spec, terminal);
+          await perform(step);
         }
         let startMs = Math.round(performance.now() - startedAt);
         for (const step of actions) {
-          await runAction(page, bot, step, values['base-url'], spec, terminal);
+          await perform(step);
           if (
             step.action === 'reachPosition' ||
             step.action === 'goto' ||
@@ -392,6 +465,7 @@ async function main(): Promise<void> {
           endMs: Math.round(performance.now() - startedAt),
           keyframe,
           focus,
+          framing: cue.framing,
           telemetry,
         });
         // Keep an unedited handle so the next navigation cannot enter this shot's last frame.

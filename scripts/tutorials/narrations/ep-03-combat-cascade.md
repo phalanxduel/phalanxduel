@@ -8,11 +8,14 @@ pronunciation:
   LP: life points
 ---
 
-<!-- cue:enter-combat -->
-Select a front card to read the matching enemy lane. The preview highlights the target before you commit.
+<!-- cue:line-up -->
+Follow column one. The ten of hearts attacks the three of clubs in front, with the four of clubs behind it.
 
-<!-- cue:column-overflow -->
-Watch the front defender fall. Damage that gets through that first card can reach the back card or the enemy player.
+<!-- cue:resolve -->
+Watch column one. The ten of hearts takes out the three in front, then the four behind it.
 
-<!-- cue:classic-reset -->
-Open Analyst to follow the subtraction in order. The engagement log keeps the arithmetic for this attack.
+<!-- cue:arithmetic -->
+The log shows the two subtractions. Ten minus three leaves seven. Seven minus four leaves three.
+
+<!-- cue:outcome -->
+Both defenders are gone. The last three damage hits player life points, dropping the total from forty to thirty-seven.

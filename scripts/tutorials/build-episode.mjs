@@ -118,6 +118,9 @@ async function main() {
 
   const footage = JSON.parse(await readFile(footagePath, 'utf8'));
   const { pronunciation, cues } = parseNarrationMd(await readFile(narrationPath, 'utf8'));
+  const scenarioPath = resolve(here, 'scenarios', `${episodeId}.json`);
+  const scenario = existsSync(scenarioPath) ? JSON.parse(await readFile(scenarioPath, 'utf8')) : {};
+  const onScreenByCue = new Map(scenario.cues?.map(({ id, onScreen }) => [id, onScreen]));
   const workDir = join(artifactDir, 'build');
   const outDir = resolve(repoRoot, values['output-dir']);
   await rm(workDir, { recursive: true, force: true });
@@ -160,7 +163,16 @@ async function main() {
     const fit = `scale=${W - 96}:${Math.round(H * 0.61)}:force_original_aspect_ratio=decrease`;
     const place = 'overlay=(W-w)/2:(H-h)*0.42';
     const focusAt = Math.max(0, ((phase.resultMs ?? phase.startMs) - phase.startMs) / 1000);
-    const useContext = Boolean(focus) && focusAt > 0.4;
+    const useContext = Boolean(focus) && phase.framing !== 'focus' && focusAt > 0.4;
+    const onScreen = onScreenByCue.get(phase.phase);
+    let titleFilter = '';
+    if (onScreen && footage.format === '9:16') {
+      const titleFile = `title-${tag}.txt`;
+      await writeFile(join(workDir, titleFile), onScreen);
+      titleFilter =
+        `,drawtext=font=Helvetica:textfile=${titleFile}:expansion=none:` +
+        'fontsize=62:fontcolor=white:x=(w-tw)/2:y=142:box=1:boxborderw=20:boxcolor=0x111722';
+    }
     const portrait = [
       `[0:v]${base},split=${useContext ? '3[background][foreground][wide]' : '2[background][foreground]'}`,
       `[background]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,boxblur=15:2,eq=brightness=-0.22,scale=${W}:${H}[bg]`,
@@ -169,9 +181,9 @@ async function main() {
         ? [
             `[wide]${fit}[context]`,
             `[bg][context]${place}:enable='lt(t,${focusAt.toFixed(3)})'[framed]`,
-            `[framed][fg]${place}:enable='gte(t,${focusAt.toFixed(3)})',setsar=1,format=yuv420p`,
+            `[framed][fg]${place}:enable='gte(t,${focusAt.toFixed(3)})',setsar=1,format=yuv420p${titleFilter}`,
           ]
-        : [`[bg][fg]${place},setsar=1,format=yuv420p`]),
+        : [`[bg][fg]${place},setsar=1,format=yuv420p${titleFilter}`]),
     ];
     const videoFilter =
       footage.format === '9:16'
@@ -187,47 +199,51 @@ async function main() {
           ];
     const af = `adelay=${Math.round(LEAD_SEC * 1000)}|${Math.round(LEAD_SEC * 1000)},apad=whole_dur=${targetDur.toFixed(3)}`;
 
-    await exec('ffmpeg', [
-      '-y',
-      '-ss',
-      clipStart.toFixed(3),
-      '-t',
-      clipDur.toFixed(3),
-      '-i',
-      footage.file,
-      '-i',
-      wavPath,
-      ...videoFilter,
-      '-af',
-      af,
-      '-t',
-      targetDur.toFixed(3),
-      '-c:v',
-      'libx264',
-      '-preset',
-      'veryfast',
-      '-crf',
-      '20',
-      '-pix_fmt',
-      'yuv420p',
-      '-g',
-      String(FPS),
-      '-bf',
-      '0',
-      '-video_track_timescale',
-      '90000',
-      '-x264-params',
-      'repeat-headers=1',
-      '-c:a',
-      'aac',
-      '-b:a',
-      '192k',
-      '-ar',
-      '48000',
-      '-ac',
-      '2',
-      segPath,
-    ]);
+    await exec(
+      'ffmpeg',
+      [
+        '-y',
+        '-ss',
+        clipStart.toFixed(3),
+        '-t',
+        clipDur.toFixed(3),
+        '-i',
+        footage.file,
+        '-i',
+        wavPath,
+        ...videoFilter,
+        '-af',
+        af,
+        '-t',
+        targetDur.toFixed(3),
+        '-c:v',
+        'libx264',
+        '-preset',
+        'veryfast',
+        '-crf',
+        '20',
+        '-pix_fmt',
+        'yuv420p',
+        '-g',
+        String(FPS),
+        '-bf',
+        '0',
+        '-video_track_timescale',
+        '90000',
+        '-x264-params',
+        'repeat-headers=1',
+        '-c:a',
+        'aac',
+        '-b:a',
+        '192k',
+        '-ar',
+        '48000',
+        '-ac',
+        '2',
+        segPath,
+      ],
+      { cwd: workDir },
+    );
 
     segPaths.push(segPath);
     vttLines.push(
