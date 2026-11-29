@@ -8,57 +8,135 @@
   "targetDurationSec": 24,
   "mode": "classic",
   "startingLp": 40,
-  "seed": 42026,
-  "botTier": "grunt",
+  "seed": 150,
   "cardSkinId": "dual-loop",
   "playerName": "TutorialHost",
   "companionUrl": "https://phalanxduel.com/mastery/mastery/",
   "tags": ["Phalanx Duel", "Diamonds", "Suit Rules", "Defense", "Tutorial", "Shorts"],
   "summary": "Meet Diamonds: the Card-Boundary Shield that absorbs carryover before an attacking Club can double it.",
-  "requiredRuleIds": ["PD-RULE-023"],
+  "requiredRuleIds": ["PD-RULE-023", "PD-RULE-024"],
   "cues": [
     {
-      "id": "diamonds-role",
-      "label": "Line up a strike into a Diamond shield (PD-RULE-023)",
+      "id": "line-up",
+      "label": "Identify all three cards in column one",
       "setup": [
-        { "action": "goto", "urlPath": "/" },
-        { "action": "quickStart", "selector": "lobby-bot-btn-med" },
-        { "action": "click", "selector": "[data-testid=\"quick-deploy-aggressive\"]" },
         {
-          "action": "waitForSelector",
-          "selector": "[data-testid=\"player-battlefield\"] .attack-playable"
-        }
-      ],
-      "actions": [
+          "action": "goto",
+          "urlPath": "/"
+        },
         {
-          "action": "selectAttack",
-          "selector": "[data-testid=\"opponent-battlefield\"] .valid-target[data-preview-rules~=\"PD-RULE-023\"]",
-          "value": "searchTurns"
-        }
-      ],
-      "expect": "[data-testid=\"opponent-battlefield\"] .valid-target[data-preview-rules~=\"PD-RULE-023\"]",
-      "focus": [
-        "[data-testid=\"player-battlefield\"] .selected",
-        "[data-testid=\"opponent-battlefield\"] .valid-target[data-preview-rules~=\"PD-RULE-023\"]"
-      ],
-      "holdMs": 2400
-    },
-    {
-      "id": "diamonds-shield",
-      "label": "Inspect Diamond Card-to-Card shield math",
-      "actions": [
-        {
-          "action": "click",
-          "selector": "[data-testid=\"opponent-battlefield\"] .valid-target[data-preview-rules~=\"PD-RULE-023\"]"
+          "action": "fill",
+          "selector": "[data-testid=\"lobby-name-input\"]",
+          "value": "TutorialHost"
         },
         {
           "action": "click",
-          "selector": "[data-attack-owner=\"player\"] [data-testid=\"combat-math-log\"] button:text-is(\"ANALYST\")"
+          "selector": "[data-testid=\"advanced-options-toggle\"]"
+        },
+        {
+          "action": "select",
+          "selector": "[data-testid=\"lobby-damage-mode\"]",
+          "value": "classic"
+        },
+        {
+          "action": "fill",
+          "selector": "[data-testid=\"lobby-starting-lp\"]",
+          "value": "40"
+        },
+        {
+          "action": "click",
+          "selector": "[data-testid=\"lobby-create-btn\"]"
+        },
+        {
+          "action": "prepareCombatColumn",
+          "cards": {
+            "attacker": "T♣",
+            "front": "3♦",
+            "back": "8♠"
+          }
         }
       ],
-      "expect": "[data-attack-owner=\"player\"] [data-testid=\"combat-math-log\"][data-mode=\"analyst\"]:has([data-rule-id=\"PD-RULE-023\"])",
-      "focus": ["[data-attack-owner=\"player\"] [data-testid=\"combat-math-log\"]"],
-      "holdMs": 2600
+      "actions": [
+        {
+          "action": "click",
+          "selector": "[data-testid=\"player-cell-r0-c0\"][data-card-suit=\"clubs\"]:has(.phx-card-rank:text-is(\"T\")).attack-playable"
+        },
+        {
+          "action": "highlight",
+          "selector": "[data-testid=\"sidebar-stats\"]"
+        }
+      ],
+      "expect": "[data-testid=\"game-layout\"][data-damage-mode=\"classic\"]:has([data-testid=\"opponent-cell-r0-c0\"][data-card-suit=\"diamonds\"]:has(.phx-card-rank:text-is(\"3\")).valid-target[data-preview-rules~=\"PD-RULE-023\"][data-preview-rules~=\"PD-RULE-024\"]):has([data-testid=\"opponent-cell-r1-c0\"][data-card-suit=\"spades\"]:has(.phx-card-rank:text-is(\"8\")))",
+      "focus": [
+        "[data-testid=\"player-cell-r0-c0\"]",
+        "[data-testid=\"opponent-cell-r0-c0\"]",
+        "[data-testid=\"opponent-cell-r1-c0\"]"
+      ],
+      "framing": "focus",
+      "holdMs": 2500,
+      "onScreen": "Diamond in front"
+    },
+    {
+      "id": "resolve",
+      "label": "Resolve the attack in column one",
+      "actions": [
+        {
+          "action": "click",
+          "selector": "[data-testid=\"opponent-cell-r0-c0\"][data-card-suit=\"diamonds\"]:has(.phx-card-rank:text-is(\"3\")).valid-target[data-preview-rules~=\"PD-RULE-023\"][data-preview-rules~=\"PD-RULE-024\"]"
+        }
+      ],
+      "expect": "[data-testid=\"game-layout\"][data-damage-mode=\"classic\"]:has([data-testid=\"opponent-cell-r0-c0\"][data-state=\"empty\"]):has([data-testid=\"opponent-cell-r1-c0\"][data-state=\"empty\"]):has([data-attack-owner=\"player\"]:has(> span:text-is(\"T1\")):has-text(\"T♣ ATK COL 1\")):has([data-testid=\"opponent-stats\"][data-lp=\"40\"])",
+      "focus": [
+        "[data-testid=\"player-cell-r0-c0\"]",
+        "[data-testid=\"opponent-cell-r0-c0\"]",
+        "[data-testid=\"opponent-cell-r1-c0\"]"
+      ],
+      "framing": "focus",
+      "holdMs": 2500,
+      "onScreen": "Front card → back card"
+    },
+    {
+      "id": "arithmetic",
+      "label": "Read the decisive combat equations",
+      "setup": [
+        {
+          "action": "click",
+          "selector": "[data-attack-owner=\"player\"]:has(> span:text-is(\"T1\")):has-text(\"T♣ ATK COL 1\") [data-testid=\"combat-math-log\"] button:text-is(\"ANALYST\")"
+        },
+        {
+          "action": "highlight",
+          "selector": "[data-attack-owner=\"player\"]:has(> span:text-is(\"T1\")):has-text(\"T♣ ATK COL 1\") [data-testid=\"combat-math-log\"] .combat-math-equation:has-text(\"Carryover After Weapon = 4 × 2 = 8\")"
+        }
+      ],
+      "actions": [
+        {
+          "action": "hold"
+        }
+      ],
+      "expect": "[data-testid=\"game-layout\"][data-damage-mode=\"classic\"]:has([data-testid=\"opponent-cell-r0-c0\"][data-state=\"empty\"]):has([data-testid=\"opponent-cell-r1-c0\"][data-state=\"empty\"]):has([data-attack-owner=\"player\"]:has(> span:text-is(\"T1\")):has-text(\"T♣ ATK COL 1\") [data-testid=\"combat-math-log\"][data-mode=\"analyst\"]:has([data-rule-id=\"PD-RULE-023\"]):has([data-rule-id=\"PD-RULE-024\"])):has([data-testid=\"opponent-stats\"][data-lp=\"40\"])",
+      "focus": [
+        "[data-attack-owner=\"player\"]:has(> span:text-is(\"T1\")):has-text(\"T♣ ATK COL 1\") [data-testid=\"combat-math-log\"] .combat-math-equation:has-text(\"Carryover After Shield = 7 − 3 = 4\")",
+        "[data-attack-owner=\"player\"]:has(> span:text-is(\"T1\")):has-text(\"T♣ ATK COL 1\") [data-testid=\"combat-math-log\"] .combat-math-equation:has-text(\"Carryover After Weapon = 4 × 2 = 8\")"
+      ],
+      "framing": "focus",
+      "holdMs": 2500,
+      "onScreen": "(7 − 3) × 2 = 8"
+    },
+    {
+      "id": "outcome",
+      "label": "Read the life-point result in column one",
+      "actions": [
+        {
+          "action": "hold"
+        }
+      ],
+      "expect": "[data-testid=\"game-layout\"][data-damage-mode=\"classic\"]:has([data-testid=\"opponent-cell-r0-c0\"][data-state=\"empty\"]):has([data-testid=\"opponent-cell-r1-c0\"][data-state=\"empty\"]):has([data-attack-owner=\"player\"]:has(> span:text-is(\"T1\")):has-text(\"T♣ ATK COL 1\") [data-testid=\"combat-math-log\"][data-mode=\"analyst\"]:has([data-rule-id=\"PD-RULE-023\"]):has([data-rule-id=\"PD-RULE-024\"])):has([data-testid=\"opponent-stats\"][data-lp=\"40\"])",
+      "focus": [
+        "[data-testid=\"sidebar-stats\"] .phx-stats-row:has(.phx-label:text-is(\"HOSTILE\")) .phx-val:text-is(\"40 LP\")"
+      ],
+      "framing": "focus",
+      "holdMs": 2500,
+      "onScreen": "Opponent LP stays at 40"
     }
   ]
 }

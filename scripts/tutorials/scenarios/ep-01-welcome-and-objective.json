@@ -5,7 +5,7 @@
   "episodeNumber": 1,
   "title": "Phalanx Duel in One Match Opening",
   "format": "9:16",
-  "targetDurationSec": 25,
+  "targetDurationSec": 31,
   "mode": "classic",
   "startingLp": 12,
   "seed": 42001,
@@ -16,50 +16,120 @@
   "summary": "Deploy a card, finish a formation, attack a column, and read the result.",
   "cues": [
     {
-      "id": "first-deploy",
-      "label": "Put a card on the battlefield",
+      "id": "choose-card",
+      "label": "Select one card from your hand",
       "actions": [
         {
-          "action": "deployFirstCard"
+          "action": "click",
+          "selector": "[data-testid^=\"hand-card-\"].playable"
+        },
+        {
+          "action": "highlight",
+          "selector": "[data-testid=\"sidebar-stats\"]"
         }
       ],
-      "expect": "[data-testid=\"player-battlefield\"] [data-row=\"0\"].occupied",
-      "focus": ["[data-testid=\"player-battlefield\"]", "[data-testid=\"hand\"]"],
-      "holdMs": 2200,
+      "expect": "[data-testid=\"player-cell-r0-c0\"].valid-target",
+      "focus": ["[data-testid^=\"hand-card-\"][data-state=\"selected\"]"],
+      "framing": "focus",
+      "onScreen": "1 · Choose a card",
+      "holdMs": 2100,
       "setup": [
         {
           "action": "goto",
           "urlPath": "/"
         },
         {
-          "action": "quickStart"
+          "action": "quickStart",
+          "selector": "lobby-bot-btn-med"
         }
       ]
     },
     {
-      "id": "board-overview",
-      "label": "Finish your formation",
+      "id": "place-card",
+      "label": "Place it at the front of column one",
+      "actions": [
+        {
+          "action": "click",
+          "selector": "[data-testid=\"player-cell-r0-c0\"].valid-target"
+        }
+      ],
+      "expect": "[data-testid=\"player-cell-r0-c0\"].occupied",
+      "focus": ["[data-testid=\"player-cell-r0-c0\"]", "[data-testid=\"player-cell-r1-c0\"]"],
+      "framing": "focus",
+      "onScreen": "2 · Place it in front",
+      "holdMs": 2100
+    },
+    {
+      "id": "choose-preset",
+      "label": "Find the Aggressive preset",
+      "actions": [
+        {
+          "action": "highlight",
+          "selector": "[data-testid=\"quick-deploy-aggressive\"]"
+        }
+      ],
+      "expect": "[data-testid=\"quick-deploy-aggressive\"]",
+      "focus": ["[data-testid=\"quick-deploy-aggressive\"]"],
+      "framing": "focus",
+      "onScreen": "Quick Deploy · Aggressive",
+      "holdMs": 2100
+    },
+    {
+      "id": "finish-formation",
+      "label": "Open combat with both formations",
       "actions": [
         {
           "action": "click",
           "selector": "[data-testid=\"quick-deploy-aggressive\"]"
         }
       ],
-      "expect": "[data-testid=\"player-battlefield\"] .attack-playable",
+      "expect": "[data-testid=\"game-layout\"][data-phase=\"AttackPhase\"]",
       "focus": ["[data-testid=\"player-battlefield\"]", "[data-testid=\"opponent-battlefield\"]"],
-      "holdMs": 2200
+      "framing": "focus",
+      "onScreen": "Combat begins",
+      "holdMs": 2100
     },
     {
-      "id": "first-attack",
-      "label": "Attack across a column",
+      "id": "choose-attacker",
+      "label": "Select your front card in column one",
       "actions": [
         {
-          "action": "attack"
+          "action": "click",
+          "selector": "[data-testid=\"player-cell-r0-c0\"].attack-playable"
+        },
+        {
+          "action": "highlight",
+          "selector": "[data-testid=\"sidebar-stats\"]"
         }
       ],
-      "expect": "[data-attack-owner=\"player\"] [data-testid=\"combat-math-log\"]",
-      "focus": ["[data-testid=\"engagement-log\"]"],
-      "holdMs": 2200
+      "expect": "[data-testid=\"opponent-cell-r0-c0\"].valid-target",
+      "focus": [
+        "[data-testid=\"player-cell-r0-c0\"]",
+        "[data-testid=\"opponent-cell-r0-c0\"]",
+        "[data-testid=\"opponent-cell-r1-c0\"]"
+      ],
+      "framing": "focus",
+      "onScreen": "3 · Choose your attacker",
+      "holdMs": 2100
+    },
+    {
+      "id": "attack-target",
+      "label": "Attack the highlighted enemy column",
+      "actions": [
+        {
+          "action": "click",
+          "selector": "[data-testid=\"opponent-cell-r0-c0\"].valid-target"
+        }
+      ],
+      "expect": "[data-testid=\"game-layout\"]:has([data-attack-owner=\"player\"]:has-text(\"ATK COL 1\"))",
+      "focus": [
+        "[data-testid=\"player-cell-r0-c0\"]",
+        "[data-testid=\"opponent-cell-r0-c0\"]",
+        "[data-testid=\"opponent-cell-r1-c0\"]"
+      ],
+      "framing": "focus",
+      "onScreen": "4 · Attack the column",
+      "holdMs": 2100
     }
   ],
   "companionUrl": "https://phalanxduel.com/learn/getting-started/"

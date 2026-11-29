@@ -9,8 +9,14 @@ pronunciation:
   LP: life points
 ---
 
-<!-- cue:clubs-role -->
-Clubs are the battering ram of the phalanx. They trigger at the Card-to-Card boundary — right after your Club destroys the opponent's front-rank defender.
+<!-- cue:line-up -->
+The eight of clubs attacks the five of spades. The six of spades waits in the back rank.
 
-<!-- cue:clubs-cleave -->
-The excess damage carrying into the back-rank card is doubled once per attack. Aim Clubs at thin front-rank shields to shatter an entire stacked column in a single turn.
+<!-- cue:resolve -->
+Watch the five in front fall. The club doubles the leftover damage as it crosses from one card to the next.
+
+<!-- cue:arithmetic -->
+Five damage clears the front card. Three carries over, then doubles to six. That clears the six in back.
+
+<!-- cue:outcome -->
+The club used all six damage on the back card. Both defenders are gone, and the opponent stays at forty life points.

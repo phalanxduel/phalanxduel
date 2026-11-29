@@ -4,8 +4,8 @@
   "season": 3,
   "episodeNumber": 10,
   "title": "Create, Join, and Reconnect to a Private Duel",
-  "format": "16:9",
-  "targetDurationSec": 21,
+  "format": "9:16",
+  "targetDurationSec": 38,
   "mode": "classic",
   "startingLp": 12,
   "seed": 42010,
@@ -13,12 +13,12 @@
   "playerName": "TutorialHost",
   "companionUrl": "https://phalanxduel.com/learn/first-match/",
   "tags": ["Phalanx Duel", "PvP", "1v1", "Multiplayer", "Reconnect", "Tutorial"],
-  "summary": "Create an invitation, join from a second browser, and refresh to recover the same match.",
+  "summary": "Create a private match, join with an invitation in a second browser, and confirm that you can deploy after refreshing the same match.",
   "cues": [
     {
       "id": "create-pvp",
-      "label": "Create a private match",
-      "actions": [
+      "label": "Create an invitation",
+      "setup": [
         {
           "action": "goto",
           "urlPath": "/"
@@ -27,39 +27,67 @@
           "action": "fill",
           "selector": "[data-testid=\"lobby-name-input\"]",
           "value": "TutorialHost"
-        },
+        }
+      ],
+      "actions": [
         {
           "action": "click",
           "selector": "[data-testid=\"lobby-create-btn\"]"
         }
       ],
       "expect": "[data-testid=\"waiting-match-id\"]",
-      "focus": [".waiting-grid"],
-      "holdMs": 2200
+      "focus": ["[data-testid=\"waiting-match-id\"]"],
+      "framing": "focus",
+      "onScreen": "1 · Create a private duel",
+      "holdMs": 2400
     },
     {
       "id": "invite-and-join",
-      "label": "Join from a second browser",
+      "label": "Join in the second browser",
       "actions": [
         {
-          "action": "joinOpponent"
+          "action": "joinOpponent",
+          "value": "ensurePlayerTurn"
         }
       ],
-      "expect": "[data-testid=\"game-layout\"]",
-      "focus": ["[data-testid=\"player-battlefield\"]", "[data-testid=\"opponent-battlefield\"]"],
-      "holdMs": 2200
+      "expect": "[data-testid=\"game-layout\"]:has([data-testid^=\"hand-card-\"].playable):has([data-testid=\"opponent-battlefield\"] .occupied)",
+      "focus": ["[data-testid=\"opponent-battlefield\"]", "[data-testid=\"player-battlefield\"]"],
+      "framing": "focus",
+      "onScreen": "2 · Invite the other player",
+      "holdMs": 2400
     },
     {
       "id": "reconnect-proof",
-      "label": "Refresh and recover",
+      "label": "Reload and recover the same board",
       "actions": [
         {
           "action": "reconnect"
         }
       ],
-      "expect": "[data-testid=\"game-layout\"]",
-      "focus": ["[data-testid=\"player-battlefield\"]", "[data-testid=\"opponent-battlefield\"]"],
-      "holdMs": 2200
+      "expect": "[data-testid=\"game-layout\"]:has([data-testid^=\"hand-card-\"].playable):has([data-testid=\"opponent-battlefield\"] .occupied)",
+      "focus": ["[data-testid=\"opponent-battlefield\"]", "[data-testid=\"player-battlefield\"]"],
+      "framing": "focus",
+      "onScreen": "3 · Refresh and reconnect",
+      "holdMs": 2400
+    },
+    {
+      "id": "continue-match",
+      "label": "Deploy after reconnect",
+      "actions": [
+        {
+          "action": "click",
+          "selector": "[data-testid^=\"hand-card-\"].playable"
+        },
+        {
+          "action": "click",
+          "selector": "[data-testid=\"player-cell-r0-c0\"].valid-target"
+        }
+      ],
+      "expect": "[data-testid=\"player-cell-r0-c0\"].occupied",
+      "focus": ["[data-testid=\"player-cell-r0-c0\"]"],
+      "framing": "focus",
+      "onScreen": "4 · Continue playing",
+      "holdMs": 2400
     }
   ]
 }

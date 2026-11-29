@@ -1,21 +1,27 @@
 ---
 episode_id: ep-02-deployment-and-quick-deploy
 title: "Formation-First Deployment & Quick Deploy"
-format: "16:9"
+format: "9:16"
 privacy: private
 pronunciation:
   Phalanx: FAY-lanks
   LP: life points
 ---
 
-<!-- cue:launch-match -->
-Quick Start opens a practice match with your hand along the bottom and both battlefields above it.
+<!-- cue:select-front -->
+Choose a card to deploy. In an empty column, the game highlights the front slot first.
 
-<!-- cue:hand-and-grid -->
-Click a card. The highlighted spaces are legal deployment targets. Your opponent can see the formation as you build it, while unused cards stay in your hand.
+<!-- cue:place-front -->
+Place a card there. The front rank attacks and takes damage before the back rank.
 
-<!-- cue:manual-deploy -->
-Choose a front slot. This card will lead attacks and take incoming damage first.
+<!-- cue:select-back -->
+Select another card. The back slot in that column is now a legal target.
 
-<!-- cue:column-symmetry -->
-Aggressive Quick Deploy completes the remaining placements with strong cards up front. Once both players have deployed, the match moves into combat.
+<!-- cue:place-back -->
+Click it to complete column one. The back card can take damage that gets past the front.
+
+<!-- cue:choose-preset -->
+Open Aggressive Quick Deploy to put strong cards toward the front of the remaining formation.
+
+<!-- cue:finish-formation -->
+Once both formations fill, deployment ends and combat begins. Your manual placements stay in place.

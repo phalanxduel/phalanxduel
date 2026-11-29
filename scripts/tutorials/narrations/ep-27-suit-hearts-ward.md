@@ -9,8 +9,14 @@ pronunciation:
   LP: life points
 ---
 
-<!-- cue:hearts-role -->
-Hearts are your last line of defense. A Heart triggers at the Card-to-Player boundary — only when it is the final card destroyed right before damage reaches your life points.
+<!-- cue:line-up -->
+The ten of spades attacks the two of clubs, with the three of hearts defending the back rank.
 
-<!-- cue:hearts-ward -->
-Hearts do not stack, and they fire before an attacking Spade doubles overflow. Anchor your back rank with a Heart to neutralize lethal Spade breakthroughs and buy yourself the tempo turn you need to counterattack.
+<!-- cue:resolve -->
+Watch the spade take out the front card and then the heart behind it. The heart wards the damage headed for life points.
+
+<!-- cue:arithmetic -->
+Five damage remains. The heart subtracts three, then the spade doubles the remaining two.
+
+<!-- cue:outcome -->
+The opponent takes four life-point damage, going from forty to thirty-six. Put a heart last in the column to ward incoming overflow.

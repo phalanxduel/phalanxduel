@@ -10,11 +10,14 @@ pronunciation:
   MCTS: M C T S
 ---
 
-<!-- cue:mode-intro -->
-Open Advanced to choose Classic or Cumulative combat rules and set your starting life points before you launch a match.
+<!-- cue:classic-start -->
+In Classic mode, a four of clubs attacks a seven of spades. Both cards start at full health.
 
-<!-- cue:classic-behavior -->
-Here is an attack that leaves the defender in place. In Classic play the surviving card returns to full strength, so a chip attack does not wear the card down.
+<!-- cue:classic-result -->
+The attack deals four. At the start of turn two, Classic has restored the defender to seven health.
 
-<!-- cue:cumulative-behavior -->
-In the Cumulative match, the surviving defender’s health display stays below its maximum. That damage is still there for a later attack.
+<!-- cue:cumulative-start -->
+Now use Cumulative mode. The same four of clubs hits the same seven of spades from full health.
+
+<!-- cue:cumulative-result -->
+Turn two begins again. This time the defender still has three of seven health. Cumulative damage stays on the card between turns.

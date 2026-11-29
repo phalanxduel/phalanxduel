@@ -5,7 +5,7 @@
   "episodeNumber": 6,
   "title": "Sign Up, Gamertags & Account Management",
   "format": "9:16",
-  "targetDurationSec": 22,
+  "targetDurationSec": 32,
   "mode": "classic",
   "startingLp": 12,
   "seed": 42006,
@@ -13,7 +13,7 @@
   "playerName": "TutorialHost",
   "companionUrl": "https://phalanxduel.com/learn/getting-started/",
   "tags": ["Phalanx Duel", "Account", "Signup", "Tutorial", "Shorts"],
-  "summary": "Create a Phalanx Duel account, choose a gamertag, confirm your signed-in lobby header, and open Settings.",
+  "summary": "Register, confirm the signed-in lobby header, and use Operative Settings to find match notifications.",
   "cues": [
     {
       "id": "open-auth",
@@ -36,7 +36,9 @@
           "action": "registerDemo",
           "value": "form"
         }
-      ]
+      ],
+      "framing": "focus",
+      "onScreen": "Registration · Gamertag"
     },
     {
       "id": "register-gamertag",
@@ -49,7 +51,24 @@
       ],
       "expect": ".phx-user-info",
       "focus": [".phx-user-info"],
-      "holdMs": 2200
+      "holdMs": 2200,
+      "framing": "focus",
+      "onScreen": "Signed in"
+    },
+    {
+      "id": "find-settings",
+      "label": "Find Settings in the signed-in header",
+      "actions": [
+        {
+          "action": "highlight",
+          "selector": "a[href=\"?screen=settings\"]"
+        }
+      ],
+      "expect": "a[href=\"?screen=settings\"]",
+      "focus": ["a[href=\"?screen=settings\"]"],
+      "framing": "focus",
+      "onScreen": "Settings in the lobby",
+      "holdMs": 2400
     },
     {
       "id": "profile-security",
@@ -60,9 +79,32 @@
           "selector": "a[href=\"?screen=settings\"]"
         }
       ],
-      "expect": ".auth-title",
+      "expect": "#settings-title:text-is(\"OPERATIVE_SETTINGS\")",
       "focus": [".auth-header"],
-      "holdMs": 2200
+      "holdMs": 2200,
+      "framing": "focus",
+      "onScreen": "Open Settings",
+      "setup": [
+        {
+          "action": "highlight",
+          "selector": "a[href=\"?screen=settings\"]"
+        }
+      ]
+    },
+    {
+      "id": "match-reminders",
+      "label": "Read the Engagement Alerts setting",
+      "actions": [
+        {
+          "action": "highlight",
+          "selector": ".setting-row:has(.setting-name:text-is(\"ENGAGEMENT_ALERTS\"))"
+        }
+      ],
+      "expect": ".setting-row:has(.setting-name:text-is(\"ENGAGEMENT_ALERTS\"))",
+      "focus": [".setting-row:has(.setting-name:text-is(\"ENGAGEMENT_ALERTS\"))"],
+      "framing": "focus",
+      "onScreen": "Match reminders",
+      "holdMs": 2400
     }
   ]
 }

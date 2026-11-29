@@ -10,11 +10,14 @@ pronunciation:
   MCTS: M C T S
 ---
 
-<!-- cue:tempo-hook -->
-Passing is a tactical option when you want to keep your current formation in place. Open the command drawer to see it.
+<!-- cue:locate-pass -->
+Before you pass, look at what the opponent could attack. This lane has a two in front and a ten behind it.
 
-<!-- cue:pass-trap -->
-Press Pass to let the other player act. When play comes back to you, read the board again before choosing a lane.
+<!-- cue:pass-turn -->
+Pass hands the next move to your opponent. They get to choose where to hit.
 
-<!-- cue:reinforce-starve -->
-Choose a front card and strike across. Check the engagement log to see what changed after the pass.
+<!-- cue:opponent-reply -->
+They attack column one with a nine. The two falls. The ten moves forward, leaving its back slot empty.
+
+<!-- cue:read-reply -->
+The reply changed the lane. You can reinforce the back or leave it open. Read the new formation before planning your next attack.

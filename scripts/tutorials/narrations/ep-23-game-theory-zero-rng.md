@@ -1,7 +1,7 @@
 ---
 episode_id: ep-23-game-theory-zero-rng
-title: "Game Theory of Phalanx Duel: Zero-RNG Geometry & Tempo"
-format: "16:9"
+title: "Predict a Deterministic Combat Result"
+format: "9:16"
 companion_url: "https://phalanxduel.com/about/philosophy/"
 privacy: private
 pronunciation:
@@ -11,11 +11,20 @@ pronunciation:
   MCTS: M C T S
 ---
 
-<!-- cue:zero-rng-board -->
-Phalanx Duel is built on a single design thesis: zero combat randomness. Once cards hit the two-by-four phalanx, every point of damage is pure geometric consequence — no dice rolls, no critical-hit RNG, and no hidden modifiers.
+<!-- cue:run-1-line-up -->
+Pause at column one. A ten attacks a three in front and a four behind. How much will reach life points?
 
-<!-- cue:column-commitment -->
-Each column is a two-rank commitment. Your front rank shields your back rank, and your back rank shields your life points. Deploying a card is both an offense and a promise about which lane you are willing to defend.
+<!-- cue:run-1-resolve -->
+Take the attack. Ten minus three leaves seven. Seven minus four leaves three to hit the player.
 
-<!-- cue:deterministic-witness -->
-Because every resolution follows Shield, then Weapon, then Clamp in strict integer arithmetic, you can forecast every strike before you click and verify every outcome afterward in the Combat Math ledger.
+<!-- cue:run-1-outcome -->
+Both defenders fall and the opponent goes from forty to thirty-seven. Three life points, just as predicted.
+
+<!-- cue:run-2-line-up -->
+In a second duel, set up the same column, with the same cards, health and rules. Predict the result again.
+
+<!-- cue:run-2-resolve -->
+Take the same attack. Both defenders fall in the same column.
+
+<!-- cue:run-2-outcome -->
+The opponent again goes from forty to thirty-seven. With the starting state and move fixed, combat returns the same outcome.

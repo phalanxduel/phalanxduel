@@ -8,8 +8,20 @@ pronunciation:
   LP: life points
 ---
 
-<!-- cue:suits-intro -->
-Read the suits on both cards before you attack. They matter when damage crosses the boundary that suit affects.
+<!-- cue:card-line-up -->
+Follow two different boundaries. First, the ten of clubs attacks a diamond in front of the eight of spades.
 
-<!-- cue:math-provenance -->
-Analyst shows which suit rules fired on this attack. Diamonds and clubs affect carryover to the back row. Hearts and spades affect damage headed to life points. Read the boundary and the numbers in the resolved log.
+<!-- cue:card-resolve -->
+After the diamond falls, the remaining damage crosses from the front card to the back card. That is the card-to-card boundary.
+
+<!-- cue:card-arithmetic -->
+At this boundary the diamond ward subtracts three. The club then doubles the four that remains. That eight goes to the back card.
+
+<!-- cue:player-line-up -->
+Now look at the three of hearts behind the two of clubs. The ten of spades attacks this column.
+
+<!-- cue:player-resolve -->
+After the last card falls, the remaining damage crosses from the back card to life points. That is the card-to-player boundary.
+
+<!-- cue:player-arithmetic -->
+At this boundary the heart ward subtracts three. The spade doubles the two that remains. Four damage reaches the player.

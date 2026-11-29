@@ -9,8 +9,14 @@ pronunciation:
   LP: life points
 ---
 
-<!-- cue:spades-role -->
-Spades are the executioner's blade of Phalanx Duel. Unlike Clubs, Spades do not boost damage between cards — they wait for the final Card-to-Player boundary.
+<!-- cue:line-up -->
+The ten of spades attacks the three of clubs. The four of clubs is behind it. Predict how much will reach life points.
 
-<!-- cue:spades-strike -->
-Whenever an attacking Spade breaks through a column and carries damage directly into the opponent's life points, that remaining overflow is doubled. Hold your high Spades for open lanes or wounded columns to close out the match in one lethal strike.
+<!-- cue:resolve -->
+Watch both defenders fall. The spade uses its regular damage against those two cards.
+
+<!-- cue:arithmetic -->
+Seven minus four leaves three. Only when that three crosses into player life points does the spade double it to six.
+
+<!-- cue:outcome -->
+The opponent drops from forty life points to thirty-four. Use spades to finish a lane that can reach the player.

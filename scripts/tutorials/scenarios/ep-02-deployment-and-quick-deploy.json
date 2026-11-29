@@ -4,8 +4,8 @@
   "season": 1,
   "episodeNumber": 2,
   "title": "Formation-First Deployment & Quick Deploy",
-  "format": "16:9",
-  "targetDurationSec": 30,
+  "format": "9:16",
+  "targetDurationSec": 31,
   "mode": "classic",
   "startingLp": 12,
   "seed": 42002,
@@ -16,59 +16,112 @@
   "summary": "Master formation-first deployment in Phalanx Duel: how hidden hands become a public 2x4 battlefield, why front-rank vs back-rank column placement matters, and when to use Quick Deploy.",
   "cues": [
     {
-      "id": "launch-match",
-      "label": "Open a training match",
+      "id": "select-front",
+      "label": "Show available front slots",
       "actions": [
+        {
+          "action": "click",
+          "selector": "[data-testid^=\"hand-card-\"].playable"
+        },
+        {
+          "action": "highlight",
+          "selector": "[data-testid=\"sidebar-stats\"]"
+        }
+      ],
+      "expect": "[data-testid=\"player-cell-r0-c0\"].valid-target",
+      "focus": ["[data-testid=\"player-battlefield\"]"],
+      "framing": "focus",
+      "onScreen": "Available front slots",
+      "holdMs": 2100,
+      "setup": [
         {
           "action": "goto",
           "urlPath": "/"
         },
         {
-          "action": "quickStart"
+          "action": "quickStart",
+          "selector": "lobby-bot-btn-med"
         }
-      ],
-      "expect": "[data-testid=\"hand\"]",
-      "focus": ["[data-testid=\"hand\"]"],
-      "holdMs": 2200
+      ]
     },
     {
-      "id": "hand-and-grid",
-      "label": "Select a card",
+      "id": "place-front",
+      "label": "Place the first card at the front",
+      "actions": [
+        {
+          "action": "click",
+          "selector": "[data-testid=\"player-cell-r0-c0\"].valid-target"
+        }
+      ],
+      "expect": "[data-testid=\"player-cell-r0-c0\"].occupied",
+      "focus": ["[data-testid=\"player-cell-r0-c0\"]", "[data-testid=\"player-cell-r1-c0\"]"],
+      "framing": "focus",
+      "onScreen": "Column 1 · Front",
+      "holdMs": 2100
+    },
+    {
+      "id": "select-back",
+      "label": "Show the opened back slot",
       "actions": [
         {
           "action": "click",
           "selector": "[data-testid^=\"hand-card-\"].playable"
+        },
+        {
+          "action": "highlight",
+          "selector": "[data-testid=\"sidebar-stats\"]"
         }
       ],
-      "expect": "[data-testid=\"player-battlefield\"] .valid-target",
-      "focus": ["[data-testid=\"player-battlefield\"]", "[data-testid=\"hand\"]"],
-      "holdMs": 2200
+      "expect": "[data-testid=\"player-cell-r1-c0\"].valid-target",
+      "focus": ["[data-testid=\"player-cell-r0-c0\"]", "[data-testid=\"player-cell-r1-c0\"]"],
+      "framing": "focus",
+      "onScreen": "Column 1 · Back",
+      "holdMs": 2100
     },
     {
-      "id": "manual-deploy",
-      "label": "Place a front card",
+      "id": "place-back",
+      "label": "Complete column one",
       "actions": [
         {
           "action": "click",
-          "selector": "[data-testid=\"player-battlefield\"] [data-row=\"0\"].valid-target"
+          "selector": "[data-testid=\"player-cell-r1-c0\"].valid-target"
         }
       ],
-      "expect": "[data-testid=\"player-battlefield\"] [data-row=\"0\"].occupied",
-      "focus": ["[data-testid=\"player-battlefield\"]", "[data-testid=\"hand\"]"],
-      "holdMs": 2200
+      "expect": "[data-testid=\"player-cell-r1-c0\"].occupied",
+      "focus": ["[data-testid=\"player-cell-r0-c0\"]", "[data-testid=\"player-cell-r1-c0\"]"],
+      "framing": "focus",
+      "onScreen": "Both ranks occupied",
+      "holdMs": 2100
     },
     {
-      "id": "column-symmetry",
-      "label": "Complete the formation",
+      "id": "choose-preset",
+      "label": "Find the Aggressive preset",
+      "actions": [
+        {
+          "action": "highlight",
+          "selector": "[data-testid=\"quick-deploy-aggressive\"]"
+        }
+      ],
+      "expect": "[data-testid=\"quick-deploy-aggressive\"]",
+      "focus": ["[data-testid=\"quick-deploy-aggressive\"]"],
+      "framing": "focus",
+      "onScreen": "Quick Deploy · Aggressive",
+      "holdMs": 2100
+    },
+    {
+      "id": "finish-formation",
+      "label": "Open combat with both formations",
       "actions": [
         {
           "action": "click",
           "selector": "[data-testid=\"quick-deploy-aggressive\"]"
         }
       ],
-      "expect": "[data-testid=\"player-battlefield\"] .attack-playable",
+      "expect": "[data-testid=\"game-layout\"][data-phase=\"AttackPhase\"]",
       "focus": ["[data-testid=\"player-battlefield\"]", "[data-testid=\"opponent-battlefield\"]"],
-      "holdMs": 2200
+      "framing": "focus",
+      "onScreen": "Combat begins",
+      "holdMs": 2100
     }
   ],
   "companionUrl": "https://phalanxduel.com/learn/foundations/"

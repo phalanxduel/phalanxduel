@@ -5,75 +5,125 @@
   "episodeNumber": 21,
   "title": "Pass a Turn and Read the Reply",
   "format": "9:16",
-  "targetDurationSec": 20,
+  "targetDurationSec": 27,
   "mode": "classic",
-  "startingLp": 12,
-  "seed": 42021,
-  "botTier": "destroyer",
+  "startingLp": 40,
+  "seed": 38,
   "cardSkinId": "dual-loop",
   "playerName": "TutorialHost",
   "companionUrl": "https://phalanxduel.com/learn/analytical-mastery/",
   "tags": ["Phalanx Duel", "Pro Tip", "Tempo", "Pass Economy", "Strategy", "Shorts"],
-  "summary": "Find Pass, observe the opponent response, and take your next attack.",
+  "summary": "Pass and see how the opponent’s next attack changes a lane before you plan your reply.",
   "cues": [
     {
-      "id": "tempo-hook",
-      "label": "Find Pass in the command drawer",
-      "actions": [
-        {
-          "action": "click",
-          "selector": "[data-testid=\"command-drawer-handle\"]"
-        }
-      ],
-      "expect": "[data-testid=\"combat-pass-btn\"]",
-      "focus": [".phx-hud-bottom"],
-      "holdMs": 2200,
+      "id": "locate-pass",
+      "label": "Find the Pass control",
       "setup": [
         {
           "action": "goto",
           "urlPath": "/"
         },
         {
-          "action": "quickStart"
+          "action": "fill",
+          "selector": "[data-testid=\"lobby-name-input\"]",
+          "value": "TutorialHost"
         },
         {
           "action": "click",
-          "selector": "[data-testid=\"quick-deploy-aggressive\"]"
+          "selector": "[data-testid=\"advanced-options-toggle\"]"
         },
         {
-          "action": "waitForSelector",
-          "selector": "[data-testid=\"player-battlefield\"] .attack-playable"
+          "action": "select",
+          "selector": "[data-testid=\"lobby-damage-mode\"]",
+          "value": "classic"
+        },
+        {
+          "action": "fill",
+          "selector": "[data-testid=\"lobby-starting-lp\"]",
+          "value": "40"
+        },
+        {
+          "action": "click",
+          "selector": "[data-testid=\"lobby-create-btn\"]"
+        },
+        {
+          "action": "prepareCombatColumn",
+          "cards": {
+            "attacker": "2♣",
+            "front": "9♠",
+            "back": "8♦"
+          }
         }
-      ]
+      ],
+      "actions": [
+        {
+          "action": "highlight",
+          "selector": "[data-testid=\"inline-pass-btn\"]"
+        }
+      ],
+      "expect": "[data-testid=\"inline-pass-btn\"]",
+      "focus": ["[data-testid=\"inline-pass-btn\"]"],
+      "framing": "focus",
+      "onScreen": "Pass is a legal move",
+      "holdMs": 2400
     },
     {
-      "id": "pass-trap",
-      "label": "Pass and watch the reply",
+      "id": "pass-turn",
+      "label": "Hand the next move to the opponent",
       "actions": [
         {
           "action": "click",
-          "selector": "[data-testid=\"combat-pass-btn\"]"
-        },
-        {
-          "action": "waitForSelector",
-          "selector": "[data-testid=\"player-battlefield\"] .attack-playable"
+          "selector": "[data-testid=\"inline-pass-btn\"]"
         }
       ],
-      "expect": "[data-testid=\"game-layout\"][data-phase=\"AttackPhase\"]",
-      "focus": ["[data-testid=\"player-battlefield\"]", "[data-testid=\"opponent-battlefield\"]"],
-      "holdMs": 2200
+      "expect": "[data-testid=\"game-layout\"][data-damage-mode=\"classic\"][data-turn=\"2\"]:has(.phx-turn-status:text-is(\"OPPONENT_THINKING...\"))",
+      "focus": [
+        "[data-testid=\"player-cell-r0-c0\"]",
+        "[data-testid=\"player-cell-r1-c0\"]",
+        "[data-testid=\"opponent-cell-r0-c0\"]"
+      ],
+      "framing": "focus",
+      "onScreen": "Turn 2 · Opponent",
+      "holdMs": 2400
     },
     {
-      "id": "reinforce-starve",
-      "label": "Attack on the next opportunity",
+      "id": "opponent-reply",
+      "label": "Watch the enemy attack column one",
       "actions": [
         {
-          "action": "attack"
+          "action": "click",
+          "selector": "[data-testid=\"player-cell-r0-c0\"].attack-playable",
+          "seat": "opponent"
+        },
+        {
+          "action": "click",
+          "selector": "[data-testid=\"opponent-cell-r0-c0\"].valid-target",
+          "seat": "opponent"
         }
       ],
-      "expect": "[data-attack-owner=\"player\"] [data-testid=\"combat-math-log\"]",
-      "focus": ["[data-testid=\"player-battlefield\"]", "[data-testid=\"opponent-battlefield\"]"],
-      "holdMs": 2200
+      "expect": "[data-testid=\"game-layout\"][data-damage-mode=\"classic\"][data-phase=\"ReinforcementPhase\"]:has([data-testid=\"player-cell-r0-c0\"][data-card-suit=\"hearts\"]):has([data-testid=\"player-cell-r1-c0\"][data-state=\"empty\"]):has([data-attack-owner=\"opponent\"]:has-text(\"9♠ ATK COL 1\"))",
+      "focus": [
+        "[data-testid=\"player-cell-r0-c0\"]",
+        "[data-testid=\"player-cell-r1-c0\"]",
+        "[data-testid=\"opponent-cell-r0-c0\"]"
+      ],
+      "framing": "focus",
+      "onScreen": "Back slot opens",
+      "holdMs": 2400
+    },
+    {
+      "id": "read-reply",
+      "label": "Read the changed formation",
+      "actions": [
+        {
+          "action": "hold"
+        }
+      ],
+      "expect": "[data-testid=\"player-cell-r1-c0\"][data-state=\"empty\"]",
+      "focus": ["[data-testid=\"player-cell-r0-c0\"]", "[data-testid=\"player-cell-r1-c0\"]"],
+      "framing": "focus",
+      "onScreen": "Plan your reply",
+      "holdMs": 2400
     }
   ]
 }

@@ -1,7 +1,7 @@
 ---
 episode_id: ep-20-advanced-column-and-suit-synergy
 title: "Read a Column Before You Attack"
-format: "16:9"
+format: "9:16"
 companion_url: "https://phalanxduel.com/learn/tactical-depth/"
 privacy: private
 pronunciation:
@@ -10,11 +10,14 @@ pronunciation:
   MCTS: M C T S
 ---
 
-<!-- cue:column-arch -->
-Look at the two cards in each column as a pair. The front card attacks and defends first, and the back card is the second line of defense.
+<!-- cue:consider-one -->
+If you want life-point damage this turn, read both defenders before choosing. Column one has a diamond in front. Its shield reduces what can get through.
 
-<!-- cue:defensive-walls -->
-Select an attacker so you can evaluate the lane straight across. Check the rank and suit of both defenders before you decide whether to resolve the attack.
+<!-- cue:consider-two -->
+Look at column two. A six of clubs faces a two of hearts, then a five of spades. Four carries over, and the club doubles it to eight.
 
-<!-- cue:lethal-setups -->
-Compare the attack’s starting power with what reached each defender. The Analyst view tells you which rules mattered for this particular lane.
+<!-- cue:take-attack -->
+Choose column two. Five of that eight clears the back card, leaving three to hit the player.
+
+<!-- cue:confirm-result -->
+The opponent drops from forty life points to thirty-seven. The lane with the weaker attacker was the better way to hit life points.

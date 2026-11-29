@@ -4,67 +4,134 @@
   "season": 6,
   "episodeNumber": 20,
   "title": "Read a Column Before You Attack",
-  "format": "16:9",
-  "targetDurationSec": 25,
+  "format": "9:16",
+  "targetDurationSec": 35,
   "mode": "classic",
-  "startingLp": 12,
-  "seed": 42020,
-  "botTier": "veteran",
+  "startingLp": 40,
+  "seed": 184,
   "cardSkinId": "obsidian-heraldry",
   "playerName": "TutorialHost",
   "companionUrl": "https://phalanxduel.com/learn/tactical-depth/",
   "tags": ["Phalanx Duel", "Advanced Strategy", "Suit Synergy", "Column Architecture", "Tutorial"],
-  "summary": "Inspect a defensive formation, preview a lane, then compare the forecast with the combat log.",
+  "summary": "Compare two available attacks in one position. Follow the selected lane to the opponent’s life-point result.",
   "cues": [
     {
-      "id": "column-arch",
-      "label": "Inspect a defensive formation",
-      "actions": [
+      "id": "consider-one",
+      "label": "Read the Diamond lane",
+      "setup": [
         {
           "action": "goto",
           "urlPath": "/"
         },
         {
-          "action": "quickStart"
+          "action": "fill",
+          "selector": "[data-testid=\"lobby-name-input\"]",
+          "value": "TutorialHost"
         },
         {
           "action": "click",
-          "selector": "[data-testid=\"quick-deploy-defensive\"]"
-        }
-      ],
-      "expect": "[data-testid=\"player-battlefield\"] .attack-playable",
-      "focus": ["[data-testid=\"player-battlefield\"]", "[data-testid=\"opponent-battlefield\"]"],
-      "holdMs": 2200
-    },
-    {
-      "id": "defensive-walls",
-      "label": "Preview a column before committing",
-      "actions": [
+          "selector": "[data-testid=\"advanced-options-toggle\"]"
+        },
         {
-          "action": "click",
-          "selector": "[data-testid=\"player-battlefield\"] .attack-playable"
-        }
-      ],
-      "expect": "[data-testid=\"opponent-battlefield\"] .valid-target",
-      "focus": ["[data-testid=\"player-battlefield\"]", "[data-testid=\"opponent-battlefield\"]"],
-      "holdMs": 2200
-    },
-    {
-      "id": "lethal-setups",
-      "label": "Review what the attack achieved",
-      "actions": [
+          "action": "select",
+          "selector": "[data-testid=\"lobby-damage-mode\"]",
+          "value": "classic"
+        },
         {
-          "action": "click",
-          "selector": "[data-testid=\"opponent-battlefield\"] .valid-target"
+          "action": "fill",
+          "selector": "[data-testid=\"lobby-starting-lp\"]",
+          "value": "40"
         },
         {
           "action": "click",
-          "selector": "[data-attack-owner=\"player\"] [data-testid=\"combat-math-log\"] button:text-is(\"ANALYST\")"
+          "selector": "[data-testid=\"lobby-create-btn\"]"
+        },
+        {
+          "action": "prepareCombatColumn",
+          "cards": {
+            "attacker": "T♣",
+            "front": "3♦",
+            "back": "8♠"
+          }
         }
       ],
-      "expect": "[data-attack-owner=\"player\"] [data-testid=\"combat-math-log\"][data-mode=\"analyst\"]",
-      "focus": ["[data-attack-owner=\"player\"] [data-testid=\"combat-math-log\"]"],
-      "holdMs": 2200
+      "actions": [
+        {
+          "action": "click",
+          "selector": "[data-testid=\"player-cell-r0-c0\"].attack-playable"
+        },
+        {
+          "action": "highlight",
+          "selector": "[data-testid=\"sidebar-stats\"]"
+        }
+      ],
+      "expect": "[data-testid=\"opponent-cell-r0-c0\"].valid-target[data-preview-rules~=\"PD-RULE-023\"]",
+      "focus": [
+        "[data-testid=\"player-cell-r0-c0\"]",
+        "[data-testid=\"opponent-cell-r0-c0\"]",
+        "[data-testid=\"opponent-cell-r1-c0\"]"
+      ],
+      "framing": "focus",
+      "onScreen": "Column 1 · Diamond",
+      "holdMs": 2400
+    },
+    {
+      "id": "consider-two",
+      "label": "Compare a second lane",
+      "actions": [
+        {
+          "action": "click",
+          "selector": "[data-testid=\"player-cell-r0-c1\"].attack-playable"
+        },
+        {
+          "action": "highlight",
+          "selector": "[data-testid=\"sidebar-stats\"]"
+        }
+      ],
+      "expect": "[data-testid=\"opponent-cell-r0-c1\"].valid-target[data-preview-rules~=\"PD-RULE-024\"][data-action-preview=\"DIRECT_DAMAGE_RISK\"]",
+      "focus": [
+        "[data-testid=\"player-cell-r0-c1\"]",
+        "[data-testid=\"opponent-cell-r0-c1\"]",
+        "[data-testid=\"opponent-cell-r1-c1\"]"
+      ],
+      "framing": "focus",
+      "onScreen": "Column 2 · Open path",
+      "holdMs": 2400
+    },
+    {
+      "id": "take-attack",
+      "label": "Attack the second column",
+      "actions": [
+        {
+          "action": "click",
+          "selector": "[data-testid=\"opponent-cell-r0-c1\"].valid-target"
+        }
+      ],
+      "expect": "[data-testid=\"game-layout\"][data-damage-mode=\"classic\"]:has([data-attack-owner=\"player\"]:has-text(\"6♣ ATK COL 2\")):has([data-testid=\"opponent-cell-r0-c1\"][data-state=\"empty\"]):has([data-testid=\"opponent-cell-r1-c1\"][data-state=\"empty\"]):has([data-testid=\"opponent-stats\"][data-lp=\"37\"])",
+      "focus": [
+        "[data-testid=\"player-cell-r0-c1\"]",
+        "[data-testid=\"opponent-cell-r0-c1\"]",
+        "[data-testid=\"opponent-cell-r1-c1\"]"
+      ],
+      "framing": "focus",
+      "onScreen": "Attack column 2",
+      "holdMs": 2400
+    },
+    {
+      "id": "confirm-result",
+      "label": "Confirm the damage",
+      "actions": [
+        {
+          "action": "hold"
+        }
+      ],
+      "expect": "[data-testid=\"opponent-stats\"][data-lp=\"37\"]",
+      "focus": [
+        "[data-testid=\"sidebar-stats\"] .phx-stats-row:has(.phx-label:text-is(\"HOSTILE\")) .phx-val:text-is(\"37 LP\")"
+      ],
+      "framing": "focus",
+      "onScreen": "Opponent LP 40 → 37",
+      "holdMs": 2400
     }
   ]
 }

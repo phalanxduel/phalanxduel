@@ -1,7 +1,7 @@
 ---
 episode_id: ep-08-hud-combat-math-and-settings
 title: "Read the HUD and Inspect Combat Math"
-format: "16:9"
+format: "9:16"
 companion_url: "https://phalanxduel.com/tools/battle-calculator/"
 privacy: private
 pronunciation:
@@ -10,11 +10,20 @@ pronunciation:
   MCTS: M C T S
 ---
 
-<!-- cue:hud-overview -->
-The board shows each formation. The life-point and card counters above it show what each player has left.
+<!-- cue:find-lp -->
+Find the opponent’s life points at the top of the sidebar. The game labels that row Hostile. Here it starts at forty.
 
-<!-- cue:combat-inspector -->
-After attacking, open Analyst in the engagement log. Each line comes from the resolved attack, including the starting power, the boundary rules that fired, and any damage that reached life points.
+<!-- cue:line-up -->
+Select the ten of hearts in column one. It attacks the three in front and the four behind.
 
-<!-- cue:narration-and-audio -->
-The narration panel can expand while the match continues. The attack history remains available in the engagement log.
+<!-- cue:resolve -->
+Resolve the attack. Both defenders go away. Now you can look up what happened.
+
+<!-- cue:open-analyst -->
+In the Engagement Log, find turn one and column one. Select Analyst on that attack.
+
+<!-- cue:arithmetic -->
+The expanded math shows ten minus three, then seven minus four. Three is left for the player.
+
+<!-- cue:outcome -->
+Check the same opponent life total. It dropped to thirty-seven, exactly three below where it started.

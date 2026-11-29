@@ -5,90 +5,19 @@
   "episodeNumber": 9,
   "title": "Classic vs Cumulative Damage Modes",
   "format": "9:16",
-  "targetDurationSec": 22,
-  "mode": "cumulative",
-  "startingLp": 30,
-  "seed": 42009,
-  "botTier": "grunt",
+  "targetDurationSec": 30,
+  "mode": "classic",
+  "startingLp": 40,
+  "seed": 104,
   "cardSkinId": "default",
   "playerName": "TutorialHost",
   "companionUrl": "https://phalanxduel.com/learn/rules/",
   "tags": ["Phalanx Duel", "Classic Mode", "Cumulative Mode", "Game Modes", "Shorts"],
-  "summary": "Compare Classic mode (between-turn damage reset) vs Cumulative mode (persistent chip damage) plus custom starting Life Points.",
+  "summary": "Compare the same attack in Classic and Cumulative mode and see whether card damage carries into the next turn.",
   "cues": [
     {
-      "id": "mode-intro",
-      "label": "Open match options",
-      "actions": [
-        {
-          "action": "goto",
-          "urlPath": "/"
-        },
-        {
-          "action": "click",
-          "selector": "[data-testid=\"advanced-options-toggle\"]"
-        },
-        {
-          "action": "highlight",
-          "selector": "[data-testid=\"lobby-starting-lp\"]"
-        }
-      ],
-      "expect": "[data-testid=\"advanced-options-panel\"]",
-      "focus": ["[data-testid=\"advanced-options-panel\"]"],
-      "holdMs": 2200
-    },
-    {
-      "id": "classic-behavior",
-      "label": "Select Classic",
-      "actions": [
-        {
-          "action": "selectAttack",
-          "selector": "[data-testid=\"opponent-battlefield\"] .valid-target[data-action-preview=\"LOSING_EXCHANGE\"][data-preview-rules~=\"PD-RULE-019\"]"
-        },
-        {
-          "action": "click",
-          "selector": "[data-testid=\"opponent-battlefield\"] .valid-target[data-action-preview=\"LOSING_EXCHANGE\"][data-preview-rules~=\"PD-RULE-019\"]"
-        }
-      ],
-      "expect": "[data-testid=\"game-layout\"][data-damage-mode=\"classic\"] [data-testid=\"opponent-battlefield\"]:not(:has(.is-damaged))",
-      "focus": ["[data-testid=\"opponent-battlefield\"]", "[data-testid=\"opponent-stats\"]"],
-      "holdMs": 2200,
-      "setup": [
-        {
-          "action": "goto",
-          "urlPath": "/"
-        },
-        {
-          "action": "quickStart",
-          "selector": "lobby-bot-btn-med",
-          "value": "classic"
-        },
-        {
-          "action": "click",
-          "selector": "[data-testid=\"quick-deploy-aggressive\"]"
-        },
-        {
-          "action": "waitForSelector",
-          "selector": "[data-testid=\"player-battlefield\"] .attack-playable"
-        }
-      ]
-    },
-    {
-      "id": "cumulative-behavior",
-      "label": "Start a Cumulative match",
-      "actions": [
-        {
-          "action": "selectAttack",
-          "selector": "[data-testid=\"opponent-battlefield\"] .valid-target[data-action-preview=\"LOSING_EXCHANGE\"][data-preview-rules~=\"PD-RULE-019\"]"
-        },
-        {
-          "action": "click",
-          "selector": "[data-testid=\"opponent-battlefield\"] .valid-target[data-action-preview=\"LOSING_EXCHANGE\"][data-preview-rules~=\"PD-RULE-019\"]"
-        }
-      ],
-      "expect": "[data-testid=\"game-layout\"][data-damage-mode=\"cumulative\"] [data-testid=\"opponent-battlefield\"] .is-damaged",
-      "focus": ["[data-testid=\"opponent-battlefield\"]", "[data-testid=\"opponent-stats\"]"],
-      "holdMs": 2200,
+      "id": "classic-start",
+      "label": "Classic at turn one",
       "setup": [
         {
           "action": "goto",
@@ -96,19 +25,139 @@
           "value": "fresh"
         },
         {
-          "action": "quickStart",
-          "selector": "lobby-bot-btn-med",
-          "value": "cumulative"
+          "action": "fill",
+          "selector": "[data-testid=\"lobby-name-input\"]",
+          "value": "TutorialHost"
         },
         {
           "action": "click",
-          "selector": "[data-testid=\"quick-deploy-aggressive\"]"
+          "selector": "[data-testid=\"advanced-options-toggle\"]"
         },
         {
-          "action": "waitForSelector",
-          "selector": "[data-testid=\"player-battlefield\"] .attack-playable"
+          "action": "select",
+          "selector": "[data-testid=\"lobby-damage-mode\"]",
+          "value": "classic"
+        },
+        {
+          "action": "fill",
+          "selector": "[data-testid=\"lobby-starting-lp\"]",
+          "value": "40"
+        },
+        {
+          "action": "click",
+          "selector": "[data-testid=\"lobby-create-btn\"]"
+        },
+        {
+          "action": "prepareCombatColumn",
+          "cards": {
+            "attacker": "4♣",
+            "front": "7♠",
+            "back": "8♠"
+          }
         }
-      ]
+      ],
+      "actions": [
+        {
+          "action": "click",
+          "selector": "[data-testid=\"player-cell-r0-c0\"][data-card-suit=\"clubs\"][data-card-damage=\"4/4\"].attack-playable"
+        },
+        {
+          "action": "highlight",
+          "selector": "[data-testid=\"sidebar-stats\"]"
+        }
+      ],
+      "expect": "[data-testid=\"game-layout\"][data-damage-mode=\"classic\"][data-turn=\"1\"]:has([data-testid=\"opponent-cell-r0-c0\"][data-card-suit=\"spades\"][data-card-damage=\"7/7\"].valid-target[data-preview-rules~=\"PD-RULE-019\"])",
+      "focus": ["[data-testid=\"player-cell-r0-c0\"]", "[data-testid=\"opponent-cell-r0-c0\"]"],
+      "framing": "focus",
+      "onScreen": "Classic · Turn 1",
+      "holdMs": 2400
+    },
+    {
+      "id": "classic-result",
+      "label": "Classic at turn two",
+      "actions": [
+        {
+          "action": "click",
+          "selector": "[data-testid=\"opponent-cell-r0-c0\"][data-card-suit=\"spades\"][data-card-damage=\"7/7\"].valid-target[data-preview-rules~=\"PD-RULE-019\"]"
+        }
+      ],
+      "expect": "[data-testid=\"game-layout\"][data-damage-mode=\"classic\"][data-turn=\"2\"]:has([data-testid=\"opponent-cell-r0-c0\"][data-card-suit=\"spades\"][data-card-damage=\"7/7\"]):has([data-attack-owner=\"player\"]:has(> span:text-is(\"T1\")):has-text(\"4♣ ATK COL 1\"))",
+      "focus": ["[data-testid=\"opponent-cell-r0-c0\"][data-card-suit=\"spades\"]"],
+      "framing": "focus",
+      "onScreen": "Classic · Turn 2",
+      "holdMs": 2400
+    },
+    {
+      "id": "cumulative-start",
+      "label": "Cumulative at turn one",
+      "setup": [
+        {
+          "action": "goto",
+          "urlPath": "/",
+          "value": "fresh"
+        },
+        {
+          "action": "fill",
+          "selector": "[data-testid=\"lobby-name-input\"]",
+          "value": "TutorialHost"
+        },
+        {
+          "action": "click",
+          "selector": "[data-testid=\"advanced-options-toggle\"]"
+        },
+        {
+          "action": "select",
+          "selector": "[data-testid=\"lobby-damage-mode\"]",
+          "value": "cumulative"
+        },
+        {
+          "action": "fill",
+          "selector": "[data-testid=\"lobby-starting-lp\"]",
+          "value": "40"
+        },
+        {
+          "action": "click",
+          "selector": "[data-testid=\"lobby-create-btn\"]"
+        },
+        {
+          "action": "prepareCombatColumn",
+          "cards": {
+            "attacker": "4♣",
+            "front": "7♠",
+            "back": "8♠"
+          }
+        }
+      ],
+      "actions": [
+        {
+          "action": "click",
+          "selector": "[data-testid=\"player-cell-r0-c0\"][data-card-suit=\"clubs\"][data-card-damage=\"4/4\"].attack-playable"
+        },
+        {
+          "action": "highlight",
+          "selector": "[data-testid=\"sidebar-stats\"]"
+        }
+      ],
+      "expect": "[data-testid=\"game-layout\"][data-damage-mode=\"cumulative\"][data-turn=\"1\"]:has([data-testid=\"opponent-cell-r0-c0\"][data-card-suit=\"spades\"][data-card-damage=\"7/7\"].valid-target[data-preview-rules~=\"PD-RULE-019\"])",
+      "focus": ["[data-testid=\"player-cell-r0-c0\"]", "[data-testid=\"opponent-cell-r0-c0\"]"],
+      "framing": "focus",
+      "onScreen": "Cumulative · Turn 1",
+      "holdMs": 2400
+    },
+    {
+      "id": "cumulative-result",
+      "label": "Cumulative at turn two",
+      "actions": [
+        {
+          "action": "click",
+          "selector": "[data-testid=\"opponent-cell-r0-c0\"][data-card-suit=\"spades\"][data-card-damage=\"7/7\"].valid-target[data-preview-rules~=\"PD-RULE-019\"]"
+        }
+      ],
+      "expect": "[data-testid=\"game-layout\"][data-damage-mode=\"cumulative\"][data-turn=\"2\"]:has([data-testid=\"opponent-cell-r0-c0\"][data-card-suit=\"spades\"][data-card-damage=\"3/7\"]):has([data-attack-owner=\"player\"]:has(> span:text-is(\"T1\")):has-text(\"4♣ ATK COL 1\"))",
+      "focus": ["[data-testid=\"opponent-cell-r0-c0\"][data-card-suit=\"spades\"]"],
+      "framing": "focus",
+      "onScreen": "Cumulative · Turn 2",
+      "holdMs": 2400
     }
   ]
 }
