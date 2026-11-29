@@ -38921,7 +38921,7 @@
       "frontmatter": {
         "episode_id": "ep-02-deployment-and-quick-deploy",
         "title": "Formation-First Deployment &amp; Quick Deploy",
-        "format": "16:9",
+        "format": "9:16",
         "privacy": "private"
       },
       "node_kind": "page",
@@ -64799,7 +64799,7 @@
       "frontmatter": {
         "episode_id": "ep-05-special-cards-pass-reinforce",
         "title": "Passing and Reinforcing in Phalanx Duel",
-        "format": "16:9",
+        "format": "9:16",
         "privacy": "private"
       },
       "node_kind": "page",
@@ -65205,7 +65205,7 @@
       "frontmatter": {
         "episode_id": "ep-10-pvp-1v1-lobby-and-reconnect",
         "title": "Create, Join, and Reconnect to a Private Duel",
-        "format": "16:9",
+        "format": "9:16",
         "companion_url": "https://phalanxduel.com/learn/first-match/",
         "privacy": "private"
       },
@@ -65587,7 +65587,7 @@
       "frontmatter": {
         "episode_id": "ep-20-advanced-column-and-suit-synergy",
         "title": "Read a Column Before You Attack",
-        "format": "16:9",
+        "format": "9:16",
         "companion_url": "https://phalanxduel.com/learn/tactical-depth/",
         "privacy": "private"
       },
@@ -345970,5 +345970,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "09a531f2cf907f8f24e3357fc018eac2a0e25fba"
+  "built_at_commit": "debc68536405a6a7f85204513e3b76af1ac1518a"
 }

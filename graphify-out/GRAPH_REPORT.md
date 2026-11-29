@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `09a531f2`
+- Built from commit: `debc6853`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -5094,20 +5094,20 @@ Cohesion: 0.40
 Nodes (5): execFileAsync, main(), OUT_DIR, ROOT_DIR, SRC_DIR
 
 ## Knowledge Gaps
-- **7186 isolated node(s):** `here`, `repoRoot`, `here`, `TutorialSeats`, `TutorialFormatSchema` (+7181 more)
+- **7186 isolated node(s):** `What went wrong in the first batch`, `Capture and edit`, `Outputs and Shorts review`, `Distribution`, `schemaVersion` (+7181 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 8325 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **228 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `createConnection()` connect `connection.ts` to `client/src/state.ts`?**
-  _High betweenness centrality (0.004) - this node is a cross-community bridge._
 - **Why does `computeStateHash()` connect `shared/src/index.ts` to `traceDbQuery`, `applyAction`, `benchmark-protocols.ts`, `src/routes/matches.ts`, `api-playthrough.ts`, `LocalMatchManager`, `IMatchManager`?**
   _High betweenness centrality (0.003) - this node is a cross-community bridge._
-- **Why does `rel()` connect `verify-playthrough-anomalies.ts` to `quality-status.ts`?**
+- **Why does `beginQaRun()` connect `simulate-headless.ts` to `api-playthrough.ts`, `createAndJoinMatch`, `verify-playthrough-anomalies.ts`, `qa/telemetry.ts`, `QaRun`, `simulate-ui.ts`?**
   _High betweenness centrality (0.003) - this node is a cross-community bridge._
-- **What connects `here`, `repoRoot`, `here` to the rest of the system?**
+- **Why does `MatchActor` connect `MatchActor` to `shared/src/index.ts`, `LocalMatchManager`, `match.ts`?**
+  _High betweenness centrality (0.002) - this node is a cross-community bridge._
+- **What connects `What went wrong in the first batch`, `Capture and edit`, `Outputs and Shorts review` to the rest of the system?**
   _7186 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `scripts` be split into smaller, more focused modules?**
   _Cohesion score 0.011111111111111112 - nodes in this community are weakly interconnected._
