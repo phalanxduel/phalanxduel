@@ -36,6 +36,8 @@ docs
 !docs/gameplay/rules.md
 !docs/development.md
 docs/api
+!docs/api/asyncapi.yaml
+!docs/library/index.html
 docs/dash
 docs/system
 docs/deployment
