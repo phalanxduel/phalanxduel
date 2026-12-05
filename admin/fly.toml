@@ -20,9 +20,9 @@ OTEL_SDK_DISABLED = "true"
 internal_port = 3002
 processes = ["admin"]
 force_https = true
-auto_stop_machines = false
+auto_stop_machines = "stop"
 auto_start_machines = true
-min_machines_running = 1
+min_machines_running = 0
 
 [http_service.concurrency]
 type = "requests"

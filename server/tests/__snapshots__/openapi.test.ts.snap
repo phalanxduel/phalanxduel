@@ -25839,7 +25839,7 @@ A schema-valid action can be semantically invalid if sent in the wrong phase. Th
     },
     "/api/ladder/{category}": {
       "get": {
-        "description": "Returns the top rankings for a specific category (pvp, sp-random, sp-heuristic). Supports pagination.",
+        "description": "Returns the top rankings for a specific category (pvp, sp-random, sp-heuristic, sp-mcts). Supports pagination.",
         "parameters": [
           {
             "in": "query",
@@ -25872,6 +25872,7 @@ A schema-valid action can be semantically invalid if sent in the wrong phase. Th
                 "pvp",
                 "sp-random",
                 "sp-heuristic",
+                "sp-mcts",
               ],
               "type": "string",
             },
@@ -26035,6 +26036,7 @@ A schema-valid action can be semantically invalid if sent in the wrong phase. Th
                 "pvp",
                 "sp-random",
                 "sp-heuristic",
+                "sp-mcts",
               ],
               "type": "string",
             },
