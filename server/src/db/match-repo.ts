@@ -1,4 +1,5 @@
 import { db } from './index.js';
+import { normalizeCardSkinId } from '../cosmetics.js';
 import {
   matches,
   transactionLogs,
@@ -154,7 +155,7 @@ function recoverPlayers(
       playerId: player0Id,
       playerIndex: 0,
       userId: row.player1Id,
-      cardSkinId: row.player1CardSkin === 'dual-loop' ? 'dual-loop' : 'default',
+      cardSkinId: normalizeCardSkinId(row.player1CardSkin),
       disconnectedAt: disconnectedAtByPlayer[0],
     }),
     recoverPlayer({
@@ -162,7 +163,7 @@ function recoverPlayers(
       playerId: player1Id,
       playerIndex: 1,
       userId: row.player2Id,
-      cardSkinId: row.player2CardSkin === 'dual-loop' ? 'dual-loop' : 'default',
+      cardSkinId: normalizeCardSkinId(row.player2CardSkin),
       disconnectedAt: disconnectedAtByPlayer[1],
     }),
   ];

@@ -10,6 +10,7 @@ declare global {
 export class MusicEngine {
   private ctx: AudioContext | null = null;
   private isEnabled = true;
+  private microtonalMode = false;
   private currentPhase: GamePhase | null = null;
 
   // Audio Nodes
@@ -113,7 +114,54 @@ export class MusicEngine {
         this.ctx.resume();
       }
       this.applyPhaseSettings(phase, 2); // 2 second crossfade
+      if (this.microtonalMode) {
+        this.playMicrotonalCue(phase === 'AttackPhase' ? 'attack' : 'deploy');
+      }
     }
+  }
+
+  public setMicrotonalMode(enabled: boolean) {
+    this.microtonalMode = enabled;
+    if (this.ctx && this.currentPhase) {
+      this.applyPhaseSettings(this.currentPhase, 0.5);
+    }
+    if (enabled && this.ctx) {
+      this.playMicrotonalCue('deploy');
+    }
+  }
+
+  public getMicrotonalMode(): boolean {
+    return this.microtonalMode;
+  }
+
+  /** Synthesize a short 24-TET quarter-tone pluck + dry pulse when microtonal mode is enabled. */
+  public playMicrotonalCue(kind: 'deploy' | 'attack' | 'pass' | 'cascade' = 'deploy') {
+    if (!this.ctx || !this.masterGain || !this.isEnabled || !this.microtonalMode) return;
+    if (this.ctx.state === 'suspended') {
+      void this.ctx.resume();
+    }
+
+    const now = this.ctx.currentTime;
+    const baseHz = kind === 'attack' ? 220 : kind === 'cascade' ? 293.66 : 164.81;
+    // Quarter-tone intervals in 24-TET: 0, +7 (neutral third), +11 (neutral fourth/tritone)
+    const steps = kind === 'pass' ? [0, 5] : [0, 7, 11];
+
+    steps.forEach((step, idx) => {
+      if (!this.ctx || !this.masterGain) return;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = idx % 2 === 0 ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(baseHz * 2 ** (step / 24), now + idx * 0.045);
+
+      gain.gain.setValueAtTime(0.0001, now + idx * 0.045);
+      gain.gain.linearRampToValueAtTime(0.18, now + idx * 0.045 + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.045 + 0.22);
+
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(now + idx * 0.045);
+      osc.stop(now + idx * 0.045 + 0.24);
+    });
   }
 
   private applyPhaseSettings(phase: GamePhase, fadeTime: number) {
@@ -132,10 +180,13 @@ export class MusicEngine {
     switch (phase) {
       case 'StartTurn':
       case 'DeploymentPhase':
-        // Deep, muffled, calm
+        // Deep, muffled, calm (24-TET neutral third beating when microtonalMode is on)
         this.droneFilter.frequency.linearRampToValueAtTime(150, time);
         this.droneOsc1.frequency.linearRampToValueAtTime(55, time);
-        this.droneOsc2.frequency.linearRampToValueAtTime(56, time);
+        this.droneOsc2.frequency.linearRampToValueAtTime(
+          this.microtonalMode ? 55 * 2 ** (7 / 24) : 56,
+          time,
+        );
         this.pulseLfo.frequency.linearRampToValueAtTime(0, time); // No pulse
         this.droneGain.gain.linearRampToValueAtTime(0.8, time);
         break;
@@ -145,7 +196,10 @@ export class MusicEngine {
         // Brighter, higher pitch, rhythmic pulsing
         this.droneFilter.frequency.linearRampToValueAtTime(600, time);
         this.droneOsc1.frequency.linearRampToValueAtTime(110, time); // Octave up
-        this.droneOsc2.frequency.linearRampToValueAtTime(112, time);
+        this.droneOsc2.frequency.linearRampToValueAtTime(
+          this.microtonalMode ? 110 * 2 ** (11 / 24) : 112,
+          time,
+        );
         this.pulseLfo.frequency.linearRampToValueAtTime(4, time); // 4Hz pulse (120 BPM 8th notes)
         this.droneGain.gain.linearRampToValueAtTime(1.0, time);
         break;

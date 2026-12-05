@@ -66,6 +66,7 @@ export interface BaseState {
   showHelp: boolean;
   isMobile: boolean;
   themePhx: boolean;
+  microtonalEffects: boolean;
   queueStatus: 'idle' | 'searching';
   qaRunId: string | null;
   playerCosmetics: MatchCosmetics;
@@ -124,6 +125,15 @@ export type Listener = (state: AppState) => void;
 const SESSION_KEY = 'phalanx_session';
 const OPERATIVE_ID_KEY = 'phalanx_operative_id';
 const THEME_PHX_KEY = 'phalanx_theme_phx';
+const MICROTONAL_EFFECTS_KEY = 'phalanx_microtonal_effects';
+
+function loadMicrotonalEffects(): boolean {
+  try {
+    return localStorage.getItem(MICROTONAL_EFFECTS_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 
 export interface StoredSession {
   matchId: string;
@@ -275,6 +285,7 @@ let state: InternalState = {
   validActions: [],
   isMobile: false,
   themePhx: loadFeatureFlag(),
+  microtonalEffects: loadMicrotonalEffects(),
   profileId:
     typeof window !== 'undefined'
       ? new URLSearchParams(window.location.search).get('profile')
@@ -729,6 +740,16 @@ export function setIsMobile(isMobile: boolean): void {
 export function setThemePhx(value: boolean): void {
   saveFeatureFlag(value);
   setState({ themePhx: value });
+}
+
+export function setMicrotonalEffects(value: boolean): void {
+  try {
+    localStorage.setItem(MICROTONAL_EFFECTS_KEY, value ? '1' : '0');
+  } catch {
+    // Ignore (incognito or quota)
+  }
+  window.__musicEngine?.setMicrotonalMode(value);
+  setState({ microtonalEffects: value });
 }
 
 export function clearError(): void {

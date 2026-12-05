@@ -14785,7 +14785,9 @@
                       "enum": [
                         "default",
                         "dual-loop",
-                        "obsidian-heraldry"
+                        "obsidian-heraldry",
+                        "khn",
+                        "klek"
                       ]
                     }
                   },
@@ -14802,7 +14804,9 @@
                       "enum": [
                         "default",
                         "dual-loop",
-                        "obsidian-heraldry"
+                        "obsidian-heraldry",
+                        "khn",
+                        "klek"
                       ]
                     }
                   },
@@ -18684,7 +18688,9 @@
                       "enum": [
                         "default",
                         "dual-loop",
-                        "obsidian-heraldry"
+                        "obsidian-heraldry",
+                        "khn",
+                        "klek"
                       ]
                     }
                   },
@@ -18701,7 +18707,9 @@
                       "enum": [
                         "default",
                         "dual-loop",
-                        "obsidian-heraldry"
+                        "obsidian-heraldry",
+                        "khn",
+                        "klek"
                       ]
                     }
                   },

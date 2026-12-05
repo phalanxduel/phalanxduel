@@ -24,6 +24,22 @@ export const CARD_SKINS: readonly CardSkinDefinition[] = [
     cardBackImage: '/images/card-backs/dual-loop.webp',
   },
   {
+    id: 'khn',
+    name: 'Khn',
+    description:
+      'Monochrome polka-dot iris, 64-bar radial spectrum ring, and microtonal waveform hairlines.',
+    unlock: 'Free claim for registered players',
+    cardBackImage: '/images/card-backs/khn.webp',
+  },
+  {
+    id: 'klek',
+    name: 'Klek',
+    description:
+      'Industrial charcoal ink with an interlocking Lissajous stereo phase-loop and dot-matrix grid.',
+    unlock: 'Free claim for registered players',
+    cardBackImage: '/images/card-backs/klek.webp',
+  },
+  {
     id: 'obsidian-heraldry',
     name: 'Obsidian Heraldry',
     description: 'Charcoal, gold, and crimson with a premium heraldic finish.',

@@ -4,11 +4,13 @@ import { db } from '../db/index.js';
 import { cosmeticProducts, userEntitlements } from '../db/schema.js';
 import { eq } from 'drizzle-orm';
 import {
-  DUAL_LOOP_CARD_SKIN_ID,
+  CLAIMABLE_SKIN_PRODUCTS,
+  claimCardSkin,
   DUAL_LOOP_PRODUCT_ID,
   DUAL_LOOP_PRODUCT_SKU,
   equipCardSkin,
   getEquippedCardSkin,
+  getOwnedCardSkinIds,
   userOwnsCardSkin,
 } from '../cosmetics.js';
 import { resolveAuthenticatedUserId } from './matchmaking.js';
@@ -40,6 +42,18 @@ export const storeRoutes: FastifyPluginAsync = async (app) => {
       name: 'Dual Loop',
       description:
         'An original microtonal loop card back and face treatment, earned after completing your first match.',
+      category: 'card_skin',
+      priceCents: 0,
+      active: true,
+    },
+    {
+      ...CLAIMABLE_SKIN_PRODUCTS.khn,
+      category: 'card_skin',
+      priceCents: 0,
+      active: true,
+    },
+    {
+      ...CLAIMABLE_SKIN_PRODUCTS.klek,
       category: 'card_skin',
       priceCents: 0,
       active: true,
@@ -220,18 +234,43 @@ export const storeRoutes: FastifyPluginAsync = async (app) => {
       });
     }
 
-    const ownedProducts = await db
-      .select({ sku: cosmeticProducts.sku })
-      .from(userEntitlements)
-      .innerJoin(cosmeticProducts, eq(userEntitlements.productId, cosmeticProducts.id))
-      .where(eq(userEntitlements.userId, userId));
-    const ownsDualLoop = ownedProducts.some((product) => product.sku === DUAL_LOOP_PRODUCT_SKU);
+    const ownedCardSkinIds = await getOwnedCardSkinIds(userId);
 
     return reply.send({
       success: true,
       equippedCardSkinId,
-      ownedCardSkinIds: ownsDualLoop ? ['default', DUAL_LOOP_CARD_SKIN_ID] : ['default'],
+      ownedCardSkinIds,
     });
+  });
+
+  // POST /api/store/claim — Claim a free promotional card skin (khn, klek)
+  app.post<{
+    Body: { cardSkinId?: unknown };
+  }>('/store/claim', async (request, reply) => {
+    const userId = resolveAuthenticatedUserId(app, request);
+    if (!userId) {
+      return reply.status(401).send({ error: 'Unauthorized', code: 'UNAUTHORIZED' });
+    }
+
+    const skinId = request.body?.cardSkinId;
+    if (skinId !== 'khn' && skinId !== 'klek') {
+      return reply
+        .status(400)
+        .send({ error: 'Card skin is not claimable', code: 'UNCLAIMABLE_CARD_SKIN' });
+    }
+
+    try {
+      const ownedCardSkinIds = await claimCardSkin(userId, skinId);
+      return reply.send({
+        success: true,
+        claimedCardSkinId: skinId,
+        ownedCardSkinIds,
+      });
+    } catch {
+      return reply
+        .status(503)
+        .send({ error: 'Database not available', code: 'DATABASE_UNAVAILABLE' });
+    }
   });
 
   // POST /api/store/equip — Equip an owned card skin

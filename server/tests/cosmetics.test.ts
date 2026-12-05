@@ -10,9 +10,11 @@ import type { MatchInstance } from '../src/match-types.js';
 import { projectForViewer } from '../src/utils/viewer-projection.js';
 import {
   awardDualLoopForCompletedMatch,
+  claimCardSkin,
   DUAL_LOOP_PRODUCT_SKU,
   equipCardSkin,
   getEquippedCardSkin,
+  getOwnedCardSkinIds,
   userOwnsCardSkin,
 } from '../src/cosmetics.js';
 
@@ -76,6 +78,25 @@ describe('earned card cosmetics', () => {
     if (!db) return;
     const userId = await createUser();
     expect(await userOwnsCardSkin(userId, 'dual-loop')).toBe(false);
+  });
+
+  it('allows claiming and equipping khn and klek card backs', async () => {
+    if (!db) return;
+    const userId = await createUser();
+    expect(await userOwnsCardSkin(userId, 'khn')).toBe(false);
+    expect(await userOwnsCardSkin(userId, 'klek')).toBe(false);
+
+    await claimCardSkin(userId, 'khn');
+    await claimCardSkin(userId, 'klek');
+    const owned = await getOwnedCardSkinIds(userId);
+    expect(owned).toContain('khn');
+    expect(owned).toContain('klek');
+
+    await equipCardSkin(userId, 'khn');
+    expect(await getEquippedCardSkin(userId)).toBe('khn');
+
+    await equipCardSkin(userId, 'klek');
+    expect(await getEquippedCardSkin(userId)).toBe('klek');
   });
 
   it('loads the equipped skin into a new match and projects it to the opponent', async () => {

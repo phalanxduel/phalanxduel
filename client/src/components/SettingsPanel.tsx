@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { CardSkinId } from '@phalanxduel/shared';
 import type { AppState } from '../state';
-import { setUser } from '../state';
+import { setMicrotonalEffects, setUser } from '../state';
 import { getToken, logout } from '../auth';
 import { CARD_SKINS, normalizeCardSkinId } from '../cosmetics';
 
@@ -81,6 +81,35 @@ export function SettingsPanel({ state, onClose }: SettingsPanelProps) {
       }, 3000);
     } catch {
       setError('COMM_FAILURE: Card theme not synchronized.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const claimSkin = async (cardSkinId: 'khn' | 'klek') => {
+    setSaving(true);
+    setError(null);
+    try {
+      const token = getToken();
+      const response = await fetch('/api/store/claim', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({ cardSkinId }),
+      });
+      if (!response.ok) throw new Error('Claim failed');
+      const payload = (await response.json()) as { ownedCardSkinIds?: unknown[] };
+      const owned = (payload.ownedCardSkinIds ?? [cardSkinId]).map(normalizeCardSkinId);
+      setOwnedCardSkinIds([...new Set<CardSkinId>(['default', ...owned])]);
+      setFlash('CARD_BACK_CLAIMED');
+      setTimeout(() => {
+        setFlash(null);
+      }, 3000);
+    } catch {
+      setError('COMM_FAILURE: Card back claim failed.');
     } finally {
       setSaving(false);
     }
@@ -290,6 +319,23 @@ export function SettingsPanel({ state, onClose }: SettingsPanelProps) {
             {user.marketingConsentAt ? 'AUTHORIZED' : 'DE-AUTHORIZED'}
           </button>
         </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-name">MICROTONAL_EFFECTS</span>
+            <span class="setting-desc">
+              24-TET quarter-tone intervals and dry-percussion audio cues during matches.
+            </span>
+          </div>
+          <button
+            class={`brutalist-toggle ${state.microtonalEffects ? 'active' : ''}`}
+            disabled={saving}
+            onClick={() => {
+              setMicrotonalEffects(!state.microtonalEffects);
+            }}
+          >
+            {state.microtonalEffects ? 'ENABLED' : 'STANDARD'}
+          </button>
+        </div>
       </div>
 
       <div class="settings-group cosmetic-loadout-group">
@@ -324,12 +370,27 @@ export function SettingsPanel({ state, onClose }: SettingsPanelProps) {
                 </div>
                 <button
                   class={`phx-btn ${isEquipped ? 'secondary' : 'primary'}`}
-                  disabled={saving || cosmeticsLoading || !isOwned || isEquipped}
+                  disabled={
+                    saving ||
+                    cosmeticsLoading ||
+                    isEquipped ||
+                    (!isOwned && skin.id !== 'khn' && skin.id !== 'klek')
+                  }
                   onClick={() => {
-                    void equipSkin(skin.id);
+                    if (!isOwned && (skin.id === 'khn' || skin.id === 'klek')) {
+                      void claimSkin(skin.id);
+                    } else {
+                      void equipSkin(skin.id);
+                    }
                   }}
                 >
-                  {isEquipped ? 'EQUIPPED' : isOwned ? 'EQUIP' : 'LOCKED'}
+                  {isEquipped
+                    ? 'EQUIPPED'
+                    : isOwned
+                      ? 'EQUIP'
+                      : skin.id === 'khn' || skin.id === 'klek'
+                        ? 'CLAIM'
+                        : 'LOCKED'}
                 </button>
               </article>
             );

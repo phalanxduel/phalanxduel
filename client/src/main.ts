@@ -51,6 +51,7 @@ async function init() {
 
   const bus = globalNarrationBus;
   const music = new MusicEngine();
+  music.setMicrotonalMode(getState().microtonalEffects);
 
   // We have to wait for the first user interaction to start audio,
   // so let's attach it to a global click listener that removes itself!

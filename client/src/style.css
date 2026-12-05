@@ -3496,6 +3496,20 @@ select:focus {
   background-size: cover;
 }
 
+.phx-card-back[data-card-theme='khn'] .phx-card-back-art {
+  background-image: url('/images/card-backs/khn.webp');
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.phx-card-back[data-card-theme='klek'] .phx-card-back-art {
+  background-image: url('/images/card-backs/klek.webp');
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
 .phx-opponent-hand {
   position: absolute;
   top: 0.1rem;
@@ -4779,6 +4793,20 @@ select:focus {
 
 .cosmetic-loadout-card[data-card-theme='dual-loop'] .cosmetic-card-back-art {
   background-image: url('/images/card-backs/dual-loop.webp');
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.cosmetic-loadout-card[data-card-theme='khn'] .cosmetic-card-back-art {
+  background-image: url('/images/card-backs/khn.webp');
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.cosmetic-loadout-card[data-card-theme='klek'] .cosmetic-card-back-art {
+  background-image: url('/images/card-backs/klek.webp');
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
