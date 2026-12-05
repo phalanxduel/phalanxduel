@@ -27,6 +27,7 @@ export function SettingsPanel({ state, onClose }: SettingsPanelProps) {
   const [ownedCardSkinIds, setOwnedCardSkinIds] = useState<CardSkinId[]>(['default']);
   const [equippedCardSkinId, setEquippedCardSkinId] = useState<CardSkinId>('default');
   const [cosmeticsLoading, setCosmeticsLoading] = useState(true);
+  const [microtonalOn, setMicrotonalOn] = useState(state.microtonalEffects);
 
   useEffect(() => {
     let cancelled = false;
@@ -327,13 +328,15 @@ export function SettingsPanel({ state, onClose }: SettingsPanelProps) {
             </span>
           </div>
           <button
-            class={`brutalist-toggle ${state.microtonalEffects ? 'active' : ''}`}
+            class={`brutalist-toggle ${microtonalOn ? 'active' : ''}`}
             disabled={saving}
             onClick={() => {
-              setMicrotonalEffects(!state.microtonalEffects);
+              const next = !microtonalOn;
+              setMicrotonalOn(next);
+              setMicrotonalEffects(next);
             }}
           >
-            {state.microtonalEffects ? 'ENABLED' : 'STANDARD'}
+            {microtonalOn ? 'ENABLED' : 'STANDARD'}
           </button>
         </div>
       </div>
