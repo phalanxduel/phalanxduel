@@ -5,6 +5,22 @@ All notable changes to Phalanx Duel will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.2] - 2026-12-05
+
+### Added
+
+- **Promo Claim Deep Link (`?claim=khn,klek`)**: Persists pending skin claims across sign-up/sign-in, defaults the auth modal to Register when a claim is pending, auto-claims and equips the first skin upon authentication, and opens Settings.
+- **MCTS Quick-Launch Deep Links**: Added `?action=bot-mcts`, `?action=bot-mcts-easy`, `?action=bot-mcts-med`, and `?action=bot-mcts-hard` to launch MCTS bot matches directly from articles and homepage links.
+- **Deployed Card Framing**: Added subtle `khn` and `klek` theme accent borders on deployed board cards.
+
+## [1.6.1] - 2026-12-05
+
+### Added
+
+- **Khn & Klek Card Backs**: Added collectible `khn` and `klek` card-back skins with claim/equip store API endpoints and Settings loadout controls.
+- **Microtonal Audio & Phase Cues**: Added `MusicEngine` microtonal mode, phase cues, and Settings toggle.
+- **Rules Tutorial Videos**: Added Classic Aces (`ep-34`), Face Cards (`ep-35`), and suit combo narration demos.
+
 ## [1.6.0] - 2026-11-25
 
 ### Added
