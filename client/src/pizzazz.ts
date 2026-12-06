@@ -1,5 +1,6 @@
 import type { PhalanxTurnResult, CombatLogEntry } from '@phalanxduel/shared';
 import { getState } from './state';
+import { normalizeCardSkinId } from './cosmetics';
 import type { NarrationBus, NarrationEvent } from './narration-bus';
 import { PRESENTATION_TIMING } from './presentation-timing';
 
@@ -370,11 +371,14 @@ export class PizzazzEngine {
       label.remove();
     });
 
-    // Fly ghost card: prefer hand, fall back to the deploying player's stats block
+    // Fly ghost card: originate from the deploying player's hand, falling back to stats
     const handEl =
-      document.querySelector('[data-testid="hand-container"]') ??
-      document.querySelector('[data-testid="hand"]') ??
-      document.querySelector(`[data-testid="${tag}-stats"]`);
+      tag === 'opponent'
+        ? (document.querySelector('[data-testid="opponent-hand"]') ??
+          document.querySelector('[data-testid="opponent-stats"]'))
+        : (document.querySelector('[data-testid="hand-container"]') ??
+          document.querySelector('[data-testid="hand"]') ??
+          document.querySelector('[data-testid="player-stats"]'));
 
     if (!handEl) return;
 
@@ -383,7 +387,12 @@ export class PizzazzEngine {
     const tx = dRect.left + dRect.width / 2;
     const ty = dRect.top + dRect.height / 2;
 
-    const fly = this.makeEl('div', 'pz-deploy-fly');
+    const cardSkinId = normalizeCardSkinId(
+      getState().playerCosmetics?.[deployingPlayer]?.cardSkinId,
+    );
+    const fly = this.makeEl('div', 'pz-deploy-fly phx-card-back');
+    fly.dataset.cardTheme = cardSkinId;
+    fly.appendChild(this.makeEl('div', 'phx-card-back-art'));
     fly.style.left = `${tx}px`;
     fly.style.top = `${ty}px`;
     fly.style.setProperty('--pz-from-x', `${hRect.left + hRect.width / 2 - tx}px`);
