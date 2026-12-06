@@ -43,8 +43,11 @@ rtk ./bin/check
 
 Remember the current release model:
 
-- staging deploys automatically from `main`
-- production promotion is manually approved in GitHub Actions
+- staging is retired; `push` to `main` only runs `Sanity Checks` and skips image build/promotion
+- production deploys require dispatching `pipeline.yml` with both flags:
+  `rtk gh workflow run pipeline.yml --ref main -f publish_image=true -f promote_production=true`
+- always verify `commit_sha` at `https://play.phalanxduel.com/health` after promotion completes
+- `phalanxduel.com` (`phalanxduel/site`) deploys via `Deploy GitHub Pages` only if `bundle exec rspec` and `./bin/pipeline validate` (HTML-Proofer) pass; check failed runs if a new article returns 404
 - Fly deploys behave like rolling app restarts
 - active sockets may drop; rejoin should use persisted identity
 - rollback does not rewind schema, transaction history, or match state

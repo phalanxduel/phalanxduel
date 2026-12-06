@@ -29,3 +29,10 @@ When iterating on UI, providing AI tools with just the raw `tsx` and `css` files
 
 ### Note for running the scripts:
 The capture script requires the local development servers (`pnpm dev:server` and `pnpm dev:client`) to be running.
+
+## Walkthrough Videos & Cosmetic Verification
+
+When recording walkthrough or promotional videos for UI/cosmetics:
+1. **Verify frames visually before publishing:** Extract frames with `ffmpeg` and inspect them directly to catch wrong selections, tiny/unreadable animations (e.g., `.pz-deploy-fly`), or missing card-back art.
+2. **Opponent vs. player card backs:** In solo bot matches (`QUICK_START`), the opponent's hand (`OpponentHand`) always uses `default` (`Neon Relay`). Use a 2-player private match when you need to showcase custom card backs on the opponent's hand or contrast two skins (e.g. `klek` on player vs. `khn` on opponent).
+3. **Attribution & fan-tribute copy:** Unofficial tribute cosmetics (`khn`, `klek`) must be labeled `"Unofficial fan tribute"` across in-game descriptions (`client/src/cosmetics.ts`), video captions, and release pages.
