@@ -228,7 +228,7 @@ export async function buildApp(options: BuildAppOptions = {}) {
       servers: [
         { url: 'http://127.0.0.1:3001', description: 'Local development' },
         { url: 'https://play.phalanxduel.com', description: 'Production (Custom Domain)' },
-        { url: 'https://phalanxduel.fly.dev', description: 'Production (Direct)' },
+        { url: 'https://phalanxduel-production.fly.dev', description: 'Production (Direct)' },
       ],
       components: {
         schemas: {
@@ -293,11 +293,11 @@ export async function buildApp(options: BuildAppOptions = {}) {
         fontSrc: ["'self'", 'https://fonts.gstatic.com'],
         connectSrc: [
           "'self'",
-          'wss://phalanxduel.fly.dev', // Production WS (Direct)
+          'wss://phalanxduel-production.fly.dev', // Production WS (Direct)
           'wss://play.phalanxduel.com', // Production WS (Custom Domain)
           'https://phalanxduel.com',
           'https://stats.phalanxduel.com',
-          ...LOCAL_DEV_CONNECT_SRCS,
+          ...(process.env.APP_ENV === 'production' ? [] : LOCAL_DEV_CONNECT_SRCS),
         ],
         imgSrc: ["'self'", 'data:', 'https://stats.phalanxduel.com'],
         workerSrc: ["'self'", 'blob:'],

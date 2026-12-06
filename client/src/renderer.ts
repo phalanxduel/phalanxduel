@@ -156,7 +156,7 @@ function needsFullRender(state: AppState): {
     snapshot.rewatchMatchId !== lastRewatchMatchId ||
     (state.screen === 'profile' ? state.profileId : null) !== lastProfileId;
 
-  if (state.screen === 'rewatch' && state.rewatchStep !== lastRewatchStep) {
+  if (import.meta.env.DEV && state.screen === 'rewatch' && state.rewatchStep !== lastRewatchStep) {
     console.log(
       `[renderer] Rewatch step changed: ${lastRewatchStep} -> ${state.rewatchStep}. changed=${changed}`,
     );
@@ -273,7 +273,7 @@ export function render(state: AppState): void {
   const app = document.getElementById('app');
   if (!app) return;
 
-  if (state.screen === 'rewatch') {
+  if (import.meta.env.DEV && state.screen === 'rewatch') {
     console.log(`[renderer] render() called for rewatch step ${state.rewatchStep}`);
   }
 
@@ -407,7 +407,9 @@ function updateSpectatorCount(count: number): void {
 }
 
 export function renderHealthBadge(health: ServerHealth | null): HTMLElement {
-  console.log(`[renderer] Legacy rendering badge color=${health?.color || 'null'}`);
+  if (import.meta.env.DEV) {
+    console.log(`[renderer] Legacy rendering badge color=${health?.color || 'null'}`);
+  }
   const badge = el('div', 'health-badge');
   const h = health ?? { color: 'red' as const, label: 'Connecting\u2026', hint: null };
   badge.classList.add(`health-badge--${h.color}`);

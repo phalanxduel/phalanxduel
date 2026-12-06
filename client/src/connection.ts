@@ -249,7 +249,9 @@ export function createConnection(
 
   const sendRaw = (payload: string): void => {
     if (ws?.readyState === WebSocket.OPEN) {
-      console.log(`[connection] sendRaw: ${payload.substring(0, 100)}...`);
+      if (import.meta.env.DEV) {
+        console.log(`[connection] sendRaw: ${payload.substring(0, 100)}...`);
+      }
       ws.send(payload);
     } else {
       console.warn(
@@ -412,7 +414,9 @@ export function createConnection(
     ws = new WebSocket(url);
 
     ws.addEventListener('open', () => {
-      console.log(`[connection] WebSocket OPEN: ${url}`);
+      if (import.meta.env.DEV) {
+        console.log(`[connection] WebSocket OPEN: ${url}`);
+      }
       lastServerActivityAt = Date.now();
       sessionSpan?.addEvent('ws.open', sessionAttrs({ 'ws.reconnect_delay_ms': reconnectDelay }));
       reconnectDelay = INITIAL_RECONNECT_DELAY_MS;
@@ -494,7 +498,11 @@ export function createConnection(
     });
 
     ws.addEventListener('close', (event) => {
-      console.log(`[connection] WebSocket CLOSE: ${url} code=${event.code} reason=${event.reason}`);
+      if (import.meta.env.DEV) {
+        console.log(
+          `[connection] WebSocket CLOSE: ${url} code=${event.code} reason=${event.reason}`,
+        );
+      }
       clearHeartbeatTimers();
       const closeAttrs = sessionAttrs({ 'ws.reconnect_delay_ms': reconnectDelay });
       sessionSpan?.addEvent('ws.close', closeAttrs);

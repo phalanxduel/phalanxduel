@@ -319,7 +319,9 @@ export function getState(): AppState {
 }
 
 export function setState(partial: Partial<InternalState>): void {
-  console.log('[state] setState', partial);
+  if (import.meta.env.DEV) {
+    console.log('[state] setState', partial);
+  }
   const nextPartial = { ...partial };
   if ('operativeId' in nextPartial && !('playerName' in nextPartial)) {
     nextPartial.playerName = nextPartial.operativeId ?? null;
@@ -396,7 +398,9 @@ function rememberCurrentMatchSession(message: {
 }
 
 export function dispatch(message: AppMessage): void {
-  console.log(`[state] Dispatch: ${message.type}`, message);
+  if (import.meta.env.DEV) {
+    console.log(`[state] Dispatch: ${message.type}`, message);
+  }
   switch (message.type) {
     case 'AUTH_SUCCESS':
       setState({ user: message.user });

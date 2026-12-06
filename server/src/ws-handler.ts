@@ -174,7 +174,7 @@ export function registerWebSocketRoute(app: FastifyInstance, matchManager: IMatc
       const origin = req.headers.origin;
 
       const allowedOrigins = [
-        'https://phalanxduel.fly.dev',
+        'https://phalanxduel-production.fly.dev',
         'https://phalanxduel-staging.fly.dev',
         'https://play.phalanxduel.com',
         'https://phalanxduel.com',

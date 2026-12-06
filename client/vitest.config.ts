@@ -1,5 +1,5 @@
 import { defineConfig } from 'vitest/config';
-import { preferTsSourceImports } from '../scripts/build/resolve-source';
+import { preferTsSourceImports } from '../scripts/build/resolve-source.ts';
 
 export default defineConfig({
   define: {

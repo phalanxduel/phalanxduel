@@ -1,5 +1,5 @@
 import { defineConfig } from 'vite';
-import { SCHEMA_VERSION } from '../shared/src/index';
+import { SCHEMA_VERSION } from '../shared/src/index.ts';
 
 import { execSync } from 'child_process';
 

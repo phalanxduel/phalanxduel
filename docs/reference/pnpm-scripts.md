@@ -157,10 +157,10 @@ The simulation suite can be pointed to any environment (local dev, staging, or p
 
 ```bash
 # Run the full playthrough matrix against production
-rtk pnpm qa:playthrough:matrix -- --base-url https://phalanxduel.fly.dev
+rtk pnpm qa:playthrough:matrix -- --base-url https://phalanxduel-production.fly.dev
 
 # Run a single smoke test against production with a bot opponent
-rtk pnpm qa:playthrough -- --base-url https://phalanxduel.fly.dev --p1 human --p2 bot-heuristic
+rtk pnpm qa:playthrough -- --base-url https://phalanxduel-production.fly.dev --p1 human --p2 bot-heuristic
 
 # Run the headed guest PvP browser harness against staging
 rtk pnpm qa:playthrough:ui -- --base-url https://phalanxduel-staging.fly.dev --scenario guest-pvp
