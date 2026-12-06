@@ -396,7 +396,7 @@ jobs:
   build:
     name: Build and Push
     needs: [test, adversarial]
-    if: github.event_name == 'workflow_dispatch' && inputs.publish_image == true
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.publish_image == true)
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -444,7 +444,7 @@ jobs:
   promote-production:
     name: 'Promote: Production'
     needs: [build]
-    if: github.event_name == 'workflow_dispatch' && inputs.promote_production == true
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.promote_production == true)
     runs-on: ubuntu-24.04
     permissions:
       contents: read
