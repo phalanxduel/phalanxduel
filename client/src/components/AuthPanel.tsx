@@ -9,7 +9,12 @@ interface AuthPanelProps {
 }
 
 export function AuthPanel({ onClose }: AuthPanelProps) {
-  const [view, setView] = useState<'login' | 'register' | 'forgot'>('login');
+  const hasPendingClaim =
+    typeof sessionStorage !== 'undefined' &&
+    Boolean(sessionStorage.getItem('phalanx_pending_claim'));
+  const [view, setView] = useState<'login' | 'register' | 'forgot'>(
+    hasPendingClaim ? 'register' : 'login',
+  );
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [gamertag, setGamertag] = useState(getState().operativeId || '');

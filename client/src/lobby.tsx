@@ -2080,6 +2080,21 @@ function LobbyApp({ container, state }: { container: HTMLElement; state: AppStat
       const matchId = params.get('matchId') ?? params.get('match');
       const screenParam = params.get('screen');
       const profileParam = params.get('profile');
+      const claimParam = params.get('claim');
+
+      if (claimParam) {
+        try {
+          sessionStorage.setItem('phalanx_pending_claim', claimParam);
+        } catch {
+          // Ignore storage errors
+        }
+        const cleanUrl = new URL(window.location.href);
+        cleanUrl.searchParams.delete('claim');
+        window.history.replaceState({}, '', cleanUrl.toString());
+        if (!state.user) {
+          setScreen('auth');
+        }
+      }
 
       if (action || matchId || screenParam || profileParam) {
         // Clear one-time actions from URL, but preserve view states (screen/profile)
@@ -2112,6 +2127,18 @@ function LobbyApp({ container, state }: { container: HTMLElement; state: AppStat
           queueLobbyAction('BOOTING_AI…', () => sendCreateMatch('bot-random'));
         } else if (action === 'bot-heuristic') {
           queueLobbyAction('BOOTING_AI…', () => sendCreateMatch('bot-heuristic'));
+        } else if (action === 'bot-mcts' || action === 'bot-mcts-med') {
+          queueLobbyAction('BOOTING_MCTS_AI…', () =>
+            sendCreateMatch('bot-mcts', undefined, 'private', 'medium'),
+          );
+        } else if (action === 'bot-mcts-easy') {
+          queueLobbyAction('BOOTING_MCTS_AI…', () =>
+            sendCreateMatch('bot-mcts', undefined, 'private', 'easy'),
+          );
+        } else if (action === 'bot-mcts-hard') {
+          queueLobbyAction('BOOTING_MCTS_AI…', () =>
+            sendCreateMatch('bot-mcts', undefined, 'private', 'hard'),
+          );
         } else if (action === 'privateMatch') {
           queueLobbyAction('INITIALIZING…', () => sendCreateMatch());
         } else if (action === 'publicMatch') {
@@ -2175,6 +2202,46 @@ function LobbyApp({ container, state }: { container: HTMLElement; state: AppStat
       }
     }
   }, [state.connectionState]);
+
+  useEffect(() => {
+    if (!state.user) return;
+    let pending: string;
+    try {
+      pending = sessionStorage.getItem('phalanx_pending_claim') ?? '';
+      if (pending) sessionStorage.removeItem('phalanx_pending_claim');
+    } catch {
+      return;
+    }
+    const skins = pending
+      .split(',')
+      .map((s) => s.trim().toLowerCase())
+      .filter((s): s is 'khn' | 'klek' => s === 'khn' || s === 'klek');
+    if (skins.length === 0) return;
+
+    const claimPending = async () => {
+      const token = getToken();
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      };
+      for (const skin of skins) {
+        await fetch('/api/store/claim', {
+          method: 'POST',
+          credentials: 'include',
+          headers,
+          body: JSON.stringify({ cardSkinId: skin }),
+        }).catch(() => undefined);
+      }
+      await fetch('/api/store/equip', {
+        method: 'POST',
+        credentials: 'include',
+        headers,
+        body: JSON.stringify({ cardSkinId: skins[0] }),
+      }).catch(() => undefined);
+      setScreen('settings');
+    };
+    void claimPending();
+  }, [state.user]);
 
   useEffect(() => {
     const id = setTimeout(() => {

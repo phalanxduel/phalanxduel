@@ -3510,6 +3510,20 @@ select:focus {
   background-size: cover;
 }
 
+.phx-card[data-card-theme='khn'] {
+  --card-accent: rgba(242, 239, 232, 0.86);
+  box-shadow:
+    inset 0 0 0 1px rgba(242, 239, 232, 0.36),
+    0 0 12px rgba(242, 239, 232, 0.1);
+}
+
+.phx-card[data-card-theme='klek'] {
+  --card-accent: rgba(240, 178, 76, 0.82);
+  box-shadow:
+    inset 0 0 0 1px rgba(102, 217, 239, 0.34),
+    0 0 12px rgba(240, 178, 76, 0.12);
+}
+
 .phx-opponent-hand {
   position: absolute;
   top: 0.1rem;
