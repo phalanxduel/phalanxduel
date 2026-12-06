@@ -8,7 +8,7 @@
   "targetDurationSec": 26,
   "mode": "cumulative",
   "startingLp": 40,
-  "seed": 135,
+  "seed": 1,
   "cardSkinId": "klek",
   "playerName": "TutorialHost",
   "companionUrl": "https://phalanxduel.com/mastery/mastery/",
@@ -84,7 +84,7 @@
           "selector": "[data-testid=\"opponent-cell-r0-c0\"][data-card-suit=\"spades\"]:has(.phx-card-rank:text-is(\"J\")).valid-target"
         }
       ],
-      "expect": "[data-testid=\"game-layout\"][data-damage-mode=\"cumulative\"]:has([data-testid=\"opponent-cell-r0-c0\"][data-state=\"empty\"]):has([data-testid=\"opponent-cell-r1-c0\"][data-card-suit=\"diamonds\"]:has(.phx-card-rank:text-is(\"K\")))",
+      "expect": "[data-testid=\"game-layout\"][data-damage-mode=\"cumulative\"]:has([data-testid=\"opponent-cell-r0-c0\"][data-card-suit=\"diamonds\"]:has(.phx-card-rank:text-is(\"K\"))):has([data-testid=\"opponent-cell-r1-c0\"][data-state=\"empty\"])",
       "focus": [
         "[data-testid=\"player-cell-r0-c0\"]",
         "[data-testid=\"opponent-cell-r0-c0\"]",

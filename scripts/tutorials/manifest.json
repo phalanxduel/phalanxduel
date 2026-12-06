@@ -410,7 +410,7 @@
       "format": "9:16",
       "formatRationale": "Focused single-column rule proof Short demonstrating Ace-on-Ace front-rank destruction.",
       "targetDurationSec": 26,
-      "status": "planned",
+      "status": "recorded",
       "scenarioPath": "scripts/tutorials/scenarios/ep-34-classic-aces-invulnerability.json",
       "narrationPath": "scripts/tutorials/narrations/ep-34-classic-aces-invulnerability.md"
     },
@@ -422,7 +422,7 @@
       "format": "9:16",
       "formatRationale": "Focused single-column rule proof Short demonstrating J/Q/K hierarchy and cumulative clamp.",
       "targetDurationSec": 26,
-      "status": "planned",
+      "status": "recorded",
       "scenarioPath": "scripts/tutorials/scenarios/ep-35-classic-face-cards-hierarchy.json",
       "narrationPath": "scripts/tutorials/narrations/ep-35-classic-face-cards-hierarchy.md"
     }
