@@ -19,4 +19,4 @@ Watch both defenders fall. The spade uses its regular damage against those two c
 Seven minus four leaves three. Only when that three crosses into player life points does the spade double it to six.
 
 <!-- cue:outcome -->
-The opponent drops from forty life points to thirty-four. Use spades to finish a lane that can reach the player.
+The opponent drops from forty life points to thirty-four. Remember the boundary order: a back-rank Heart shields first, then an attacking Spade doubles whatever gets through.

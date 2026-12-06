@@ -19,4 +19,4 @@ Watch the five in front fall. The club doubles the leftover damage as it crosses
 Five damage clears the front card. Three carries over, then doubles to six. That clears the six in back.
 
 <!-- cue:outcome -->
-The club used all six damage on the back card. Both defenders are gone, and the opponent stays at forty life points.
+The club used all six damage on the back card. Remember the boundary order: a front-rank Diamond absorbs carryover first, then an attacking Club doubles what survives.

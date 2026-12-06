@@ -107,7 +107,9 @@ export const TutorialEpisodeScenarioSchema = z.object({
   botTier: z
     .enum(['scout', 'grunt', 'soldier', 'veteran', 'destroyer', 'sentinel', 'blitz', 'champion'])
     .optional(),
-  cardSkinId: z.enum(['default', 'dual-loop', 'obsidian-heraldry']).default('default'),
+  cardSkinId: z
+    .enum(['default', 'dual-loop', 'obsidian-heraldry', 'khn', 'klek'])
+    .default('default'),
   playerName: z.string().min(3).max(30).default('TutorialHost'),
   companionUrl: z.string().url().optional(),
   tags: z.array(z.string().min(1)).min(1),
