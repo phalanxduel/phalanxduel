@@ -133,6 +133,24 @@ body {
   -webkit-overflow-scrolling: touch;
 }
 
+.lobby-checkbox-input {
+  width: 14px;
+  height: 14px;
+}
+
+@media (pointer: coarse), (max-width: 900px) {
+  .lobby-checkbox-input {
+    width: 18px;
+    height: 18px;
+  }
+  .lobby-checkbox-label {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.65rem !important;
+  }
+}
+
 .lobby-app-root,
 .lobby-root-container {
   width: 100%;
