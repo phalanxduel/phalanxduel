@@ -23731,6 +23731,12 @@ A schema-valid action can be semantically invalid if sent in the wrong phase. Th
                 "schema": {
                   "additionalProperties": false,
                   "properties": {
+                    "recoveryCodes": {
+                      "items": {
+                        "type": "string",
+                      },
+                      "type": "array",
+                    },
                     "token": {
                       "type": "string",
                     },
@@ -23743,9 +23749,16 @@ A schema-valid action can be semantically invalid if sent in the wrong phase. Th
                           "type": "integer",
                         },
                         "email": {
-                          "format": "email",
-                          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
-                          "type": "string",
+                          "anyOf": [
+                            {
+                              "format": "email",
+                              "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                              "type": "string",
+                            },
+                            {
+                              "type": "null",
+                            },
+                          ],
                         },
                         "emailNotifications": {
                           "type": "boolean",
@@ -24024,6 +24037,12 @@ A schema-valid action can be semantically invalid if sent in the wrong phase. Th
                 "schema": {
                   "additionalProperties": false,
                   "properties": {
+                    "recoveryCodes": {
+                      "items": {
+                        "type": "string",
+                      },
+                      "type": "array",
+                    },
                     "token": {
                       "type": "string",
                     },
@@ -24036,9 +24055,16 @@ A schema-valid action can be semantically invalid if sent in the wrong phase. Th
                           "type": "integer",
                         },
                         "email": {
-                          "format": "email",
-                          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
-                          "type": "string",
+                          "anyOf": [
+                            {
+                              "format": "email",
+                              "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                              "type": "string",
+                            },
+                            {
+                              "type": "null",
+                            },
+                          ],
                         },
                         "emailNotifications": {
                           "type": "boolean",
@@ -24210,12 +24236,15 @@ A schema-valid action can be semantically invalid if sent in the wrong phase. Th
                     "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
                     "type": "string",
                   },
+                  "identifier": {
+                    "minLength": 1,
+                    "type": "string",
+                  },
                   "password": {
                     "type": "string",
                   },
                 },
                 "required": [
-                  "email",
                   "password",
                 ],
                 "type": "object",
@@ -24231,6 +24260,12 @@ A schema-valid action can be semantically invalid if sent in the wrong phase. Th
                 "schema": {
                   "additionalProperties": false,
                   "properties": {
+                    "recoveryCodes": {
+                      "items": {
+                        "type": "string",
+                      },
+                      "type": "array",
+                    },
                     "token": {
                       "type": "string",
                     },
@@ -24243,9 +24278,16 @@ A schema-valid action can be semantically invalid if sent in the wrong phase. Th
                           "type": "integer",
                         },
                         "email": {
-                          "format": "email",
-                          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
-                          "type": "string",
+                          "anyOf": [
+                            {
+                              "format": "email",
+                              "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                              "type": "string",
+                            },
+                            {
+                              "type": "null",
+                            },
+                          ],
                         },
                         "emailNotifications": {
                           "type": "boolean",
@@ -24373,6 +24415,30 @@ A schema-valid action can be semantically invalid if sent in the wrong phase. Th
             },
             "description": "Default Response",
           },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                    },
+                    "details": {},
+                    "error": {
+                      "type": "string",
+                    },
+                  },
+                  "required": [
+                    "error",
+                    "code",
+                  ],
+                  "type": "object",
+                },
+              },
+            },
+            "description": "Default Response",
+          },
           "423": {
             "content": {
               "application/json": {
@@ -24473,6 +24539,12 @@ A schema-valid action can be semantically invalid if sent in the wrong phase. Th
                 "schema": {
                   "additionalProperties": false,
                   "properties": {
+                    "recoveryCodes": {
+                      "items": {
+                        "type": "string",
+                      },
+                      "type": "array",
+                    },
                     "token": {
                       "type": "string",
                     },
@@ -24485,9 +24557,16 @@ A schema-valid action can be semantically invalid if sent in the wrong phase. Th
                           "type": "integer",
                         },
                         "email": {
-                          "format": "email",
-                          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
-                          "type": "string",
+                          "anyOf": [
+                            {
+                              "format": "email",
+                              "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                              "type": "string",
+                            },
+                            {
+                              "type": "null",
+                            },
+                          ],
                         },
                         "emailNotifications": {
                           "type": "boolean",
@@ -24983,9 +25062,16 @@ A schema-valid action can be semantically invalid if sent in the wrong phase. Th
                           "type": "integer",
                         },
                         "email": {
-                          "format": "email",
-                          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
-                          "type": "string",
+                          "anyOf": [
+                            {
+                              "format": "email",
+                              "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                              "type": "string",
+                            },
+                            {
+                              "type": "null",
+                            },
+                          ],
                         },
                         "emailNotifications": {
                           "type": "boolean",
@@ -25176,7 +25262,7 @@ A schema-valid action can be semantically invalid if sent in the wrong phase. Th
         ],
       },
     },
-    "/api/auth/register": {
+    "/api/auth/recover": {
       "post": {
         "requestBody": {
           "content": {
@@ -25184,24 +25270,166 @@ A schema-valid action can be semantically invalid if sent in the wrong phase. Th
               "schema": {
                 "additionalProperties": false,
                 "properties": {
-                  "email": {
-                    "format": "email",
-                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                  "identifier": {
+                    "minLength": 1,
                     "type": "string",
                   },
-                  "gamertag": {
-                    "maxLength": 20,
-                    "minLength": 3,
-                    "type": "string",
-                  },
-                  "password": {
+                  "newPassword": {
                     "minLength": 8,
+                    "type": "string",
+                  },
+                  "recoveryCode": {
+                    "minLength": 4,
                     "type": "string",
                   },
                 },
                 "required": [
-                  "gamertag",
-                  "email",
+                  "identifier",
+                  "recoveryCode",
+                  "newPassword",
+                ],
+                "type": "object",
+              },
+            },
+          },
+          "required": true,
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                    },
+                  },
+                  "required": [
+                    "ok",
+                  ],
+                  "type": "object",
+                },
+              },
+            },
+            "description": "Default Response",
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                    },
+                    "details": {},
+                    "error": {
+                      "type": "string",
+                    },
+                  },
+                  "required": [
+                    "error",
+                    "code",
+                  ],
+                  "type": "object",
+                },
+              },
+            },
+            "description": "Default Response",
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                    },
+                    "details": {},
+                    "error": {
+                      "type": "string",
+                    },
+                  },
+                  "required": [
+                    "error",
+                    "code",
+                  ],
+                  "type": "object",
+                },
+              },
+            },
+            "description": "Default Response",
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                    },
+                    "details": {},
+                    "error": {
+                      "type": "string",
+                    },
+                  },
+                  "required": [
+                    "error",
+                    "code",
+                  ],
+                  "type": "object",
+                },
+              },
+            },
+            "description": "Default Response",
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                    },
+                    "details": {},
+                    "error": {
+                      "type": "string",
+                    },
+                  },
+                  "required": [
+                    "error",
+                    "code",
+                  ],
+                  "type": "object",
+                },
+              },
+            },
+            "description": "Default Response",
+          },
+        },
+        "summary": "Reset password using a single-use recovery code",
+        "tags": [
+          "auth",
+        ],
+      },
+    },
+    "/api/auth/recovery-codes/regenerate": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "password": {
+                    "type": "string",
+                  },
+                },
+                "required": [
                   "password",
                 ],
                 "type": "object",
@@ -25217,6 +25445,165 @@ A schema-valid action can be semantically invalid if sent in the wrong phase. Th
                 "schema": {
                   "additionalProperties": false,
                   "properties": {
+                    "recoveryCodes": {
+                      "items": {
+                        "type": "string",
+                      },
+                      "type": "array",
+                    },
+                  },
+                  "required": [
+                    "recoveryCodes",
+                  ],
+                  "type": "object",
+                },
+              },
+            },
+            "description": "Default Response",
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                    },
+                    "details": {},
+                    "error": {
+                      "type": "string",
+                    },
+                  },
+                  "required": [
+                    "error",
+                    "code",
+                  ],
+                  "type": "object",
+                },
+              },
+            },
+            "description": "Default Response",
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                    },
+                    "details": {},
+                    "error": {
+                      "type": "string",
+                    },
+                  },
+                  "required": [
+                    "error",
+                    "code",
+                  ],
+                  "type": "object",
+                },
+              },
+            },
+            "description": "Default Response",
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                    },
+                    "details": {},
+                    "error": {
+                      "type": "string",
+                    },
+                  },
+                  "required": [
+                    "error",
+                    "code",
+                  ],
+                  "type": "object",
+                },
+              },
+            },
+            "description": "Default Response",
+          },
+        },
+        "security": [
+          {
+            "bearerAuth": [],
+          },
+          {
+            "cookieAuth": [],
+          },
+        ],
+        "summary": "Regenerate single-use recovery codes",
+        "tags": [
+          "auth",
+        ],
+      },
+    },
+    "/api/auth/register": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "email": {
+                    "anyOf": [
+                      {
+                        "format": "email",
+                        "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                        "type": "string",
+                      },
+                      {
+                        "enum": [
+                          "",
+                        ],
+                        "type": "string",
+                      },
+                    ],
+                  },
+                  "gamertag": {
+                    "maxLength": 20,
+                    "minLength": 3,
+                    "type": "string",
+                  },
+                  "password": {
+                    "minLength": 8,
+                    "type": "string",
+                  },
+                },
+                "required": [
+                  "gamertag",
+                  "password",
+                ],
+                "type": "object",
+              },
+            },
+          },
+          "required": true,
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "recoveryCodes": {
+                      "items": {
+                        "type": "string",
+                      },
+                      "type": "array",
+                    },
                     "token": {
                       "type": "string",
                     },
@@ -25229,9 +25616,16 @@ A schema-valid action can be semantically invalid if sent in the wrong phase. Th
                           "type": "integer",
                         },
                         "email": {
-                          "format": "email",
-                          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
-                          "type": "string",
+                          "anyOf": [
+                            {
+                              "format": "email",
+                              "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                              "type": "string",
+                            },
+                            {
+                              "type": "null",
+                            },
+                          ],
                         },
                         "emailNotifications": {
                           "type": "boolean",

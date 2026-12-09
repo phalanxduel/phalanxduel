@@ -23,6 +23,7 @@ var _ MappedNullable = &ApiAuthRegisterPost200Response{}
 type ApiAuthRegisterPost200Response struct {
 	Token string `json:"token"`
 	User ApiAuthRegisterPost200ResponseUser `json:"user"`
+	RecoveryCodes []string `json:"recoveryCodes,omitempty"`
 }
 
 type _ApiAuthRegisterPost200Response ApiAuthRegisterPost200Response
@@ -94,6 +95,38 @@ func (o *ApiAuthRegisterPost200Response) SetUser(v ApiAuthRegisterPost200Respons
 	o.User = v
 }
 
+// GetRecoveryCodes returns the RecoveryCodes field value if set, zero value otherwise.
+func (o *ApiAuthRegisterPost200Response) GetRecoveryCodes() []string {
+	if o == nil || IsNil(o.RecoveryCodes) {
+		var ret []string
+		return ret
+	}
+	return o.RecoveryCodes
+}
+
+// GetRecoveryCodesOk returns a tuple with the RecoveryCodes field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ApiAuthRegisterPost200Response) GetRecoveryCodesOk() ([]string, bool) {
+	if o == nil || IsNil(o.RecoveryCodes) {
+		return nil, false
+	}
+	return o.RecoveryCodes, true
+}
+
+// HasRecoveryCodes returns a boolean if a field has been set.
+func (o *ApiAuthRegisterPost200Response) HasRecoveryCodes() bool {
+	if o != nil && !IsNil(o.RecoveryCodes) {
+		return true
+	}
+
+	return false
+}
+
+// SetRecoveryCodes gets a reference to the given []string and assigns it to the RecoveryCodes field.
+func (o *ApiAuthRegisterPost200Response) SetRecoveryCodes(v []string) {
+	o.RecoveryCodes = v
+}
+
 func (o ApiAuthRegisterPost200Response) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -106,6 +139,9 @@ func (o ApiAuthRegisterPost200Response) ToMap() (map[string]interface{}, error) 
 	toSerialize := map[string]interface{}{}
 	toSerialize["token"] = o.Token
 	toSerialize["user"] = o.User
+	if !IsNil(o.RecoveryCodes) {
+		toSerialize["recoveryCodes"] = o.RecoveryCodes
+	}
 	return toSerialize, nil
 }
 

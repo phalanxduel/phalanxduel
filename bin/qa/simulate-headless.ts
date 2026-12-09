@@ -246,60 +246,165 @@ function parseArgs(argv: string[]): CliOptions | null {
       .split(',')
       .map((v) => v.trim())
       .filter(Boolean);
+    if (modes.length === 0) {
+      throw new Error('Invalid --damage-modes value: expected classic and/or cumulative.');
+    }
     const parsed: DamageMode[] = [];
     for (const mode of modes) {
       if (mode === 'classic' || mode === 'cumulative') {
         if (!parsed.includes(mode)) parsed.push(mode);
+      } else {
+        throw new Error(`Invalid --damage-modes entry "${mode}": expected classic or cumulative.`);
       }
     }
-    return parsed.length > 0 ? parsed : ['classic'];
+    return parsed;
   };
 
   const parseStartingLpList = (raw: string): number[] => {
-    const parsed = raw
+    const tokens = raw
       .split(',')
-      .map((v) => Number(v.trim()))
-      .filter((n) => Number.isFinite(n))
-      .map((n) => Math.max(1, Math.min(500, Math.trunc(n))));
-    const uniq: number[] = [];
-    for (const value of parsed) {
-      if (!uniq.includes(value)) uniq.push(value);
+      .map((v) => v.trim())
+      .filter(Boolean);
+    if (tokens.length === 0) {
+      throw new Error('Invalid --starting-lps value: expected comma-separated integers (1..500).');
     }
-    return uniq.length > 0 ? uniq : [20];
+    const uniq: number[] = [];
+    for (const token of tokens) {
+      const n = Number(token);
+      if (!Number.isInteger(n) || n < 1 || n > 500) {
+        throw new Error(`Invalid --starting-lps entry "${token}": expected integer 1..500.`);
+      }
+      if (!uniq.includes(n)) uniq.push(n);
+    }
+    return uniq;
+  };
+
+  const requireValue = (flag: string, value: string | undefined): string => {
+    if (!value || value.startsWith('--')) {
+      throw new Error(`Missing value for ${flag}`);
+    }
+    return value;
   };
 
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
+    if (a === '--') continue;
     const v = argv[i + 1];
-    if (a === '--base-url' && v) opts.baseUrl = v;
-    if (a === '--seed' && v) opts.seed = Number(v);
-    if (a === '--batch' && v) opts.batch = Math.max(1, Number(v));
-    if (a === '--damage-mode' && v && (v === 'classic' || v === 'cumulative')) {
-      opts.damageModes = [v];
-    }
-    if (a === '--damage-modes' && v) opts.damageModes = parseDamageModeList(v);
-    if (a === '--starting-lp' && v) {
-      const n = Number(v);
-      if (Number.isFinite(n)) {
-        opts.startingLifepoints = [Math.max(1, Math.min(500, Math.trunc(n)))];
+    switch (a) {
+      case '--base-url':
+        opts.baseUrl = requireValue(a, v);
+        i++;
+        break;
+      case '--seed': {
+        const n = Number(requireValue(a, v));
+        if (!Number.isFinite(n)) throw new Error(`Invalid --seed value "${v}"`);
+        opts.seed = n;
+        i++;
+        break;
       }
+      case '--batch': {
+        const n = Number(requireValue(a, v));
+        if (!Number.isInteger(n) || n < 1) throw new Error(`Invalid --batch value "${v}"`);
+        opts.batch = n;
+        i++;
+        break;
+      }
+      case '--damage-mode': {
+        const mode = requireValue(a, v);
+        if (mode !== 'classic' && mode !== 'cumulative') {
+          throw new Error(`Invalid --damage-mode "${mode}": expected classic or cumulative.`);
+        }
+        opts.damageModes = [mode];
+        i++;
+        break;
+      }
+      case '--damage-modes':
+        opts.damageModes = parseDamageModeList(requireValue(a, v));
+        i++;
+        break;
+      case '--starting-lp': {
+        const rawLp = requireValue(a, v);
+        const n = Number(rawLp);
+        if (!Number.isInteger(n) || n < 1 || n > 500) {
+          throw new Error(`Invalid --starting-lp "${rawLp}": expected integer 1..500.`);
+        }
+        opts.startingLifepoints = [n];
+        i++;
+        break;
+      }
+      case '--starting-lps':
+        opts.startingLifepoints = parseStartingLpList(requireValue(a, v));
+        i++;
+        break;
+      case '--max-turns':
+        opts.maxTurns = Math.max(1, Number(requireValue(a, v)));
+        i++;
+        break;
+      case '--max-action-retries':
+        opts.maxActionRetries = Math.max(1, Number(requireValue(a, v)));
+        i++;
+        break;
+      case '--max-idle-ms':
+        opts.maxIdleMs = Math.max(1000, Number(requireValue(a, v)));
+        i++;
+        break;
+      case '--max-runtime-ms':
+        opts.maxRuntimeMs = Math.max(5000, Number(requireValue(a, v)));
+        i++;
+        break;
+      case '--screenshot-mode': {
+        const mode = requireValue(a, v);
+        if (mode !== 'turn' && mode !== 'action' && mode !== 'phase') {
+          throw new Error(`Invalid --screenshot-mode "${mode}": expected turn, action, or phase.`);
+        }
+        opts.screenshotMode = mode;
+        i++;
+        break;
+      }
+      case '--out-dir':
+        opts.outDir = requireValue(a, v);
+        i++;
+        break;
+      case '--headed':
+        opts.headed = true;
+        break;
+      case '--mobile':
+        opts.mobile = true;
+        break;
+      case '--p1': {
+        const pt = requireValue(a, v);
+        if (!isPlayerType(pt)) throw new Error(`Invalid --p1 player type "${pt}".`);
+        opts.p1 = pt;
+        i++;
+        break;
+      }
+      case '--p2': {
+        const pt = requireValue(a, v);
+        if (!isPlayerType(pt)) throw new Error(`Invalid --p2 player type "${pt}".`);
+        opts.p2 = pt;
+        i++;
+        break;
+      }
+      case '--quick-start':
+        opts.quickStart = true;
+        break;
+      case '--no-quick-start':
+        opts.quickStart = false;
+        break;
+      case '--scenario':
+        opts.scenarioPath = requireValue(a, v);
+        i++;
+        break;
+      case '--viewer-index': {
+        const n = Number(requireValue(a, v));
+        if (!Number.isInteger(n) || n < 0) throw new Error(`Invalid --viewer-index "${v}".`);
+        opts.viewerIndex = n;
+        i++;
+        break;
+      }
+      default:
+        throw new Error(`Unknown option: ${a}. Run with --help for usage.`);
     }
-    if (a === '--starting-lps' && v) opts.startingLifepoints = parseStartingLpList(v);
-    if (a === '--max-turns' && v) opts.maxTurns = Math.max(1, Number(v));
-    if (a === '--max-action-retries' && v) opts.maxActionRetries = Math.max(1, Number(v));
-    if (a === '--max-idle-ms' && v) opts.maxIdleMs = Math.max(1000, Number(v));
-    if (a === '--max-runtime-ms' && v) opts.maxRuntimeMs = Math.max(5000, Number(v));
-    if (a === '--screenshot-mode' && v && (v === 'turn' || v === 'action' || v === 'phase'))
-      opts.screenshotMode = v;
-    if (a === '--out-dir' && v) opts.outDir = v;
-    if (a === '--headed') opts.headed = true;
-    if (a === '--mobile') opts.mobile = true;
-    if (a === '--p1' && v && isPlayerType(v)) opts.p1 = v;
-    if (a === '--p2' && v && isPlayerType(v)) opts.p2 = v;
-    if (a === '--quick-start') opts.quickStart = true;
-    if (a === '--no-quick-start') opts.quickStart = false;
-    if (a === '--scenario' && v) opts.scenarioPath = v;
-    if (a === '--viewer-index' && v) opts.viewerIndex = Number(v);
   }
 
   // Default quickStart to true for auto (bot-vs-bot) modes

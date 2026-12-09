@@ -11,6 +11,7 @@ import {
   playerRatings,
   eloSnapshots,
   passwordResetTokens,
+  recoveryCodes,
   identityAuditLog,
   achievements,
   userFollows,
@@ -132,7 +133,12 @@ export class UserRepository {
 
   async appendAuditLog(
     userId: string,
-    action: 'email_changed' | 'password_changed' | 'gamertag_changed' | 'account_locked',
+    action:
+      | 'email_changed'
+      | 'password_changed'
+      | 'gamertag_changed'
+      | 'account_locked'
+      | 'recovery_codes_regenerated',
     metadata: Record<string, unknown> = {},
     ipAddress?: string,
   ) {
@@ -365,4 +371,88 @@ export class UserRepository {
       following: followingResult[0]?.count ?? 0,
     };
   }
+
+  async createRecoveryCodesInTx(
+    tx: Parameters<Parameters<NonNullable<typeof db>['transaction']>[0]>[0],
+    userId: string,
+    codeCount = 8,
+  ): Promise<string[]> {
+    const alphabet = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+    const codes: string[] = [];
+    const rows: { userId: string; codeHash: string }[] = [];
+
+    for (let i = 0; i < codeCount; i++) {
+      const bytes = crypto.randomBytes(8);
+      let raw = '';
+      for (let j = 0; j < 8; j++) {
+        raw += alphabet[bytes[j]! % alphabet.length];
+      }
+      const formatted = `${raw.slice(0, 4)}-${raw.slice(4)}`;
+      codes.push(formatted);
+      rows.push({
+        userId,
+        codeHash: hashRecoveryCode(raw),
+      });
+    }
+
+    await tx.insert(recoveryCodes).values(rows);
+    return codes;
+  }
+
+  async consumeRecoveryCode(userId: string, code: string): Promise<boolean> {
+    const database = db;
+    if (!database) return false;
+
+    const normalized = normalizeRecoveryCode(code);
+    if (normalized.length < 4) return false;
+
+    const unused = await database
+      .select({ id: recoveryCodes.id, codeHash: recoveryCodes.codeHash })
+      .from(recoveryCodes)
+      .where(and(eq(recoveryCodes.userId, userId), isNull(recoveryCodes.usedAt)));
+
+    const match = unused.find((row) => verifyRecoveryCodeHash(normalized, row.codeHash));
+    if (!match) return false;
+
+    const [updated] = await database
+      .update(recoveryCodes)
+      .set({ usedAt: new Date() })
+      .where(and(eq(recoveryCodes.id, match.id), isNull(recoveryCodes.usedAt)))
+      .returning({ id: recoveryCodes.id });
+
+    return Boolean(updated);
+  }
+
+  async regenerateRecoveryCodes(userId: string): Promise<string[]> {
+    const database = db;
+    if (!database) return [];
+
+    return await traceDbTransaction('db.recovery_codes.regenerate', () =>
+      database.transaction(async (tx) => {
+        await tx
+          .delete(recoveryCodes)
+          .where(and(eq(recoveryCodes.userId, userId), isNull(recoveryCodes.usedAt)));
+        return await this.createRecoveryCodesInTx(tx, userId);
+      }),
+    );
+  }
+}
+
+function normalizeRecoveryCode(code: string): string {
+  return code.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+}
+
+function hashRecoveryCode(normalizedCode: string): string {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(normalizedCode, salt, 32).toString('hex');
+  return `${salt}:${derived}`;
+}
+
+function verifyRecoveryCodeHash(normalizedCode: string, stored: string): boolean {
+  const [salt, expectedHex] = stored.split(':');
+  if (!salt || !expectedHex) return false;
+  const derived = crypto.scryptSync(normalizedCode, salt, 32);
+  const expected = Buffer.from(expectedHex, 'hex');
+  if (derived.length !== expected.length) return false;
+  return crypto.timingSafeEqual(derived, expected);
 }

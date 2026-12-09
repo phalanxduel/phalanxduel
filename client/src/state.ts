@@ -40,7 +40,7 @@ export interface AuthUser {
   gamertag: string;
   /** Numeric discriminator appended as #suffix. Null when unique. */
   suffix: number | null;
-  email: string;
+  email: string | null;
   elo: number;
   emailVerifiedAt?: string | null;
   emailNotifications: boolean;

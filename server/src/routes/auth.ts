@@ -4,7 +4,7 @@ import bcrypt from 'bcryptjs';
 import crypto from 'node:crypto';
 import { db } from '../db/index.js';
 import { users } from '../db/schema.js';
-import { eq, sql } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { validateGamertagFull, assignGamertagSuffix } from '../gamertag.js';
 import { normalizeGamertag, ErrorResponseSchema } from '@phalanxduel/shared';
 import { traceDbQuery, traceDbTransaction } from '../db/observability.js';
@@ -20,12 +20,27 @@ const userRepo = new UserRepository();
 
 const RegisterSchema = z.object({
   gamertag: z.string().min(3).max(20),
-  email: z.email(),
+  email: z.email().optional().or(z.literal('')),
   password: z.string().min(8),
 });
 
-const LoginSchema = z.object({
-  email: z.email(),
+const LoginSchema = z
+  .object({
+    identifier: z.string().min(1).optional(),
+    email: z.email().optional(),
+    password: z.string(),
+  })
+  .refine((d) => Boolean(d.identifier ?? d.email), {
+    message: 'Identifier or email is required',
+  });
+
+const RecoverWithCodeSchema = z.object({
+  identifier: z.string().min(1),
+  recoveryCode: z.string().min(4),
+  newPassword: z.string().min(8),
+});
+
+const RegenerateRecoveryCodesSchema = z.object({
   password: z.string(),
 });
 
@@ -117,12 +132,58 @@ function clientIp(request: { ip: string; headers: Record<string, string | string
   return first?.split(',')[0]?.trim() ?? request.ip;
 }
 
+async function resolveUserByIdentifier(
+  database: NonNullable<typeof db>,
+  rawIdentifier: string,
+): Promise<{ user: typeof users.$inferSelect | null; ambiguous: boolean }> {
+  const identifier = rawIdentifier.trim();
+  if (!identifier) return { user: null, ambiguous: false };
+
+  if (identifier.includes('@')) {
+    const [user] = await traceDbQuery(
+      'db.users.select_by_email',
+      { operation: 'SELECT', table: 'users' },
+      () => database.select().from(users).where(eq(users.email, identifier)).limit(1),
+    );
+    return { user: user ?? null, ambiguous: false };
+  }
+
+  const handleMatch = /^(.+)#(\d+)$/.exec(identifier);
+  if (handleMatch) {
+    const base = handleMatch[1]!.trim();
+    const suffixNum = Number(handleMatch[2]);
+    const normalized = normalizeGamertag(base);
+    const [user] = await traceDbQuery(
+      'db.users.select_by_handle',
+      { operation: 'SELECT', table: 'users' },
+      () =>
+        database
+          .select()
+          .from(users)
+          .where(and(eq(users.gamertagNormalized, normalized), eq(users.suffix, suffixNum)))
+          .limit(1),
+    );
+    return { user: user ?? null, ambiguous: false };
+  }
+
+  const normalized = normalizeGamertag(identifier);
+  const matches = await traceDbQuery(
+    'db.users.select_by_gamertag_normalized',
+    { operation: 'SELECT', table: 'users' },
+    () => database.select().from(users).where(eq(users.gamertagNormalized, normalized)).limit(2),
+  );
+  if (matches.length > 1) {
+    return { user: null, ambiguous: true };
+  }
+  return { user: matches[0] ?? null, ambiguous: false };
+}
+
 export function registerAuthRoutes(fastify: FastifyInstance) {
   const UserSchema = z.object({
     id: z.uuid(),
     gamertag: z.string(),
     suffix: z.number().int().min(1).max(9999),
-    email: z.email(),
+    email: z.email().nullable(),
     elo: z.number().int(),
     emailVerifiedAt: z.string().nullable().optional(),
     emailNotifications: z.boolean(),
@@ -133,6 +194,7 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
   const AuthResponseSchema = z.object({
     token: z.string(),
     user: UserSchema,
+    recoveryCodes: z.array(z.string()).optional(),
   });
 
   fastify.post(
@@ -168,13 +230,14 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
         }
 
         const { gamertag, email, password } = result.data;
+        const cleanEmail = email && email.trim() !== '' ? email.trim() : null;
 
         // Content filtering for gamertag
         const filter = ContentFilterService.getInstance();
         if (filter.isFlagged(gamertag)) {
           // Log violation and notify support
           const moderationService = new ModerationService();
-          await moderationService.handleViolation(email, gamertag, 'gamertag');
+          await moderationService.handleViolation(cleanEmail ?? gamertag, gamertag, 'gamertag');
 
           return await reply.status(400).send({
             error: 'This gamertag contains inappropriate content and cannot be registered.',
@@ -189,60 +252,66 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
 
         const normalized = normalizeGamertag(gamertag);
 
-        const existingEmail = await traceDbQuery(
-          'db.users.select_by_email',
-          {
-            operation: 'SELECT',
-            table: 'users',
-          },
-          () => database.select().from(users).where(eq(users.email, email)).limit(1),
-        );
-        if (existingEmail.length > 0) {
-          return await reply
-            .status(409)
-            .send({ error: 'Email already registered', code: 'EMAIL_ALREADY_REGISTERED' });
+        if (cleanEmail) {
+          const existingEmail = await traceDbQuery(
+            'db.users.select_by_email',
+            {
+              operation: 'SELECT',
+              table: 'users',
+            },
+            () => database.select().from(users).where(eq(users.email, cleanEmail)).limit(1),
+          );
+          if (existingEmail.length > 0) {
+            return await reply
+              .status(409)
+              .send({ error: 'Email already registered', code: 'EMAIL_ALREADY_REGISTERED' });
+          }
         }
 
         const passwordHash = await bcrypt.hash(password, 12);
 
-        const user = await traceDbTransaction('db.users.register_transaction', () =>
-          database.transaction(async (tx) => {
-            const suffix = await assignSuffixInTransaction(tx, normalized);
+        const { user, recoveryCodes } = await traceDbTransaction(
+          'db.users.register_transaction',
+          () =>
+            database.transaction(async (tx) => {
+              const suffix = await assignSuffixInTransaction(tx, normalized);
 
-            const [inserted] = await traceDbQuery(
-              'db.users.insert',
-              {
-                operation: 'INSERT',
-                table: 'users',
-              },
-              () =>
-                tx
-                  .insert(users)
-                  .values({
-                    gamertag,
-                    gamertagNormalized: normalized,
-                    suffix,
-                    email,
-                    passwordHash,
-                    emailVerifiedAt: isDemoEmailVerificationBypassed() ? new Date() : null,
-                  })
-                  .returning({
-                    id: users.id,
-                    gamertag: users.gamertag,
-                    suffix: users.suffix,
-                    email: users.email,
-                    elo: users.elo,
-                    emailVerifiedAt: users.emailVerifiedAt,
-                  }),
-            );
+              const [inserted] = await traceDbQuery(
+                'db.users.insert',
+                {
+                  operation: 'INSERT',
+                  table: 'users',
+                },
+                () =>
+                  tx
+                    .insert(users)
+                    .values({
+                      gamertag,
+                      gamertagNormalized: normalized,
+                      suffix,
+                      email: cleanEmail,
+                      passwordHash,
+                      emailVerifiedAt:
+                        cleanEmail && isDemoEmailVerificationBypassed() ? new Date() : null,
+                    })
+                    .returning({
+                      id: users.id,
+                      gamertag: users.gamertag,
+                      suffix: users.suffix,
+                      email: users.email,
+                      elo: users.elo,
+                      emailVerifiedAt: users.emailVerifiedAt,
+                    }),
+              );
 
-            if (!inserted) throw new Error('User insert returned no rows');
-            return inserted;
-          }),
+              if (!inserted) throw new Error('User insert returned no rows');
+              const generatedCodes = await userRepo.createRecoveryCodesInTx(tx, inserted.id);
+              return { user: inserted, recoveryCodes: generatedCodes };
+            }),
         );
 
-        if (!isDemoEmailVerificationBypassed()) {
-          sendWelcomeEmail(email, gamertag).catch((err: unknown) => {
+        if (cleanEmail && !isDemoEmailVerificationBypassed()) {
+          sendWelcomeEmail(cleanEmail, gamertag).catch((err: unknown) => {
             console.error('[Mailer] Async welcome email failed:', err);
           });
         }
@@ -268,6 +337,7 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
             reminderNotifications: true,
             marketingConsentAt: null,
           },
+          recoveryCodes,
         };
       });
     },
@@ -292,6 +362,7 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
           400: toJsonSchema(ErrorResponseSchema),
           401: toJsonSchema(ErrorResponseSchema),
           403: toJsonSchema(ErrorResponseSchema),
+          409: toJsonSchema(ErrorResponseSchema),
           423: toJsonSchema(ErrorResponseSchema),
           503: toJsonSchema(ErrorResponseSchema),
         },
@@ -310,16 +381,16 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
           return await reply.status(400).send({ error: 'Invalid input', code: 'INVALID_INPUT' });
         }
 
-        const { email, password } = result.data;
-
-        const [user] = await traceDbQuery(
-          'db.users.select_by_email',
-          {
-            operation: 'SELECT',
-            table: 'users',
-          },
-          () => database.select().from(users).where(eq(users.email, email)).limit(1),
-        );
+        const { identifier, email, password } = result.data;
+        const resolved = await resolveUserByIdentifier(database, identifier ?? email ?? '');
+        if (resolved.ambiguous) {
+          return await reply.status(409).send({
+            error:
+              'Multiple accounts share this gamertag. Sign in with your full handle (e.g. Name#1) or email.',
+            code: 'AMBIGUOUS_HANDLE',
+          });
+        }
+        const user = resolved.user;
         if (!user) {
           return await reply
             .status(401)
@@ -1158,6 +1229,160 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
           await userRepo.appendAuditLog(userId, 'password_changed', { via: 'reset' });
 
           return { ok: true };
+        },
+      );
+    },
+  );
+
+  fastify.post(
+    '/api/auth/recover',
+    {
+      config: {
+        rateLimit: {
+          max: 10,
+          timeWindow: '15 minutes',
+          keyGenerator: (req) => clientIp(req),
+        },
+      },
+      schema: {
+        tags: ['auth'],
+        summary: 'Reset password using a single-use recovery code',
+        body: toJsonSchema(RecoverWithCodeSchema),
+        response: {
+          200: toJsonSchema(z.object({ ok: z.boolean() })),
+          400: toJsonSchema(ErrorResponseSchema),
+          401: toJsonSchema(ErrorResponseSchema),
+          409: toJsonSchema(ErrorResponseSchema),
+          503: toJsonSchema(ErrorResponseSchema),
+        },
+      },
+    },
+    async (request, reply) => {
+      return await traceHttpHandler('auth.recover', httpTraceContext(request, reply), async () => {
+        const database = db;
+        if (!database)
+          return await reply
+            .status(503)
+            .send({ error: 'Database not available', code: 'DATABASE_UNAVAILABLE' });
+
+        const result = RecoverWithCodeSchema.safeParse(request.body);
+        if (!result.success) {
+          return await reply.status(400).send({ error: 'Invalid input', code: 'INVALID_INPUT' });
+        }
+
+        const { identifier, recoveryCode, newPassword } = result.data;
+        const resolved = await resolveUserByIdentifier(database, identifier);
+        if (resolved.ambiguous) {
+          return await reply.status(409).send({
+            error:
+              'Multiple accounts share this gamertag. Enter your full handle (e.g. Name#1) or email.',
+            code: 'AMBIGUOUS_HANDLE',
+          });
+        }
+        const user = resolved.user;
+        if (!user) {
+          return await reply
+            .status(401)
+            .send({ error: 'Invalid identifier or recovery code', code: 'INVALID_RECOVERY_CODE' });
+        }
+
+        const consumed = await userRepo.consumeRecoveryCode(user.id, recoveryCode);
+        if (!consumed) {
+          return await reply.status(401).send({
+            error: 'Invalid or already-used recovery code',
+            code: 'INVALID_RECOVERY_CODE',
+          });
+        }
+
+        const passwordHash = await bcrypt.hash(newPassword, 12);
+        await database
+          .update(users)
+          .set({ passwordHash, updatedAt: new Date() })
+          .where(eq(users.id, user.id));
+
+        await userRepo.clearLoginFailures(user.id);
+        await userRepo.rotateSecurityStamp(user.id);
+        await userRepo.appendAuditLog(
+          user.id,
+          'password_changed',
+          { via: 'recovery_code' },
+          clientIp(request),
+        );
+
+        return { ok: true };
+      });
+    },
+  );
+
+  fastify.post(
+    '/api/auth/recovery-codes/regenerate',
+    {
+      schema: {
+        tags: ['auth'],
+        summary: 'Regenerate single-use recovery codes',
+        security: [{ bearerAuth: [] }, { cookieAuth: [] }],
+        body: toJsonSchema(RegenerateRecoveryCodesSchema),
+        response: {
+          200: toJsonSchema(z.object({ recoveryCodes: z.array(z.string()) })),
+          400: toJsonSchema(ErrorResponseSchema),
+          401: toJsonSchema(ErrorResponseSchema),
+          503: toJsonSchema(ErrorResponseSchema),
+        },
+      },
+    },
+    async (request, reply) => {
+      return await traceHttpHandler(
+        'auth.recovery-codes.regenerate',
+        httpTraceContext(request, reply),
+        async () => {
+          const database = db;
+          if (!database)
+            return await reply
+              .status(503)
+              .send({ error: 'Database not available', code: 'DATABASE_UNAVAILABLE' });
+
+          let token = request.headers.authorization?.replace('Bearer ', '');
+          token ??= request.cookies.phalanx_refresh;
+          if (!token)
+            return await reply.status(401).send({ error: 'Unauthorized', code: 'UNAUTHORIZED' });
+
+          let payload: { id: string; stamp?: string | null };
+          try {
+            payload = fastify.jwt.verify<{ id: string; stamp?: string | null }>(token);
+          } catch {
+            return await reply.status(401).send({ error: 'Unauthorized', code: 'UNAUTHORIZED' });
+          }
+
+          const result = RegenerateRecoveryCodesSchema.safeParse(request.body);
+          if (!result.success) {
+            return await reply.status(400).send({ error: 'Invalid input', code: 'INVALID_INPUT' });
+          }
+
+          const [user] = await database
+            .select()
+            .from(users)
+            .where(eq(users.id, payload.id))
+            .limit(1);
+          if (!user || (user.securityStamp && payload.stamp !== user.securityStamp)) {
+            return await reply.status(401).send({ error: 'Unauthorized', code: 'UNAUTHORIZED' });
+          }
+
+          const valid = await bcrypt.compare(result.data.password, user.passwordHash);
+          if (!valid) {
+            return await reply
+              .status(401)
+              .send({ error: 'Invalid password', code: 'INVALID_CREDENTIALS' });
+          }
+
+          const recoveryCodes = await userRepo.regenerateRecoveryCodes(user.id);
+          await userRepo.appendAuditLog(
+            user.id,
+            'recovery_codes_regenerated',
+            {},
+            clientIp(request),
+          );
+
+          return { recoveryCodes };
         },
       );
     },

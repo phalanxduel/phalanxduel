@@ -19,7 +19,7 @@ echo "==> 🏗️ Verifying architecture boundaries..."
 # are deployment artifacts, not source architecture, and bundlers can introduce
 # legitimate runtime cycles between split chunks.
 SOURCE_DIRS=(engine/src server/src client/src shared/src admin/src)
-if ! npx dependency-cruiser \
+if ! pnpm exec dependency-cruiser \
   --config .dependency-cruiser.json \
   --include-only '^(engine|server|client|shared|admin)/src' \
   --do-not-follow '(^|/)dist/' \

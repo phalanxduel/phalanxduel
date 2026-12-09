@@ -22,12 +22,24 @@ const { values } = parseArgs({
   options: {
     days: { type: 'string', default: '90' },
     top: { type: 'string', default: '25' },
+    help: { type: 'boolean', short: 'h', default: false },
   },
-  strict: false,
+  strict: true,
 });
+
+if (values.help) {
+  console.log('Usage: pnpm quality:hotspots [--days <n>] [--top <n>]');
+  process.exit(0);
+}
 
 const LOOKBACK_DAYS = Number(values.days);
 const TOP_N = Number(values.top);
+if (!Number.isInteger(LOOKBACK_DAYS) || LOOKBACK_DAYS < 1) {
+  throw new Error(`Invalid --days value "${values.days}": expected a positive integer.`);
+}
+if (!Number.isInteger(TOP_N) || TOP_N < 1) {
+  throw new Error(`Invalid --top value "${values.top}": expected a positive integer.`);
+}
 const OUTPUT_PATH = path.join(ROOT, 'docs/quality/hotspots.md');
 
 const SOURCE_DIRS = ['engine/src', 'server/src', 'client/src', 'shared/src', 'admin/src'];

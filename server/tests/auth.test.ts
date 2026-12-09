@@ -138,4 +138,76 @@ describe('Auth routes', () => {
       expect([401, 503]).toContain(res.statusCode);
     });
   });
+
+  describe.runIf(dbModule.isDbAvailable())(
+    'Phase 1 email-less registration, handle login & recovery codes',
+    () => {
+      it('registers without email, logs in by handle, recovers password once, and rejects code reuse', async () => {
+        const tag = `Phase1_${Date.now().toString(36).slice(-6)}`;
+        const initialPass = 'InitialPass123!';
+        const updatedPass = 'UpdatedPass456!';
+
+        const regRes = await app.inject({
+          method: 'POST',
+          url: '/api/auth/register',
+          payload: { gamertag: tag, password: initialPass },
+        });
+        expect(regRes.statusCode).toBe(200);
+        const regBody = regRes.json() as {
+          token: string;
+          user: { id: string; gamertag: string; email: string | null };
+          recoveryCodes: string[];
+        };
+        expect(regBody.user.email).toBeNull();
+        expect(regBody.recoveryCodes).toHaveLength(8);
+
+        const loginRes = await app.inject({
+          method: 'POST',
+          url: '/api/auth/login',
+          payload: { identifier: tag, password: initialPass },
+        });
+        expect(loginRes.statusCode).toBe(200);
+
+        const firstCode = regBody.recoveryCodes[0]!;
+        const recoverRes = await app.inject({
+          method: 'POST',
+          url: '/api/auth/recover',
+          payload: {
+            identifier: tag,
+            recoveryCode: firstCode.toLowerCase().replace('-', ''),
+            newPassword: updatedPass,
+          },
+        });
+        expect(recoverRes.statusCode).toBe(200);
+        expect(recoverRes.json().ok).toBe(true);
+
+        // Reusing the same recovery code must fail
+        const reuseRes = await app.inject({
+          method: 'POST',
+          url: '/api/auth/recover',
+          payload: {
+            identifier: tag,
+            recoveryCode: firstCode,
+            newPassword: 'AnotherPassword789!',
+          },
+        });
+        expect(reuseRes.statusCode).toBe(401);
+
+        // Old password must fail, new password must succeed
+        const oldLogin = await app.inject({
+          method: 'POST',
+          url: '/api/auth/login',
+          payload: { identifier: tag, password: initialPass },
+        });
+        expect(oldLogin.statusCode).toBe(401);
+
+        const newLogin = await app.inject({
+          method: 'POST',
+          url: '/api/auth/login',
+          payload: { identifier: tag, password: updatedPass },
+        });
+        expect(newLogin.statusCode).toBe(200);
+      });
+    },
+  );
 });

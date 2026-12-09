@@ -22,7 +22,7 @@ var _ MappedNullable = &ApiAuthRegisterPostRequest{}
 // ApiAuthRegisterPostRequest struct for ApiAuthRegisterPostRequest
 type ApiAuthRegisterPostRequest struct {
 	Gamertag string `json:"gamertag"`
-	Email string `json:"email" validate:"regexp=^(?:[A-Za-z0-9_'+\\\\-]+\\\\.)*[A-Za-z0-9_'+\\\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\\\-]*\\\\.)+[A-Za-z]{2,}$"`
+	Email *ApiAuthRegisterPostRequestEmail `json:"email,omitempty"`
 	Password string `json:"password"`
 }
 
@@ -32,10 +32,9 @@ type _ApiAuthRegisterPostRequest ApiAuthRegisterPostRequest
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiAuthRegisterPostRequest(gamertag string, email string, password string) *ApiAuthRegisterPostRequest {
+func NewApiAuthRegisterPostRequest(gamertag string, password string) *ApiAuthRegisterPostRequest {
 	this := ApiAuthRegisterPostRequest{}
 	this.Gamertag = gamertag
-	this.Email = email
 	this.Password = password
 	return &this
 }
@@ -72,28 +71,36 @@ func (o *ApiAuthRegisterPostRequest) SetGamertag(v string) {
 	o.Gamertag = v
 }
 
-// GetEmail returns the Email field value
-func (o *ApiAuthRegisterPostRequest) GetEmail() string {
-	if o == nil {
-		var ret string
+// GetEmail returns the Email field value if set, zero value otherwise.
+func (o *ApiAuthRegisterPostRequest) GetEmail() ApiAuthRegisterPostRequestEmail {
+	if o == nil || IsNil(o.Email) {
+		var ret ApiAuthRegisterPostRequestEmail
 		return ret
 	}
-
-	return o.Email
+	return *o.Email
 }
 
-// GetEmailOk returns a tuple with the Email field value
+// GetEmailOk returns a tuple with the Email field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *ApiAuthRegisterPostRequest) GetEmailOk() (*string, bool) {
-	if o == nil {
+func (o *ApiAuthRegisterPostRequest) GetEmailOk() (*ApiAuthRegisterPostRequestEmail, bool) {
+	if o == nil || IsNil(o.Email) {
 		return nil, false
 	}
-	return &o.Email, true
+	return o.Email, true
 }
 
-// SetEmail sets field value
-func (o *ApiAuthRegisterPostRequest) SetEmail(v string) {
-	o.Email = v
+// HasEmail returns a boolean if a field has been set.
+func (o *ApiAuthRegisterPostRequest) HasEmail() bool {
+	if o != nil && !IsNil(o.Email) {
+		return true
+	}
+
+	return false
+}
+
+// SetEmail gets a reference to the given ApiAuthRegisterPostRequestEmail and assigns it to the Email field.
+func (o *ApiAuthRegisterPostRequest) SetEmail(v ApiAuthRegisterPostRequestEmail) {
+	o.Email = &v
 }
 
 // GetPassword returns the Password field value
@@ -131,7 +138,9 @@ func (o ApiAuthRegisterPostRequest) MarshalJSON() ([]byte, error) {
 func (o ApiAuthRegisterPostRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["gamertag"] = o.Gamertag
-	toSerialize["email"] = o.Email
+	if !IsNil(o.Email) {
+		toSerialize["email"] = o.Email
+	}
 	toSerialize["password"] = o.Password
 	return toSerialize, nil
 }
@@ -142,7 +151,6 @@ func (o *ApiAuthRegisterPostRequest) UnmarshalJSON(data []byte) (err error) {
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
 		"gamertag",
-		"email",
 		"password",
 	}
 

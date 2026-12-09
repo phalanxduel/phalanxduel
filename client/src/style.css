@@ -1264,6 +1264,50 @@ select:focus {
   color: var(--gold);
 }
 
+.auth-recovery-hint {
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.auth-recovery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.auth-recovery-code {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+  padding: 0.5rem 0.65rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-up);
+  color: var(--gold-bright);
+  user-select: all;
+}
+
+.auth-recovery-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.auth-recovery-actions > .btn {
+  flex: 1;
+  min-width: 140px;
+}
+
+@media (max-width: 640px) {
+  .auth-panel {
+    padding: 1.5rem;
+    gap: 1.25rem;
+  }
+}
+
 .auth-header {
   display: flex;
   justify-content: space-between;

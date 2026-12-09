@@ -55,7 +55,7 @@ export const users = pgTable(
     gamertagNormalized: text('gamertag_normalized').notNull(),
     suffix: integer('suffix'),
     gamertagChangedAt: timestamp('gamertag_changed_at'),
-    email: text('email').unique().notNull(),
+    email: text('email').unique(),
     passwordHash: text('password_hash').notNull(),
     elo: integer('elo').default(1000).notNull(),
     favoriteSuit: text('favorite_suit', { enum: ['spades', 'hearts', 'diamonds', 'clubs'] }),
@@ -438,6 +438,28 @@ export const passwordResetTokens = pgTable('password_reset_tokens', {
 });
 
 // == Schema Information ==
+// Table name: recovery_codes
+//
+//  id         :uuid       primary key, not null, default: gen_random_uuid()
+//  user_id    :uuid       not null, references: users(id) on delete cascade
+//  code_hash  :text       not null
+//  used_at    :timestamp
+//  created_at :timestamp  not null, default: now()
+export const recoveryCodes = pgTable(
+  'recovery_codes',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .references(() => users.id, { onDelete: 'cascade' })
+      .notNull(),
+    codeHash: text('code_hash').notNull(),
+    usedAt: timestamp('used_at'),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => [index('recovery_codes_user_id_idx').on(table.userId)],
+);
+
+// == Schema Information ==
 // Table name: identity_audit_log
 //
 //  id          :uuid       primary key, not null, default: gen_random_uuid()
@@ -460,7 +482,13 @@ export const identityAuditLog = pgTable(
       .references(() => users.id)
       .notNull(),
     action: text('action', {
-      enum: ['email_changed', 'password_changed', 'gamertag_changed', 'account_locked'],
+      enum: [
+        'email_changed',
+        'password_changed',
+        'gamertag_changed',
+        'account_locked',
+        'recovery_codes_regenerated',
+      ],
     }).notNull(),
     metadata: jsonb('metadata').default({}).notNull(),
     ipAddress: text('ip_address'),

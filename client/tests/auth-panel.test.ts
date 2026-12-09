@@ -15,21 +15,71 @@ describe('AuthPanel', () => {
     container.remove();
   });
 
-  it('renders login form by default', () => {
+  it('renders login form by default with identifier and password inputs', () => {
     render(h(AuthPanel, { onClose: () => {} }), container);
     expect(container.querySelector('h3')?.textContent).toBe('LOGIN');
-    expect(container.querySelector('[data-testid="auth-email-input"]')).toBeTruthy();
+    expect(container.querySelector('[data-testid="auth-identifier-input"]')).toBeTruthy();
     expect(container.querySelector('[data-testid="auth-password-input"]')).toBeTruthy();
-    expect(container.querySelector('input[type="text"]')).toBeNull();
+    expect(container.querySelector('input[type="email"]')).toBeNull();
   });
 
-  it('switches to register form', async () => {
+  it('switches to email-optional register form', async () => {
     render(h(AuthPanel, { onClose: () => {} }), container);
     const toggleBtn = container.querySelector('[data-testid="auth-toggle-mode-btn"]')!;
-    toggleBtn.click();
+    (toggleBtn as HTMLButtonElement).click();
     await new Promise((r) => setTimeout(r, 0));
     expect(container.querySelector('h3')?.textContent).toBe('REGISTER');
     expect(container.querySelector('[data-testid="auth-gamertag-input"]')).toBeTruthy();
+    expect(container.querySelector('[data-testid="auth-email-input"]')).toBeNull();
+    expect(container.querySelector('[data-testid="auth-optional-email-toggle"]')).toBeTruthy();
+  });
+
+  it('shows recovery codes after email-less registration and closes on confirm', async () => {
+    const onClose = vi.fn();
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: () =>
+        Promise.resolve({
+          token: 'jwt-token',
+          user: {
+            id: 'u1',
+            gamertag: 'Vanguard',
+            suffix: 1,
+            email: null,
+            elo: 1000,
+            emailNotifications: true,
+            reminderNotifications: true,
+          },
+          recoveryCodes: ['ABCD-2345', 'EFGH-6789'],
+        }),
+    });
+
+    render(h(AuthPanel, { onClose }), container);
+    (container.querySelector('[data-testid="auth-toggle-mode-btn"]') as HTMLButtonElement).click();
+    await new Promise((r) => setTimeout(r, 0));
+
+    const gamertagInput = container.querySelector(
+      '[data-testid="auth-gamertag-input"]',
+    ) as HTMLInputElement;
+    const passwordInput = container.querySelector(
+      '[data-testid="auth-password-input"]',
+    ) as HTMLInputElement;
+    gamertagInput.value = 'Vanguard';
+    gamertagInput.dispatchEvent(new Event('input', { bubbles: true }));
+    passwordInput.value = 'password123';
+    passwordInput.dispatchEvent(new Event('input', { bubbles: true }));
+
+    container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 20));
+
+    expect(container.querySelector('h3')?.textContent).toBe('SAVE_RECOVERY_CODES');
+    expect(container.querySelectorAll('[data-testid="auth-recovery-code-item"]')).toHaveLength(2);
+    expect(onClose).not.toHaveBeenCalled();
+
+    (
+      container.querySelector('[data-testid="auth-recovery-confirm-btn"]') as HTMLButtonElement
+    ).click();
+    expect(onClose).toHaveBeenCalled();
   });
 
   it('has role="dialog" and aria-modal', () => {
@@ -51,7 +101,7 @@ describe('AuthPanel', () => {
     const onClose = vi.fn();
     render(h(AuthPanel, { onClose }), container);
     const backdrop = container.querySelector('.auth-modal-backdrop')!;
-    backdrop?.click();
+    (backdrop as HTMLElement).click();
     expect(onClose).toHaveBeenCalled();
   });
 
@@ -62,10 +112,12 @@ describe('AuthPanel', () => {
     });
 
     render(h(AuthPanel, { onClose: () => {} }), container);
-    const emailInput = container.querySelector('input[type="email"]')!;
-    const passwordInput = container.querySelector('input[type="password"]')!;
-    emailInput.value = 'test@example.com';
-    emailInput.dispatchEvent(new Event('input', { bubbles: true }));
+    const idInput = container.querySelector(
+      '[data-testid="auth-identifier-input"]',
+    ) as HTMLInputElement;
+    const passwordInput = container.querySelector('input[type="password"]') as HTMLInputElement;
+    idInput.value = 'Vanguard';
+    idInput.dispatchEvent(new Event('input', { bubbles: true }));
     passwordInput.value = 'password123';
     passwordInput.dispatchEvent(new Event('input', { bubbles: true }));
 

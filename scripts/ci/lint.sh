@@ -20,16 +20,16 @@ EXIT=0
 
 if [[ "$TYPE" == "code" ]]; then
   echo "==> Running standard lint..."
-  if ! npx eslint . -f json -o eslint-report.json; then
+  if ! pnpm exec eslint . -f json -o eslint-report.json; then
     EXIT=1
-    npx eslint . || true
+    pnpm exec eslint . || true
   fi
 elif [[ "$TYPE" == "typed" ]]; then
   echo "==> Running typed lint..."
   unset ESLINT_SKIP_PROJECT_SERVICE
-  if ! npx eslint . -f json -o eslint-report.json; then
+  if ! pnpm exec eslint . -f json -o eslint-report.json; then
     EXIT=1
-    npx eslint . || true
+    pnpm exec eslint . || true
   fi
 fi
 

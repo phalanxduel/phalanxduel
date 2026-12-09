@@ -24,7 +24,7 @@ type ApiAuthRegisterPost200ResponseUser struct {
 	Id string `json:"id" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"`
 	Gamertag string `json:"gamertag"`
 	Suffix int32 `json:"suffix"`
-	Email string `json:"email" validate:"regexp=^(?:[A-Za-z0-9_'+\\\\-]+\\\\.)*[A-Za-z0-9_'+\\\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\\\-]*\\\\.)+[A-Za-z]{2,}$"`
+	Email NullableString `json:"email" validate:"regexp=^(?:[A-Za-z0-9_'+\\\\-]+\\\\.)*[A-Za-z0-9_'+\\\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\\\-]*\\\\.)+[A-Za-z]{2,}$"`
 	Elo int32 `json:"elo"`
 	EmailVerifiedAt interface{} `json:"emailVerifiedAt,omitempty"`
 	EmailNotifications bool `json:"emailNotifications"`
@@ -38,7 +38,7 @@ type _ApiAuthRegisterPost200ResponseUser ApiAuthRegisterPost200ResponseUser
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiAuthRegisterPost200ResponseUser(id string, gamertag string, suffix int32, email string, elo int32, emailNotifications bool, reminderNotifications bool) *ApiAuthRegisterPost200ResponseUser {
+func NewApiAuthRegisterPost200ResponseUser(id string, gamertag string, suffix int32, email NullableString, elo int32, emailNotifications bool, reminderNotifications bool) *ApiAuthRegisterPost200ResponseUser {
 	this := ApiAuthRegisterPost200ResponseUser{}
 	this.Id = id
 	this.Gamertag = gamertag
@@ -131,27 +131,29 @@ func (o *ApiAuthRegisterPost200ResponseUser) SetSuffix(v int32) {
 }
 
 // GetEmail returns the Email field value
+// If the value is explicit nil, the zero value for string will be returned
 func (o *ApiAuthRegisterPost200ResponseUser) GetEmail() string {
-	if o == nil {
+	if o == nil || o.Email.Get() == nil {
 		var ret string
 		return ret
 	}
 
-	return o.Email
+	return *o.Email.Get()
 }
 
 // GetEmailOk returns a tuple with the Email field value
 // and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
 func (o *ApiAuthRegisterPost200ResponseUser) GetEmailOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
-	return &o.Email, true
+	return o.Email.Get(), o.Email.IsSet()
 }
 
 // SetEmail sets field value
 func (o *ApiAuthRegisterPost200ResponseUser) SetEmail(v string) {
-	o.Email = v
+	o.Email.Set(&v)
 }
 
 // GetElo returns the Elo field value
@@ -305,7 +307,7 @@ func (o ApiAuthRegisterPost200ResponseUser) ToMap() (map[string]interface{}, err
 	toSerialize["id"] = o.Id
 	toSerialize["gamertag"] = o.Gamertag
 	toSerialize["suffix"] = o.Suffix
-	toSerialize["email"] = o.Email
+	toSerialize["email"] = o.Email.Get()
 	toSerialize["elo"] = o.Elo
 	if o.EmailVerifiedAt != nil {
 		toSerialize["emailVerifiedAt"] = o.EmailVerifiedAt

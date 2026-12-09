@@ -21,7 +21,8 @@ var _ MappedNullable = &ApiAuthLoginPostRequest{}
 
 // ApiAuthLoginPostRequest struct for ApiAuthLoginPostRequest
 type ApiAuthLoginPostRequest struct {
-	Email string `json:"email" validate:"regexp=^(?:[A-Za-z0-9_'+\\\\-]+\\\\.)*[A-Za-z0-9_'+\\\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\\\-]*\\\\.)+[A-Za-z]{2,}$"`
+	Identifier *string `json:"identifier,omitempty"`
+	Email *string `json:"email,omitempty" validate:"regexp=^(?:[A-Za-z0-9_'+\\\\-]+\\\\.)*[A-Za-z0-9_'+\\\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\\\-]*\\\\.)+[A-Za-z]{2,}$"`
 	Password string `json:"password"`
 }
 
@@ -31,9 +32,8 @@ type _ApiAuthLoginPostRequest ApiAuthLoginPostRequest
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewApiAuthLoginPostRequest(email string, password string) *ApiAuthLoginPostRequest {
+func NewApiAuthLoginPostRequest(password string) *ApiAuthLoginPostRequest {
 	this := ApiAuthLoginPostRequest{}
-	this.Email = email
 	this.Password = password
 	return &this
 }
@@ -46,28 +46,68 @@ func NewApiAuthLoginPostRequestWithDefaults() *ApiAuthLoginPostRequest {
 	return &this
 }
 
-// GetEmail returns the Email field value
-func (o *ApiAuthLoginPostRequest) GetEmail() string {
-	if o == nil {
+// GetIdentifier returns the Identifier field value if set, zero value otherwise.
+func (o *ApiAuthLoginPostRequest) GetIdentifier() string {
+	if o == nil || IsNil(o.Identifier) {
 		var ret string
 		return ret
 	}
-
-	return o.Email
+	return *o.Identifier
 }
 
-// GetEmailOk returns a tuple with the Email field value
+// GetIdentifierOk returns a tuple with the Identifier field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *ApiAuthLoginPostRequest) GetEmailOk() (*string, bool) {
-	if o == nil {
+func (o *ApiAuthLoginPostRequest) GetIdentifierOk() (*string, bool) {
+	if o == nil || IsNil(o.Identifier) {
 		return nil, false
 	}
-	return &o.Email, true
+	return o.Identifier, true
 }
 
-// SetEmail sets field value
+// HasIdentifier returns a boolean if a field has been set.
+func (o *ApiAuthLoginPostRequest) HasIdentifier() bool {
+	if o != nil && !IsNil(o.Identifier) {
+		return true
+	}
+
+	return false
+}
+
+// SetIdentifier gets a reference to the given string and assigns it to the Identifier field.
+func (o *ApiAuthLoginPostRequest) SetIdentifier(v string) {
+	o.Identifier = &v
+}
+
+// GetEmail returns the Email field value if set, zero value otherwise.
+func (o *ApiAuthLoginPostRequest) GetEmail() string {
+	if o == nil || IsNil(o.Email) {
+		var ret string
+		return ret
+	}
+	return *o.Email
+}
+
+// GetEmailOk returns a tuple with the Email field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ApiAuthLoginPostRequest) GetEmailOk() (*string, bool) {
+	if o == nil || IsNil(o.Email) {
+		return nil, false
+	}
+	return o.Email, true
+}
+
+// HasEmail returns a boolean if a field has been set.
+func (o *ApiAuthLoginPostRequest) HasEmail() bool {
+	if o != nil && !IsNil(o.Email) {
+		return true
+	}
+
+	return false
+}
+
+// SetEmail gets a reference to the given string and assigns it to the Email field.
 func (o *ApiAuthLoginPostRequest) SetEmail(v string) {
-	o.Email = v
+	o.Email = &v
 }
 
 // GetPassword returns the Password field value
@@ -104,7 +144,12 @@ func (o ApiAuthLoginPostRequest) MarshalJSON() ([]byte, error) {
 
 func (o ApiAuthLoginPostRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
-	toSerialize["email"] = o.Email
+	if !IsNil(o.Identifier) {
+		toSerialize["identifier"] = o.Identifier
+	}
+	if !IsNil(o.Email) {
+		toSerialize["email"] = o.Email
+	}
 	toSerialize["password"] = o.Password
 	return toSerialize, nil
 }
@@ -114,7 +159,6 @@ func (o *ApiAuthLoginPostRequest) UnmarshalJSON(data []byte) (err error) {
 	// by unmarshalling the object into a generic map with string keys and checking
 	// that every required field exists as a key in the generic map.
 	requiredProperties := []string{
-		"email",
 		"password",
 	}
 

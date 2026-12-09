@@ -6,12 +6,16 @@ import { eq, desc, sql, and } from 'drizzle-orm';
 import { mcpConfig } from '../config.js';
 
 interface AuthToolResponse {
+  error?: string;
   message?: string;
   token: string;
   user: {
     id: string;
     gamertag: string;
+    suffix?: number | null;
+    email?: string | null;
   };
+  recoveryCodes?: string[];
 }
 
 function parseAuthToolResponse(data: unknown): AuthToolResponse {
@@ -22,10 +26,11 @@ export function registerDataTools(server: McpServer): void {
   server.registerTool(
     'user_register',
     {
-      description: 'Register a new user account. Returns user ID and gamertag.',
+      description:
+        'Register a new user account without requiring an email. Returns user ID, gamertag, token, and 8 single-use recovery codes.',
       inputSchema: {
         gamertag: z.string().min(3).max(20).describe('Public name for the player'),
-        email: z.string().email().describe('User email address'),
+        email: z.string().email().optional().describe('Optional user email address'),
         password: z.string().min(8).describe('User password'),
       },
     },
@@ -35,12 +40,16 @@ export function registerDataTools(server: McpServer): void {
         const response = await fetch(`${url}/api/auth/register`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ gamertag, email, password }),
+          body: JSON.stringify({
+            gamertag,
+            password,
+            ...(email ? { email } : {}),
+          }),
         });
 
         const data = parseAuthToolResponse(await response.json());
         if (!response.ok) {
-          throw new Error(data.message || response.statusText);
+          throw new Error(data.error || data.message || response.statusText);
         }
 
         return {
@@ -51,7 +60,9 @@ export function registerDataTools(server: McpServer): void {
                 {
                   id: data.user.id,
                   gamertag: data.user.gamertag,
+                  suffix: data.user.suffix ?? null,
                   token: data.token,
+                  recoveryCodes: data.recoveryCodes ?? [],
                 },
                 null,
                 2,
@@ -68,24 +79,35 @@ export function registerDataTools(server: McpServer): void {
   server.registerTool(
     'user_login',
     {
-      description: 'Login with email and password. Returns user info and JWT token if successful.',
+      description:
+        'Login with gamertag/handle or email and password. Returns user info and JWT token if successful.',
       inputSchema: {
-        email: z.string().email(),
+        identifier: z
+          .string()
+          .min(1)
+          .optional()
+          .describe('Gamertag, Name#suffix, or email address'),
+        email: z.string().email().optional().describe('Legacy email identifier'),
         password: z.string(),
       },
     },
-    async ({ email, password }) => {
+    async ({ identifier, email, password }) => {
       try {
+        const loginIdentifier = identifier ?? email;
+        if (!loginIdentifier) {
+          throw new Error('Either identifier or email is required');
+        }
+
         const url = mcpConfig.gameServerUrl;
         const response = await fetch(`${url}/api/auth/login`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, password }),
+          body: JSON.stringify({ identifier: loginIdentifier, password }),
         });
 
         const data = parseAuthToolResponse(await response.json());
         if (!response.ok) {
-          throw new Error(data.message || response.statusText);
+          throw new Error(data.error || data.message || response.statusText);
         }
 
         return {
@@ -96,11 +118,93 @@ export function registerDataTools(server: McpServer): void {
                 {
                   id: data.user.id,
                   gamertag: data.user.gamertag,
+                  suffix: data.user.suffix ?? null,
                   token: data.token,
                 },
                 null,
                 2,
               ),
+            },
+          ],
+        };
+      } catch (err) {
+        return { content: [{ type: 'text', text: `Error: ${String(err)}` }], isError: true };
+      }
+    },
+  );
+
+  server.registerTool(
+    'user_recover',
+    {
+      description: 'Reset password using a single-use recovery code without requiring email.',
+      inputSchema: {
+        identifier: z.string().min(1).describe('Gamertag, Name#suffix, or email address'),
+        recoveryCode: z.string().min(4).describe('Single-use recovery code'),
+        newPassword: z.string().min(8).describe('New password'),
+      },
+    },
+    async ({ identifier, recoveryCode, newPassword }) => {
+      try {
+        const url = mcpConfig.gameServerUrl;
+        const response = await fetch(`${url}/api/auth/recover`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier, recoveryCode, newPassword }),
+        });
+
+        const data = (await response.json()) as {
+          ok?: boolean;
+          error?: string;
+          message?: string;
+        };
+        if (!response.ok) {
+          throw new Error(data.error || data.message || response.statusText);
+        }
+
+        return {
+          content: [{ type: 'text', text: JSON.stringify({ ok: Boolean(data.ok) }, null, 2) }],
+        };
+      } catch (err) {
+        return { content: [{ type: 'text', text: `Error: ${String(err)}` }], isError: true };
+      }
+    },
+  );
+
+  server.registerTool(
+    'user_recovery_codes_regenerate',
+    {
+      description: 'Regenerate 8 single-use recovery codes for an authenticated user.',
+      inputSchema: {
+        token: z.string().min(1).describe('Bearer JWT token'),
+        password: z.string().min(1).describe('Current account password'),
+      },
+    },
+    async ({ token, password }) => {
+      try {
+        const url = mcpConfig.gameServerUrl;
+        const response = await fetch(`${url}/api/auth/recovery-codes/regenerate`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ password }),
+        });
+
+        const data = (await response.json()) as {
+          recoveryCodes?: string[];
+          error?: string;
+          message?: string;
+        };
+        if (!response.ok) {
+          throw new Error(data.error || data.message || response.statusText);
+        }
+
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify({ recoveryCodes: data.recoveryCodes ?? [] }, null, 2),
             },
           ],
         };

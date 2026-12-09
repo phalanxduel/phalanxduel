@@ -1,6 +1,7 @@
 import '../instrument-cli.ts';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { parseArgs as nodeParseArgs } from 'node:util';
 import { SeverityNumber } from '@opentelemetry/api-logs';
 import { beginQaRun } from '../../bin/qa/telemetry.js';
 
@@ -49,28 +50,48 @@ const DEFAULTS: CliOptions = {
   failOnWarn: false,
 };
 
-function parseIntArg(raw: string, fallback: number): number {
+function parsePositiveIntArg(raw: string, flag: string): number {
   const parsed = Number(raw);
-  if (!Number.isFinite(parsed)) return fallback;
-  return Math.max(1, Math.trunc(parsed));
+  if (!Number.isInteger(parsed) || parsed < 1) {
+    throw new Error(`Invalid ${flag} value "${raw}": expected a positive integer.`);
+  }
+  return parsed;
 }
 
 function parseArgs(argv: string[]): CliOptions {
-  const opts: CliOptions = { ...DEFAULTS };
+  const { values } = nodeParseArgs({
+    args: argv,
+    options: {
+      dir: { type: 'string', default: DEFAULTS.dir },
+      latest: { type: 'string' },
+      'server-log': { type: 'string' },
+      'server-tail-lines': { type: 'string' },
+      'fail-on-warn': { type: 'boolean', default: DEFAULTS.failOnWarn },
+      help: { type: 'boolean', short: 'h', default: false },
+    },
+    strict: true,
+  });
 
-  for (let i = 0; i < argv.length; i++) {
-    const a = argv[i];
-    const v = argv[i + 1];
-    if (a === '--dir' && v) opts.dir = v;
-    if (a === '--latest' && v) opts.latest = parseIntArg(v, DEFAULTS.latest);
-    if (a === '--server-log' && v) opts.serverLog = v;
-    if (a === '--server-tail-lines' && v) {
-      opts.serverTailLines = parseIntArg(v, DEFAULTS.serverTailLines);
-    }
-    if (a === '--fail-on-warn') opts.failOnWarn = true;
+  if (values.help) {
+    console.log(
+      'Usage: tsx scripts/ci/verify-playthrough-anomalies.ts [--dir <path>] [--latest <n>] [--server-log <path>] [--server-tail-lines <n>] [--fail-on-warn]',
+    );
+    process.exit(0);
   }
 
-  return opts;
+  return {
+    dir: values.dir,
+    latest:
+      values.latest !== undefined
+        ? parsePositiveIntArg(values.latest, '--latest')
+        : DEFAULTS.latest,
+    serverLog: values['server-log'] ?? DEFAULTS.serverLog,
+    serverTailLines:
+      values['server-tail-lines'] !== undefined
+        ? parsePositiveIntArg(values['server-tail-lines'], '--server-tail-lines')
+        : DEFAULTS.serverTailLines,
+    failOnWarn: values['fail-on-warn'],
+  };
 }
 
 function abs(path: string): string {
