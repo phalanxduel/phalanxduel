@@ -153,19 +153,19 @@ echo "  [script defaults]"
 # with-dev-postgres.sh host branch must target phalanxduel_development and use phalanx_dev.
 DEV_HOST_LINE=$(grep 'DEFAULT_DATABASE_URL="postgresql' bin/maint/with-dev-postgres.sh | head -1)
 
-if echo "$DEV_HOST_LINE" | grep -q 'phalanxduel_development'; then
+if grep -q 'phalanxduel_development' <<< "$DEV_HOST_LINE"; then
   ok "with-dev-postgres.sh host default targets phalanxduel_development"
 else
   fail "with-dev-postgres.sh host default does NOT target phalanxduel_development"
 fi
 
-if echo "$DEV_HOST_LINE" | grep -q 'phalanx_dev'; then
+if grep -q 'phalanx_dev' <<< "$DEV_HOST_LINE"; then
   ok "with-dev-postgres.sh host default uses phalanx_dev user"
 else
   fail "with-dev-postgres.sh host default does NOT use phalanx_dev user"
 fi
 
-if echo "$DEV_HOST_LINE" | grep -qv 'phalanxduel_test'; then
+if grep -qv 'phalanxduel_test' <<< "$DEV_HOST_LINE"; then
   ok "with-dev-postgres.sh host default does not reference phalanxduel_test"
 else
   fail "with-dev-postgres.sh host default must NOT reference phalanxduel_test"
@@ -174,19 +174,19 @@ fi
 # with-test-postgres.sh host branch must target phalanxduel_test and use phalanx_test.
 TEST_HOST_LINE=$(grep 'DEFAULT_DATABASE_URL="postgresql' bin/maint/with-test-postgres.sh | head -1)
 
-if echo "$TEST_HOST_LINE" | grep -q 'phalanxduel_test'; then
+if grep -q 'phalanxduel_test' <<< "$TEST_HOST_LINE"; then
   ok "with-test-postgres.sh host default targets phalanxduel_test"
 else
   fail "with-test-postgres.sh host default does NOT target phalanxduel_test"
 fi
 
-if echo "$TEST_HOST_LINE" | grep -q 'phalanx_test'; then
+if grep -q 'phalanx_test' <<< "$TEST_HOST_LINE"; then
   ok "with-test-postgres.sh host default uses phalanx_test user"
 else
   fail "with-test-postgres.sh host default does NOT use phalanx_test user"
 fi
 
-if echo "$TEST_HOST_LINE" | grep -qv 'phalanxduel_development'; then
+if grep -qv 'phalanxduel_development' <<< "$TEST_HOST_LINE"; then
   ok "with-test-postgres.sh host default does not reference phalanxduel_development"
 else
   fail "with-test-postgres.sh host default must NOT reference phalanxduel_development"
@@ -199,7 +199,7 @@ else
   fail "server/package.json test scripts must use with-test-postgres.sh"
 fi
 
-if ! grep '"test"' server/package.json | grep -q 'phalanxduel_development'; then
+if ! grep -q 'phalanxduel_development' < <(grep '"test"' server/package.json); then
   ok "server/package.json test scripts do not reference phalanxduel_development"
 else
   fail "server/package.json test scripts must NOT reference phalanxduel_development"

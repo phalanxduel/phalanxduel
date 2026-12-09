@@ -789,7 +789,17 @@ function PhxInfoBar({
   );
 }
 
-function PhxSidebar({ gs, state }: { gs: GameState; state: GameScreenState }) {
+function PhxSidebar({
+  gs,
+  state,
+  isMobileOpen = false,
+  onClose,
+}: {
+  gs: GameState;
+  state: GameScreenState;
+  isMobileOpen?: boolean;
+  onClose?: () => void;
+}) {
   const myIdx = state.playerIndex ?? 0;
   const oppIdx = myIdx === 0 ? 1 : 0;
   const activeName = playerName(gs, gs.activePlayerIndex);
@@ -809,7 +819,23 @@ function PhxSidebar({ gs, state }: { gs: GameState; state: GameScreenState }) {
     }));
 
   return (
-    <aside class="phx-sidebar" data-testid="sidebar">
+    <aside class={`phx-sidebar ${isMobileOpen ? 'is-mobile-open' : ''}`} data-testid="sidebar">
+      <div class="phx-sidebar-mobile-header">
+        <span class="section-label" style="margin: 0;">
+          MATCH_LOG
+        </span>
+        {onClose && (
+          <button
+            type="button"
+            class="btn btn-secondary btn-tiny phx-sidebar-close-btn"
+            data-testid="mobile-log-close-btn"
+            onClick={onClose}
+            aria-label="Close match log"
+          >
+            CLOSE
+          </button>
+        )}
+      </div>
       <div class="phx-stats-block" data-testid="sidebar-stats">
         <div class="phx-stats-row">
           <span class="phx-label">HOSTILE</span>
@@ -1066,12 +1092,19 @@ function GhostCardOverlay({ gs, state }: { gs: GameState; state: GameScreenState
         setPos({ x: touch.clientX, y: touch.clientY });
       }
     };
+    const handleTouchEnd = () => {
+      setPos(null);
+    };
 
     window.addEventListener('mousemove', handleMouseMove);
     window.addEventListener('touchmove', handleTouchMove);
+    window.addEventListener('touchend', handleTouchEnd);
+    window.addEventListener('touchcancel', handleTouchEnd);
     return () => {
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('touchmove', handleTouchMove);
+      window.removeEventListener('touchend', handleTouchEnd);
+      window.removeEventListener('touchcancel', handleTouchEnd);
     };
   }, []);
 
@@ -1133,6 +1166,8 @@ function OpponentHand({ count, cardSkinId }: { count: number; cardSkinId: CardSk
 
 // eslint-disable-next-line complexity -- the arena view coordinates phase-specific HUD surfaces.
 export function GameApp({ state }: { state: AppState }) {
+  const [isLogOpen, setIsLogOpen] = useState(false);
+
   if (state.screen !== 'game') return null;
   const gs = state.gameState;
   if (!gs) {
@@ -1207,12 +1242,26 @@ export function GameApp({ state }: { state: AppState }) {
             />
           )}
         </div>
-        <div
-          class={`phx-turn-status ${isMyTurn && !state.isSpectator ? 'color-gold status-my-turn' : 'status-opp-turn'} ${state.isSpectator ? 'status-spectator' : ''}`}
-          style="font-weight: 900; letter-spacing: 0.1em"
-          data-testid="turn-indicator"
-        >
-          {turnStatus}
+        <div class="phx-hud-top-right">
+          <div
+            class={`phx-turn-status ${isMyTurn && !state.isSpectator ? 'color-gold status-my-turn' : 'status-opp-turn'} ${state.isSpectator ? 'status-spectator' : ''}`}
+            style="font-weight: 900; letter-spacing: 0.1em"
+            data-testid="turn-indicator"
+          >
+            {turnStatus}
+          </div>
+          <button
+            type="button"
+            class="btn btn-secondary phx-mobile-log-btn"
+            data-testid="mobile-log-btn"
+            aria-expanded={isLogOpen}
+            aria-label="Toggle match log"
+            onClick={() => {
+              setIsLogOpen((prev) => !prev);
+            }}
+          >
+            LOG
+          </button>
         </div>
       </header>
 
@@ -1291,7 +1340,14 @@ export function GameApp({ state }: { state: AppState }) {
       </div>
 
       <PhxInfoBar gs={gs} state={state} myIdx={myIdx} />
-      <PhxSidebar gs={gs} state={state} />
+      <PhxSidebar
+        gs={gs}
+        state={state}
+        isMobileOpen={isLogOpen}
+        onClose={() => {
+          setIsLogOpen(false);
+        }}
+      />
       <NarrationTicker />
     </div>
   );

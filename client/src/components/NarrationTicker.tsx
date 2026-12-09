@@ -111,15 +111,17 @@ export function NarrationTicker() {
             <div style="display: flex; gap: 0.25rem;">
               <button
                 onClick={toggleMusicMute}
-                style="background: transparent; border: none; color: inherit; cursor: pointer; opacity: 0.7; font-size: 0.9rem;"
+                style="background: transparent; border: none; color: inherit; cursor: pointer; opacity: 0.7; font-size: 0.9rem; min-width: 36px; min-height: 36px; display: inline-flex; align-items: center; justify-content: center;"
                 title={isMusicMuted ? 'Unmute Music' : 'Mute Music'}
+                aria-label={isMusicMuted ? 'Unmute Music' : 'Mute Music'}
               >
                 {isMusicMuted ? '🎵❌' : '🎵'}
               </button>
               <button
                 onClick={toggleMute}
-                style="background: transparent; border: none; color: inherit; cursor: pointer; opacity: 0.7; font-size: 0.9rem;"
+                style="background: transparent; border: none; color: inherit; cursor: pointer; opacity: 0.7; font-size: 0.9rem; min-width: 36px; min-height: 36px; display: inline-flex; align-items: center; justify-content: center;"
                 title={isMuted ? 'Unmute Commentary' : 'Mute Commentary'}
+                aria-label={isMuted ? 'Unmute Commentary' : 'Mute Commentary'}
               >
                 {isMuted ? '🔇' : '🔊'}
               </button>

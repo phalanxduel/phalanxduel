@@ -1354,12 +1354,12 @@ function SpectatorLobbyScreen({
                 onChange={(e) => {
                   setWinnerFilter(e.currentTarget.checked);
                 }}
-                style="cursor: pointer; width: 12px; height: 12px; accent-color: var(--neon-defense);"
+                style="cursor: pointer; width: 18px; height: 18px; accent-color: var(--neon-defense);"
               />
               <label
                 for="winner-only-checkbox"
                 class="status-val"
-                style="cursor: pointer; font-size: 0.6rem; letter-spacing: 0.05em; opacity: 0.8;"
+                style="cursor: pointer; font-size: 0.65rem; letter-spacing: 0.05em; opacity: 0.8; min-height: 44px; display: inline-flex; align-items: center;"
               >
                 DECLARED_WINNER_ONLY
               </label>
@@ -2611,7 +2611,7 @@ function LobbyApp({ container, state }: { container: HTMLElement; state: AppStat
                       type="checkbox"
                       id="list-publicly-checkbox"
                       data-testid="list-publicly-toggle"
-                      style="cursor: pointer; width: 14px; height: 14px; accent-color: var(--neon-offense);"
+                      style="cursor: pointer; width: 18px; height: 18px; accent-color: var(--neon-offense);"
                       checked={listPublicly}
                       onChange={(e) => {
                         setListPublicly(e.currentTarget.checked);
@@ -2620,7 +2620,7 @@ function LobbyApp({ container, state }: { container: HTMLElement; state: AppStat
                     <label
                       for="list-publicly-checkbox"
                       class="status-val"
-                      style="cursor: pointer; color: var(--text-muted); font-size: 0.6rem; letter-spacing: 0.05em;"
+                      style="cursor: pointer; color: var(--text-muted); font-size: 0.65rem; letter-spacing: 0.05em; min-height: 44px; display: inline-flex; align-items: center;"
                     >
                       List in public lobby (30 min)
                     </label>

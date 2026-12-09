@@ -49,7 +49,7 @@ if [[ "$SIZE" -lt 10240 ]]; then
   exit 1
 fi
 
-if ! head -3 "$OUTFILE" | grep -q "PostgreSQL database dump"; then
+if ! grep -q "PostgreSQL database dump" < <(head -3 "$OUTFILE"); then
   echo "ERROR: dump does not contain expected PostgreSQL header" >&2
   exit 1
 fi

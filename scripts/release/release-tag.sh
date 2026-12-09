@@ -21,7 +21,7 @@ else
     echo "⚠️ No changes to commit"
 fi
 
-if git tag -l "v$NEW_VER" | grep -q "v$NEW_VER"; then
+if grep -q "v$NEW_VER" < <(git tag -l "v$NEW_VER"); then
     echo "⚠️ Tag v$NEW_VER already exists locally. Deleting and recreating..."
     git tag -d "v$NEW_VER"
 fi
