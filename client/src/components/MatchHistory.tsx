@@ -82,6 +82,8 @@ export function MatchHistory({ userId, token, onRewatch, onOpenProfile }: Props)
     setIsOpen((v) => !v);
   };
 
+  const playableMatches = (data?.matches ?? []).filter((match) => (match.totalTurns ?? 0) > 0);
+
   return (
     <div style="margin-top: 1rem">
       <button class="btn btn-secondary phx-match-history-btn" onClick={handleToggle}>
@@ -111,13 +113,13 @@ export function MatchHistory({ userId, token, onRewatch, onOpenProfile }: Props)
         </div>
 
         {!userId && (
-          <div style="opacity: 0.4; font-family: var(--font-mono); font-size: 0.8rem">
+          <div style="color: var(--text-muted); font-family: var(--font-mono); font-size: 0.8rem">
             REGISTER_OR_LOGIN to view your match history.
           </div>
         )}
 
         {userId && loading && (
-          <div style="opacity: 0.5; font-family: var(--font-mono); font-size: 0.8rem">
+          <div style="color: var(--text-muted); font-family: var(--font-mono); font-size: 0.8rem">
             CHRONICLING_DATA...
           </div>
         )}
@@ -125,16 +127,16 @@ export function MatchHistory({ userId, token, onRewatch, onOpenProfile }: Props)
           <div style="color: var(--neon-red); font-family: var(--font-mono)">ERROR: {error}</div>
         )}
 
-        {userId && !loading && !error && data?.matches.length === 0 && (
-          <div style="opacity: 0.3; font-style: italic; font-size: 0.8rem">
-            No completed engagements found.
+        {userId && !loading && !error && playableMatches.length === 0 && (
+          <div style="color: var(--text-muted); font-style: italic; font-size: 0.8rem">
+            No playable completed engagements found.
           </div>
         )}
 
-        {userId && data && data.matches.length > 0 && (
+        {userId && data && playableMatches.length > 0 && (
           <>
             <div style="display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto;">
-              {data.matches.map((match) => {
+              {playableMatches.map((match) => {
                 const winner = match.winnerName ?? '—';
                 const duration = formatDuration(match.durationMs);
 

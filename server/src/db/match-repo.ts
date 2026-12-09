@@ -11,7 +11,21 @@ import {
   matchEmbeddings,
   matchActions,
 } from './schema.js';
-import { and, desc, eq, asc, inArray, lt, gt, or, isNull, sql, avg, count } from 'drizzle-orm';
+import {
+  and,
+  desc,
+  eq,
+  asc,
+  inArray,
+  lt,
+  gt,
+  or,
+  isNull,
+  isNotNull,
+  sql,
+  avg,
+  count,
+} from 'drizzle-orm';
 import type { MatchInstance, PlayerConnection, SpectatorMatchSummary } from '../match.js';
 
 import type {
@@ -519,9 +533,10 @@ export class MatchRepository {
       const whereClause = playerId
         ? and(
             eq(matches.status, 'completed'),
+            isNotNull(matches.state),
             or(eq(matches.player1Id, playerId), eq(matches.player2Id, playerId)),
           )
-        : eq(matches.status, 'completed');
+        : and(eq(matches.status, 'completed'), isNotNull(matches.state));
 
       const [rows, totalRows] = await Promise.all([
         traceDbQuery(

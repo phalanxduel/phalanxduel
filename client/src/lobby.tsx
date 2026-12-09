@@ -1240,6 +1240,7 @@ function SpectatorLobbyScreen({
   const [statusFilter, setStatusFilter] = useState<SpectatorLobbyFilter>('active');
   const [typeFilter, setTypeFilter] = useState<'all' | 'pvp' | 'pvbot'>('all');
   const [winnerFilter, setWinnerFilter] = useState(false);
+  const [rewatchableOnly, setRewatchableOnly] = useState(true);
 
   const visibleMatches = matches.filter((match) => {
     // Status filter
@@ -1259,6 +1260,9 @@ function SpectatorLobbyScreen({
   });
 
   const visibleHistory = history.filter((match) => {
+    // Only show matches that actually had turns played unless explicitly disabled
+    if (rewatchableOnly && (match.totalTurns ?? 0) <= 0) return false;
+
     // Winner filter
     if (winnerFilter && !match.winnerName) return false;
 
@@ -1319,9 +1323,12 @@ function SpectatorLobbyScreen({
           ))}
         </div>
 
-        <div style="display: flex; gap: 16px; align-items: center; border-top: 1px solid var(--border); padding-top: 12px;">
+        <div style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap; border-top: 1px solid var(--border); padding-top: 12px;">
           <div style="display: flex; align-items: center; gap: 8px;">
-            <span class="section-label" style="margin: 0; font-size: 0.6rem; opacity: 0.6;">
+            <span
+              class="section-label"
+              style="margin: 0; font-size: 0.65rem; color: var(--text-muted);"
+            >
               ENGAGEMENT_TYPE:
             </span>
             {(['all', 'pvp', 'pvbot'] as const).map((option) => (
@@ -1329,41 +1336,63 @@ function SpectatorLobbyScreen({
                 key={option}
                 class="btn"
                 style={{
-                  padding: '2px 8px',
-                  fontSize: '0.6rem',
+                  padding: '4px 10px',
+                  fontSize: '0.65rem',
                   minWidth: '60px',
                   background: typeFilter === option ? 'var(--neon-blue)' : 'transparent',
                   borderColor: typeFilter === option ? 'var(--neon-blue)' : 'var(--border)',
-                  color: typeFilter === option ? '#000' : 'var(--text-dim)',
+                  color: typeFilter === option ? '#000' : 'var(--text-muted)',
                 }}
                 onClick={() => {
                   setTypeFilter(option);
                 }}
               >
-                {option.toUpperCase()}
+                {option === 'pvbot' ? 'VS_BOT' : option.toUpperCase()}
               </button>
             ))}
           </div>
 
           {(statusFilter === 'all' || statusFilter === 'completed') && (
-            <div style="display: flex; align-items: center; gap: 8px; margin-left: auto;">
-              <input
-                type="checkbox"
-                id="winner-only-checkbox"
-                checked={winnerFilter}
-                onChange={(e) => {
-                  setWinnerFilter(e.currentTarget.checked);
-                }}
-                class="lobby-checkbox-input"
-                style="cursor: pointer; accent-color: var(--neon-defense);"
-              />
-              <label
-                for="winner-only-checkbox"
-                class="status-val lobby-checkbox-label"
-                style="cursor: pointer; font-size: 0.6rem; letter-spacing: 0.05em; opacity: 0.8;"
-              >
-                DECLARED_WINNER_ONLY
-              </label>
+            <div style="display: flex; align-items: center; gap: 14px; margin-left: auto; flex-wrap: wrap;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <input
+                  type="checkbox"
+                  id="rewatchable-only-checkbox"
+                  data-testid="spectator-rewatchable-only"
+                  checked={rewatchableOnly}
+                  onChange={(e) => {
+                    setRewatchableOnly(e.currentTarget.checked);
+                  }}
+                  class="lobby-checkbox-input"
+                  style="cursor: pointer; accent-color: var(--neon-blue);"
+                />
+                <label
+                  for="rewatchable-only-checkbox"
+                  class="status-val lobby-checkbox-label"
+                  style="cursor: pointer; font-size: 0.65rem; letter-spacing: 0.05em; color: var(--text-muted);"
+                >
+                  REWATCHABLE_ONLY
+                </label>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <input
+                  type="checkbox"
+                  id="winner-only-checkbox"
+                  checked={winnerFilter}
+                  onChange={(e) => {
+                    setWinnerFilter(e.currentTarget.checked);
+                  }}
+                  class="lobby-checkbox-input"
+                  style="cursor: pointer; accent-color: var(--neon-defense);"
+                />
+                <label
+                  for="winner-only-checkbox"
+                  class="status-val lobby-checkbox-label"
+                  style="cursor: pointer; font-size: 0.65rem; letter-spacing: 0.05em; color: var(--text-muted);"
+                >
+                  DECLARED_WINNER_ONLY
+                </label>
+              </div>
             </div>
           )}
         </div>

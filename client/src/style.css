@@ -2,12 +2,12 @@
 
 :root {
   color-scheme: dark;
-  --bg: light-dark(#f8f9fa, #121212);
-  --surface: light-dark(#ffffff, #1e1e1e);
-  --surface-up: light-dark(#f1f3f5, #2c2c2c);
-  --surface-high: light-dark(#e9ecef, #3a3a3a);
-  --border: light-dark(#dee2e6, #495057);
-  --border-up: light-dark(#ced4da, #6c757d);
+  --bg: light-dark(#f8f9fa, #1c2433);
+  --surface: light-dark(#ffffff, #253044);
+  --surface-up: light-dark(#f1f3f5, #303d56);
+  --surface-high: light-dark(#e9ecef, #3c4c6b);
+  --border: light-dark(#dee2e6, #4b5c7d);
+  --border-up: light-dark(#ced4da, #677b9e);
 
   --gold: light-dark(#d97706, #fbbf24);
   --gold-dim: light-dark(#b45309, #d97706);
@@ -29,9 +29,9 @@
   --glow-offense: 0 4px 12px var(--neon-blue-glow);
   --glow-text: none;
 
-  --text: light-dark(#1f2937, #f3f4f6);
-  --text-muted: light-dark(#4b5563, #9ca3af);
-  --text-dim: light-dark(#6b7280, #6b7280);
+  --text: light-dark(#1f2937, #f8fafc);
+  --text-muted: light-dark(#4b5563, #cbd5e1);
+  --text-dim: light-dark(#6b7280, #94a3b8);
 
   --font-display: 'Inter', system-ui, sans-serif;
   --font-body: 'Inter', system-ui, sans-serif;
@@ -1930,10 +1930,10 @@ select:focus {
 /* ── HUD Panel System (Preact Lobby) ─────────── */
 
 .hud-panel {
-  background: rgba(18, 18, 18, 0.7);
+  background: rgba(37, 48, 68, 0.88);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border);
   border-radius: 12px;
   position: relative;
   padding: 2.5rem;
