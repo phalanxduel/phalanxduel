@@ -79,7 +79,7 @@ run_release_verification() {
     fi
 
     echo "🧪 Running release verification..."
-    pnpm verify:release
+    env -u APP_ENV pnpm verify:release
     echo "✅ Release verification passed"
 }
 
