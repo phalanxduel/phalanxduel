@@ -869,6 +869,17 @@ function useLobbyMatchActions(args: {
   };
 }
 
+export function formatAgeSeconds(seconds: number): string {
+  const s = Math.max(0, Math.floor(seconds));
+  if (s < 60) return `${s}s`;
+  const m = Math.floor(s / 60);
+  if (m < 60) return `${m}m`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h}h ${m % 60}m`;
+  const d = Math.floor(h / 24);
+  return `${d}d ${h % 24}h`;
+}
+
 export function isActionableOpenMatch(
   match: OpenMatchSummary,
   nowMs: number = Date.now(),
@@ -2965,7 +2976,7 @@ function LobbyApp({ container, state }: { container: HTMLElement; state: AppStat
                             </span>
                             <span class="status-val">
                               {match.publicStatus?.toUpperCase() ?? 'OPEN'} · {match.players.length}
-                              /2 · {match.ageSeconds}s
+                              /2 · {formatAgeSeconds(match.ageSeconds)}
                             </span>
                             {!match.joinable && match.disabledReason && (
                               <span class="status-val">{match.disabledReason}</span>

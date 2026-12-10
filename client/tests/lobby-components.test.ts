@@ -3,7 +3,7 @@ import { h, render } from 'preact';
 import { CascadeVisualizer } from '../src/lobby/CascadeVisualizer';
 import { renderProfileName } from '../src/lobby/ProfileLink';
 import { PublicProfileView } from '../src/lobby/PublicProfileView';
-import { isActionableOpenMatch } from '../src/lobby';
+import { formatAgeSeconds, isActionableOpenMatch } from '../src/lobby';
 
 describe('lobby extracted components', () => {
   afterEach(() => {
@@ -154,5 +154,10 @@ describe('lobby extracted components', () => {
         expiresAt: '2026-04-29T01:50:01.916Z',
       } as never),
     ).toBe(false);
+
+    expect(formatAgeSeconds(45)).toBe('45s');
+    expect(formatAgeSeconds(150)).toBe('2m');
+    expect(formatAgeSeconds(3720)).toBe('1h 2m');
+    expect(formatAgeSeconds(1519634)).toBe('17d 14h');
   });
 });
