@@ -869,10 +869,14 @@ function useLobbyMatchActions(args: {
   };
 }
 
-export function isActionableOpenMatch(match: OpenMatchSummary, nowMs?: number): boolean {
+export function isActionableOpenMatch(
+  match: OpenMatchSummary,
+  nowMs: number = Date.now(),
+): boolean {
   if (!match.joinable) return false;
   if (match.publicStatus && match.publicStatus !== 'open') return false;
-  if (nowMs !== undefined && getLiveExpiryStatus(match, nowMs) === 'expired') return false;
+  if (match.expiryStatus === 'expired') return false;
+  if (getLiveExpiryStatus(match, nowMs) === 'expired') return false;
   return true;
 }
 

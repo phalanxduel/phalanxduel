@@ -143,5 +143,16 @@ describe('lobby extracted components', () => {
         disabledReason: null,
       } as never),
     ).toBe(false);
+
+    expect(
+      isActionableOpenMatch({
+        ...baseMatch,
+        publicStatus: 'open',
+        joinable: true,
+        disabledReason: null,
+        expiryStatus: 'expired',
+        expiresAt: '2026-04-29T01:50:01.916Z',
+      } as never),
+    ).toBe(false);
   });
 });
