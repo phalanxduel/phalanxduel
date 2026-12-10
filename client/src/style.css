@@ -1577,6 +1577,7 @@ select:focus {
   font-size: 0.8rem;
   color: var(--text-dim);
   max-width: 480px;
+  margin-inline: auto;
 }
 
 .share-section {
@@ -1610,6 +1611,7 @@ select:focus {
 
 .share-btn-row {
   display: flex;
+  justify-content: center;
   gap: 0.5rem;
 }
 
