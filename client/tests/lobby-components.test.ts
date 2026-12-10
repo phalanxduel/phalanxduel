@@ -3,6 +3,7 @@ import { h, render } from 'preact';
 import { CascadeVisualizer } from '../src/lobby/CascadeVisualizer';
 import { renderProfileName } from '../src/lobby/ProfileLink';
 import { PublicProfileView } from '../src/lobby/PublicProfileView';
+import { isActionableOpenMatch } from '../src/lobby';
 
 describe('lobby extracted components', () => {
   afterEach(() => {
@@ -100,5 +101,47 @@ describe('lobby extracted components', () => {
     const closeBtn = container.querySelector('button');
     closeBtn?.click();
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it('filters out non-joinable and expired open public matches', () => {
+    const baseMatch = {
+      matchId: 'm1',
+      creatorName: 'Mike',
+      creatorUserId: 'u1',
+      creatorElo: 1048,
+      creatorRecord: { wins: 0, losses: 1, draws: 0 },
+      requirements: null,
+      openSeat: 'P1',
+      players: [{ name: 'Mike' }],
+      ageSeconds: 10,
+      createdAt: '2026-12-09T00:00:00Z',
+    };
+
+    expect(
+      isActionableOpenMatch({
+        ...baseMatch,
+        publicStatus: 'open',
+        joinable: true,
+        disabledReason: null,
+      } as never),
+    ).toBe(true);
+
+    expect(
+      isActionableOpenMatch({
+        ...baseMatch,
+        publicStatus: 'open',
+        joinable: false,
+        disabledReason: 'MATCH_NOT_OPEN',
+      } as never),
+    ).toBe(false);
+
+    expect(
+      isActionableOpenMatch({
+        ...baseMatch,
+        publicStatus: 'expired',
+        joinable: true,
+        disabledReason: null,
+      } as never),
+    ).toBe(false);
   });
 });

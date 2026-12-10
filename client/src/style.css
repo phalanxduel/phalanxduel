@@ -2168,6 +2168,14 @@ select:focus {
   gap: 1rem;
 }
 
+.lobby .action-row + .action-row {
+  margin-top: 0.75rem;
+}
+
+.mt-2 {
+  margin-top: 0.5rem;
+}
+
 .lobby .action-row > * {
   flex: 1;
 }
@@ -4149,6 +4157,100 @@ select:focus {
 .phx-combat-feedback.feedback-shield-lost {
   color: var(--text);
   border-color: rgba(255, 255, 255, 0.18);
+}
+
+/* Optimistic Intent Projection & Wait/Countdown UX */
+.phx-card.is-pending-sync {
+  opacity: 0.72;
+  border-style: dashed;
+  border-color: var(--gold-bright, #f0c040);
+  pointer-events: none;
+  filter: saturate(0.85);
+}
+
+.phx-card.hand-card.is-pending-sync {
+  opacity: 0.42;
+  transform: translateY(4px) scale(0.96);
+}
+
+.phx-pending-sync-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.52rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #111;
+  background: var(--gold-bright, #f0c040);
+  box-shadow: 0 0 8px rgba(240, 192, 64, 0.45);
+  z-index: 6;
+  pointer-events: none;
+}
+
+.phx-attack-forecast.is-pending-sync {
+  border-style: dashed;
+  border-color: var(--gold-bright, #f0c040);
+}
+
+.phx-wait-banner {
+  align-self: center;
+  margin-bottom: 0.35rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(15, 19, 28, 0.92);
+  border: 1px solid rgba(240, 192, 64, 0.38);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  max-width: min(92vw, 34rem);
+  text-align: center;
+}
+
+.phx-wait-banner.kind-opponent-disconnected,
+.phx-wait-banner.kind-opponent-idle-countdown {
+  border-color: rgba(255, 122, 89, 0.55);
+}
+
+.phx-wait-banner-main {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text, #eef2f7);
+}
+
+.phx-wait-spinner {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  border: 2px solid rgba(240, 192, 64, 0.3);
+  border-top-color: var(--gold-bright, #f0c040);
+  animation: phx-wait-spin 0.9s linear infinite;
+}
+
+.phx-wait-timer {
+  color: var(--gold-bright, #f0c040);
+  font-variant-numeric: tabular-nums;
+}
+
+.phx-wait-tip {
+  font-size: 0.68rem;
+  line-height: 1.25;
+  color: rgba(226, 232, 240, 0.85);
+}
+
+@keyframes phx-wait-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .phx-combat-feedback.feedback-column-collapsed {

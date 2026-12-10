@@ -11,9 +11,22 @@ import type {
   CalculationProvenance,
   CardSkinId,
   QuickDeployStrategy,
+  GridPosition,
 } from '@phalanxduel/shared';
 import type { AppState, BaseState, ScreenState } from './state';
-import { selectAttacker, selectDeployCard, clearSelection, startActionTimeout } from './state';
+import {
+  selectAttacker,
+  selectDeployCard,
+  clearSelection,
+  startActionTimeout,
+  enqueuePendingAction,
+} from './state';
+import {
+  deriveOptimisticView,
+  deriveWaitBannerState,
+  formatWaitDuration,
+  type OptimisticView,
+} from './ux-derivations';
 import { getConnection } from './app-connection';
 import { HealthBadge } from './components/HealthBadge';
 import { cardLabel, greekRankLabel, suitColor, suitSymbol, isFace } from './cards';
@@ -23,6 +36,7 @@ import { CombatMath } from './components/CombatMath';
 import { HUD_PHASE_LABELS } from './constants';
 import {
   COMBAT_CAUSE_LABELS,
+  PROTOCOL_TIMING,
   isReinforcementPhase,
   isAttackResolution,
   isDeploymentPhase,
@@ -109,6 +123,7 @@ function getCardClasses({
   isReinforcePlayable,
   isReinforceCol,
   isAttackPlayable,
+  isPendingSync,
   attackPreview,
   columnHighlight,
   variant,
@@ -121,6 +136,7 @@ function getCardClasses({
   isReinforcePlayable?: boolean;
   isReinforceCol?: boolean;
   isAttackPlayable?: boolean;
+  isPendingSync?: boolean;
   attackPreview?: string;
   columnHighlight?: string;
   variant: 'battlefield' | 'hand';
@@ -136,6 +152,7 @@ function getCardClasses({
   if (isReinforcePlayable) classes.push('reinforce-playable');
   if (isReinforceCol) classes.push('is-reinforce-col', 'reinforce-col');
   if (isAttackPlayable) classes.push('attack-playable');
+  if (isPendingSync) classes.push('is-pending-sync');
   if (columnHighlight) classes.push(`col-highlight-${columnHighlight}`);
   if (attackPreview) classes.push(`attack-preview-${attackPreview.toLowerCase()}`);
   if (isFace(actualCard)) classes.push('is-face');
@@ -154,6 +171,19 @@ function getCardClasses({
   return classes.join(' ');
 }
 
+function getCardDataState(props: {
+  isSelected?: boolean;
+  isValidTarget?: boolean;
+  isPlayable?: boolean;
+  isReinforcePlayable?: boolean;
+  isAttackPlayable?: boolean;
+}): string {
+  if (props.isSelected) return 'selected';
+  if (props.isValidTarget) return 'targetable';
+  if (props.isPlayable || props.isReinforcePlayable || props.isAttackPlayable) return 'selectable';
+  return 'idle';
+}
+
 function PhxCard(props: {
   card?: Card;
   bCard?: BattlefieldCard;
@@ -164,6 +194,7 @@ function PhxCard(props: {
   isReinforcePlayable?: boolean;
   isReinforceCol?: boolean;
   isAttackPlayable?: boolean;
+  isPendingSync?: boolean;
   attackPreview?: AttackPreviewVerdict | null;
   attackPreviewProvenance?: CalculationProvenance;
   columnHighlight?: 'attacker' | 'target' | 'reinforce' | 'resolution';
@@ -181,13 +212,7 @@ function PhxCard(props: {
   const forecastRules = props.attackPreviewProvenance?.steps.map((step) => step.ruleId);
   const previewRules = forecastRules && [...new Set(forecastRules)].join(' ');
 
-  const dataState = props.isSelected
-    ? 'selected'
-    : props.isValidTarget
-      ? 'targetable'
-      : props.isPlayable || props.isReinforcePlayable || props.isAttackPlayable
-        ? 'selectable'
-        : 'idle';
+  const dataState = getCardDataState(props);
 
   if (props.hidden) {
     return (
@@ -263,6 +288,7 @@ function PhxCard(props: {
       data-card-suit={actualCard.suit}
       data-card-theme={cardSkinId}
       data-qa-attackable={props.isAttackPlayable ? 'true' : undefined}
+      data-pending-sync={props.isPendingSync ? 'true' : undefined}
       data-action-preview={props.attackPreview ?? undefined}
       data-preview-rules={previewRules}
       onClick={onClick}
@@ -313,6 +339,11 @@ function PhxCard(props: {
         )}
       </div>
       <div class="phx-card-layer phx-card-layer-interaction" />
+      {props.isPendingSync && (
+        <div class="phx-pending-sync-badge" aria-hidden="true">
+          LOCKED
+        </div>
+      )}
     </div>
   );
 }
@@ -323,23 +354,28 @@ function getBattlefieldColumnHighlight({
   isOpponent,
   gs,
   state,
+  optimistic,
 }: {
   col: number;
   playerIdx: number;
   isOpponent: boolean;
   gs: GameState;
   state: GameScreenState;
+  optimistic: OptimisticView;
 }): 'attacker' | 'target' | 'reinforce' | 'resolution' | undefined {
-  const isAttackerCol = !isOpponent && state.selectedAttacker?.col === col;
+  const isAttackerCol =
+    !isOpponent &&
+    (state.selectedAttacker?.col === col || optimistic.pendingAttack?.attackingColumn === col);
   const isTargetCol =
     isOpponent &&
-    !!state.selectedAttacker &&
-    state.validActions.some(
-      (a) =>
-        a.type === 'attack' &&
-        a.attackingColumn === state.selectedAttacker?.col &&
-        a.defendingColumn === col,
-    );
+    ((!!state.selectedAttacker &&
+      optimistic.effectiveValidActions.some(
+        (a) =>
+          a.type === 'attack' &&
+          a.attackingColumn === state.selectedAttacker?.col &&
+          a.defendingColumn === col,
+      )) ||
+      optimistic.pendingAttack?.defendingColumn === col);
   const isGlobalReinforceCol =
     isReinforcementPhase(gs) &&
     gs.reinforcement?.column === col &&
@@ -381,6 +417,34 @@ function getObserverSafeAttackPreview(
   };
 }
 
+function resolveCellPendingVisuals(params: {
+  row: number;
+  col: number;
+  rawBCard: BattlefieldCard | null;
+  isOpponent: boolean;
+  optimistic: OptimisticView;
+}): { bCard: BattlefieldCard | null; isPendingSync: boolean } {
+  const { row, col, rawBCard, isOpponent, optimistic } = params;
+  const pendingPlacement = !isOpponent
+    ? optimistic.pendingPlacements.get(`${row}:${col}`)
+    : undefined;
+  const bCard: BattlefieldCard | null =
+    rawBCard ??
+    (pendingPlacement
+      ? {
+          card: pendingPlacement.card,
+          position: { row, col },
+          currentHp: pendingPlacement.card.value,
+          faceDown: false,
+        }
+      : null);
+  const isPendingAttack =
+    optimistic.pendingAttack !== null &&
+    ((!isOpponent && optimistic.pendingAttack.attackingColumn === col && row === 0) ||
+      (isOpponent && optimistic.pendingAttack.defendingColumn === col && rawBCard !== null));
+  return { bCard, isPendingSync: Boolean(pendingPlacement || isPendingAttack) };
+}
+
 function BattlefieldCell({
   row,
   col,
@@ -392,6 +456,7 @@ function BattlefieldCell({
   isOpponent,
   columnHighlight,
   cardSkinId,
+  optimistic,
 }: {
   row: number;
   col: number;
@@ -402,10 +467,18 @@ function BattlefieldCell({
   playerIdx: number;
   isOpponent: boolean;
   cardSkinId: CardSkinId;
+  optimistic: OptimisticView;
   columnHighlight?: 'attacker' | 'target' | 'reinforce' | 'resolution';
 }) {
   const pos = { row, col };
-  const bCard = battlefield[row * columns + col];
+  const rawBCard = battlefield[row * columns + col] ?? null;
+  const { bCard, isPendingSync } = resolveCellPendingVisuals({
+    row,
+    col,
+    rawBCard,
+    isOpponent,
+    optimistic,
+  });
 
   const isSelected =
     !isOpponent && state.selectedAttacker?.row === row && state.selectedAttacker.col === col;
@@ -413,7 +486,7 @@ function BattlefieldCell({
   const isTargetable =
     isOpponent &&
     !!state.selectedAttacker &&
-    state.validActions.some(
+    optimistic.effectiveValidActions.some(
       (a) =>
         a.type === 'attack' &&
         a.attackingColumn === state.selectedAttacker?.col &&
@@ -423,7 +496,7 @@ function BattlefieldCell({
   const selectedAttackerCol = selectedAttacker?.col;
   const attackAction =
     isTargetable && selectedAttackerCol !== undefined
-      ? (state.validActions.find(
+      ? (optimistic.effectiveValidActions.find(
           (a): a is Extract<Action, { type: 'attack' }> =>
             a.type === 'attack' &&
             a.attackingColumn === selectedAttackerCol &&
@@ -438,7 +511,7 @@ function BattlefieldCell({
     isReinforcementCol &&
     !bCard &&
     !!state.selectedDeployCard &&
-    state.validActions.some(
+    optimistic.effectiveValidActions.some(
       (a) =>
         a.type === 'reinforce' &&
         a.cardId === state.selectedDeployCard &&
@@ -450,7 +523,7 @@ function BattlefieldCell({
     !bCard &&
     isDeploymentPhase(gs) &&
     !!state.selectedDeployCard &&
-    state.validActions.some(
+    optimistic.effectiveValidActions.some(
       (a) =>
         a.type === 'deploy' &&
         a.cardId === state.selectedDeployCard &&
@@ -460,11 +533,12 @@ function BattlefieldCell({
 
   const isAttackPlayable =
     !isOpponent &&
-    !!bCard &&
+    !!rawBCard &&
     row === 0 &&
-    state.validActions.some((a) => a.type === 'attack' && a.attackingColumn === col);
+    optimistic.effectiveValidActions.some((a) => a.type === 'attack' && a.attackingColumn === col);
 
   const onClick = () => {
+    if (optimistic.isInputLocked) return;
     const { playerIndex, selectedAttacker, selectedDeployCard } = state;
     if (isTargetable && playerIndex !== null && selectedAttacker)
       sendAction(state, {
@@ -474,24 +548,32 @@ function BattlefieldCell({
         defendingColumn: col,
         timestamp: new Date().toISOString(),
       });
-    else if (!isOpponent && bCard && row === 0 && isAttackPlayable) {
+    else if (!isOpponent && rawBCard && row === 0 && isAttackPlayable) {
       if (isSelected) clearSelection();
       else selectAttacker(pos);
     } else if (isDeployable && playerIndex !== null && selectedDeployCard)
-      sendAction(state, {
-        type: 'deploy',
-        playerIndex,
-        column: col,
-        cardId: selectedDeployCard,
-        timestamp: new Date().toISOString(),
-      });
+      sendAction(
+        state,
+        {
+          type: 'deploy',
+          playerIndex,
+          column: col,
+          cardId: selectedDeployCard,
+          timestamp: new Date().toISOString(),
+        },
+        pos,
+      );
     else if (isReinforceable && playerIndex !== null && selectedDeployCard)
-      sendAction(state, {
-        type: 'reinforce',
-        playerIndex,
-        cardId: selectedDeployCard,
-        timestamp: new Date().toISOString(),
-      });
+      sendAction(
+        state,
+        {
+          type: 'reinforce',
+          playerIndex,
+          cardId: selectedDeployCard,
+          timestamp: new Date().toISOString(),
+        },
+        { row: optimistic.nextReinforceRow ?? row, col },
+      );
   };
 
   return (
@@ -503,6 +585,7 @@ function BattlefieldCell({
       isValidTarget={isTargetable || isDeployable || isReinforceable}
       isReinforceCol={isReinforcementCol}
       isAttackPlayable={isAttackPlayable}
+      isPendingSync={isPendingSync}
       attackPreview={attackPreview.verdict}
       attackPreviewProvenance={attackPreview.provenance}
       columnHighlight={columnHighlight}
@@ -521,11 +604,13 @@ function PhxBattlefield({
   playerIdx,
   state,
   isOpponent,
+  optimistic,
 }: {
   gs: GameState;
   playerIdx: number;
   state: GameScreenState;
   isOpponent: boolean;
+  optimistic: OptimisticView;
 }) {
   const battlefield = gs.players[playerIdx]?.battlefield;
   if (!battlefield) return null;
@@ -558,12 +643,14 @@ function PhxBattlefield({
             playerIdx={playerIdx}
             isOpponent={isOpponent}
             cardSkinId={cardSkinId}
+            optimistic={optimistic}
             columnHighlight={getBattlefieldColumnHighlight({
               col,
               playerIdx,
               isOpponent,
               gs,
               state,
+              optimistic,
             })}
           />
         )),
@@ -590,9 +677,11 @@ const QUICK_DEPLOY_COPY: Record<QuickDeployStrategy, { label: string; descriptio
 function QuickDeployControls({
   state,
   actions,
+  disabled,
 }: {
   state: GameScreenState;
   actions: Extract<Action, { type: 'quickDeploy' }>[];
+  disabled?: boolean;
 }) {
   if (actions.length === 0) return null;
 
@@ -618,7 +707,9 @@ function QuickDeployControls({
               data-action={`quick-deploy-${action.strategy}`}
               title={copy.description}
               aria-label={`${copy.label} quick deploy. ${copy.description}`}
+              disabled={disabled}
               onClick={() => {
+                if (disabled) return;
                 sendAction(state, { ...action, timestamp: new Date().toISOString() });
               }}
             >
@@ -632,38 +723,98 @@ function QuickDeployControls({
   );
 }
 
-function PhxInfoBar({
+function PhxHandCards({
   gs,
   state,
   myIdx,
+  optimistic,
 }: {
   gs: GameState;
   state: GameScreenState;
   myIdx: number;
+  optimistic: OptimisticView;
+}) {
+  return (
+    <div class="phx-hand" data-testid="hand">
+      {gs.players[myIdx]?.hand.map((card, i) => {
+        const isPendingInHand = optimistic.pendingHandCardIds.has(card.id);
+        const canSelectCard = !isPendingInHand && !optimistic.isInputLocked;
+        return (
+          <PhxCard
+            key={card.id}
+            card={card}
+            testId={`hand-card-${i}`}
+            isSelected={state.selectedDeployCard === card.id}
+            isPendingSync={isPendingInHand}
+            isPlayable={
+              canSelectCard &&
+              optimistic.effectiveValidActions.some(
+                (a) => a.type === 'deploy' && a.cardId === card.id,
+              )
+            }
+            isReinforcePlayable={
+              canSelectCard &&
+              optimistic.effectiveValidActions.some(
+                (a) => a.type === 'reinforce' && a.cardId === card.id,
+              )
+            }
+            variant="hand"
+            cardSkinId={state.playerCosmetics?.[myIdx]?.cardSkinId}
+            owner="p1"
+            row={0}
+            col={i}
+            onClick={() => {
+              if (!canSelectCard) return;
+              if (state.selectedDeployCard === card.id) {
+                clearSelection();
+              } else {
+                selectDeployCard(card.id);
+              }
+            }}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+function shouldConfirmFinalPass(gs: GameState, myIdx: number, isReinforce: boolean): boolean {
+  if (isReinforce) return false;
+  const maxConsecutive = gs.params.modePassRules?.maxConsecutivePasses ?? 3;
+  const maxTotal = gs.params.modePassRules?.maxTotalPassesPerPlayer ?? 5;
+  return (
+    (gs.passState?.consecutivePasses[myIdx] ?? 0) + 1 >= maxConsecutive ||
+    (gs.passState?.totalPasses[myIdx] ?? 0) + 1 >= maxTotal
+  );
+}
+
+function PhxCommandDrawer({
+  gs,
+  state,
+  myIdx,
+  optimistic,
+}: {
+  gs: GameState;
+  state: GameScreenState;
+  myIdx: number;
+  optimistic: OptimisticView;
 }) {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
-  if (state.isSpectator) return null;
-
   const isReinforce = isReinforcementPhase(gs);
-  const hasReinforceActions = state.validActions.some((a) => a.type === 'reinforce');
+  const hasReinforceActions = optimistic.effectiveValidActions.some((a) => a.type === 'reinforce');
   const canPass =
-    state.validActions.some((a) => a.type === 'pass') && (!isReinforce || !hasReinforceActions);
-  const nextPassEndsMatch =
-    !isReinforce &&
-    ((gs.passState?.consecutivePasses[myIdx] ?? 0) + 1 >=
-      (gs.params.modePassRules?.maxConsecutivePasses ?? 3) ||
-      (gs.passState?.totalPasses[myIdx] ?? 0) + 1 >=
-        (gs.params.modePassRules?.maxTotalPassesPerPlayer ?? 5));
+    optimistic.effectiveValidActions.some((a) => a.type === 'pass') &&
+    (!isReinforce || !hasReinforceActions);
+  const nextPassEndsMatch = shouldConfirmFinalPass(gs, myIdx, isReinforce);
   const canCancel = Boolean(state.selectedAttacker ?? state.selectedDeployCard);
   // Forfeit is available throughout an active player match, even when the
   // engine's turn-specific valid-action list does not include it.
   const canForfeit = !state.isSpectator && !isGameOver(gs);
-  const quickDeployActions = state.validActions.filter(
-    (action): action is Extract<Action, { type: 'quickDeploy' }> => action.type === 'quickDeploy',
-  );
+  const isPassPending = (state.pendingActions ?? []).some((p) => p.action.type === 'pass');
+  const isForfeitPending = (state.pendingActions ?? []).some((p) => p.action.type === 'forfeit');
 
-  const hasActions = canPass || canCancel || canForfeit;
+  if (!canPass && !canCancel && !canForfeit) return null;
 
   const closeAndSend = (action: Action) => {
     setIsDrawerOpen(false);
@@ -671,118 +822,112 @@ function PhxInfoBar({
   };
 
   return (
+    <div class={`phx-command-drawer ${isDrawerOpen ? 'is-open' : ''}`}>
+      <button
+        id="phx-command-drawer-handle"
+        class="phx-drawer-handle"
+        data-testid="command-drawer-handle"
+        onClick={() => {
+          setIsDrawerOpen(!isDrawerOpen);
+        }}
+        title="Toggle Commands"
+      >
+        {isDrawerOpen ? ' \u276F ' : ' \u276E '}
+      </button>
+
+      <div class="phx-drawer-content">
+        {canCancel && (
+          <button
+            id="phx-command-cancel"
+            class="btn btn-secondary"
+            data-testid="combat-cancel-btn"
+            onClick={() => {
+              clearSelection();
+              setIsDrawerOpen(false);
+            }}
+          >
+            CANCEL
+          </button>
+        )}
+        {canPass && (
+          <button
+            id="phx-command-pass"
+            class="btn btn-primary"
+            data-component="ActionPromptView"
+            data-state={optimistic.isInputLocked ? 'disabled' : 'enabled'}
+            data-action={isReinforce ? 'skip' : 'pass'}
+            data-testid={isReinforce ? 'combat-skip-reinforce-btn' : 'combat-pass-btn'}
+            disabled={optimistic.isInputLocked}
+            onClick={() => {
+              if (optimistic.isInputLocked) return;
+              if (nextPassEndsMatch && !confirm('Confirm PASS? This pass ends the match.')) return;
+              closeAndSend({
+                type: 'pass',
+                playerIndex: myIdx,
+                timestamp: new Date().toISOString(),
+              });
+            }}
+          >
+            {isPassPending ? 'SYNCING...' : isReinforce ? 'SKIP' : 'PASS'}
+          </button>
+        )}
+        {canForfeit && (
+          <button
+            id="phx-command-forfeit"
+            class="btn btn-danger"
+            data-testid="combat-forfeit-btn"
+            disabled={optimistic.isInputLocked}
+            onClick={() => {
+              if (optimistic.isInputLocked) return;
+              if (confirm('ABORT engagement? Finality: TOTAL.')) {
+                closeAndSend({
+                  type: 'forfeit',
+                  playerIndex: myIdx,
+                  timestamp: new Date().toISOString(),
+                });
+              }
+            }}
+          >
+            {isForfeitPending ? 'SYNCING...' : 'FORFEIT'}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function PhxInfoBar({
+  gs,
+  state,
+  myIdx,
+  optimistic,
+}: {
+  gs: GameState;
+  state: GameScreenState;
+  myIdx: number;
+  optimistic: OptimisticView;
+}) {
+  if (state.isSpectator) return null;
+
+  const quickDeployActions = optimistic.effectiveValidActions.filter(
+    (action): action is Extract<Action, { type: 'quickDeploy' }> => action.type === 'quickDeploy',
+  );
+
+  return (
     <div class="phx-hud-bottom">
       <div class="phx-hud-bottom-content">
         <div class="section-label phx-label-rotated">COMMAND_CONSOLE</div>
 
         <div class="phx-hud-bottom-main">
-          {!state.isSpectator && (
-            <div class="phx-hand-container" data-testid="hand-container">
-              <QuickDeployControls state={state} actions={quickDeployActions} />
-              <div class="phx-hand" data-testid="hand">
-                {gs.players[myIdx]?.hand.map((card, i) => (
-                  <PhxCard
-                    key={card.id}
-                    card={card}
-                    testId={`hand-card-${i}`}
-                    isSelected={state.selectedDeployCard === card.id}
-                    isPlayable={state.validActions.some(
-                      (a) => a.type === 'deploy' && a.cardId === card.id,
-                    )}
-                    isReinforcePlayable={state.validActions.some(
-                      (a) => a.type === 'reinforce' && a.cardId === card.id,
-                    )}
-                    variant="hand"
-                    cardSkinId={state.playerCosmetics?.[myIdx]?.cardSkinId}
-                    owner="p1"
-                    row={0}
-                    col={i}
-                    onClick={() => {
-                      if (state.selectedDeployCard === card.id) {
-                        clearSelection();
-                      } else {
-                        selectDeployCard(card.id);
-                      }
-                    }}
-                  />
-                ))}
-              </div>
-
-              {hasActions && (
-                <div class={`phx-command-drawer ${isDrawerOpen ? 'is-open' : ''}`}>
-                  <button
-                    id="phx-command-drawer-handle"
-                    class="phx-drawer-handle"
-                    data-testid="command-drawer-handle"
-                    onClick={() => {
-                      setIsDrawerOpen(!isDrawerOpen);
-                    }}
-                    title="Toggle Commands"
-                  >
-                    {isDrawerOpen ? ' \u276F ' : ' \u276E '}
-                  </button>
-
-                  <div class="phx-drawer-content">
-                    {canCancel && (
-                      <button
-                        id="phx-command-cancel"
-                        class="btn btn-secondary"
-                        data-testid="combat-cancel-btn"
-                        onClick={() => {
-                          clearSelection();
-                          setIsDrawerOpen(false);
-                        }}
-                      >
-                        CANCEL
-                      </button>
-                    )}
-                    {canPass && (
-                      <button
-                        id="phx-command-pass"
-                        class="btn btn-primary"
-                        data-component="ActionPromptView"
-                        data-state="enabled"
-                        data-action={isReinforce ? 'skip' : 'pass'}
-                        data-testid={isReinforce ? 'combat-skip-reinforce-btn' : 'combat-pass-btn'}
-                        onClick={() => {
-                          if (
-                            nextPassEndsMatch &&
-                            !confirm('Confirm PASS? This pass ends the match.')
-                          )
-                            return;
-                          closeAndSend({
-                            type: 'pass',
-                            playerIndex: myIdx,
-                            timestamp: new Date().toISOString(),
-                          });
-                        }}
-                      >
-                        {isReinforce ? 'SKIP' : 'PASS'}
-                      </button>
-                    )}
-                    {canForfeit && (
-                      <button
-                        id="phx-command-forfeit"
-                        class="btn btn-danger"
-                        data-testid="combat-forfeit-btn"
-                        onClick={() => {
-                          if (confirm('ABORT engagement? Finality: TOTAL.')) {
-                            closeAndSend({
-                              type: 'forfeit',
-                              playerIndex: myIdx,
-                              timestamp: new Date().toISOString(),
-                            });
-                          }
-                        }}
-                      >
-                        FORFEIT
-                      </button>
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
+          <div class="phx-hand-container" data-testid="hand-container">
+            <QuickDeployControls
+              state={state}
+              actions={quickDeployActions}
+              disabled={optimistic.isInputLocked}
+            />
+            <PhxHandCards gs={gs} state={state} myIdx={myIdx} optimistic={optimistic} />
+            <PhxCommandDrawer gs={gs} state={state} myIdx={myIdx} optimistic={optimistic} />
+          </div>
         </div>
       </div>
     </div>
@@ -904,8 +1049,9 @@ function PhxSidebar({
   );
 }
 
-function sendAction(state: GameScreenState, action: Action): void {
+function sendAction(state: GameScreenState, action: Action, targetPosition?: GridPosition): void {
   if (!state.matchId) return;
+  enqueuePendingAction(action, targetPosition);
   startActionTimeout();
   getConnection()?.send({ type: 'action', matchId: state.matchId, action });
 }
@@ -950,28 +1096,104 @@ function formatAttackForecastSummary(
   return `${attacker} (${resolution.baseAttack} ATK) → ${uniqueNotes.join(' · ')}`;
 }
 
-function AttackForecastBanner({ gs, state }: { gs: GameState; state: GameScreenState }) {
-  if (!state.selectedAttacker || state.isSpectator) return null;
-  const { row, col } = state.selectedAttacker;
-  const action = state.validActions.find(
-    (a): a is Extract<Action, { type: 'attack' }> =>
-      a.type === 'attack' && a.attackingColumn === col,
-  );
+function AttackForecastBanner({
+  gs,
+  state,
+  optimistic,
+}: {
+  gs: GameState;
+  state: GameScreenState;
+  optimistic: OptimisticView;
+}) {
+  if (state.isSpectator) return null;
+
+  const pendingAttack = optimistic.pendingAttack;
+  const action =
+    pendingAttack ??
+    (state.selectedAttacker
+      ? state.validActions.find(
+          (a): a is Extract<Action, { type: 'attack' }> =>
+            a.type === 'attack' && a.attackingColumn === state.selectedAttacker?.col,
+        )
+      : undefined);
   if (!action) return null;
 
   const myIdx = state.playerIndex ?? 0;
+  const col = action.attackingColumn;
+  const row = state.selectedAttacker?.row ?? 0;
   const attackerCard = gs.players[myIdx]?.battlefield[row * gs.params.columns + col]?.card;
   const preview = simulateAttack(gs, action);
   const summary = formatAttackForecastSummary(gs, attackerCard, preview.resolution);
   return (
     <div
-      class="phx-attack-forecast"
+      class={`phx-attack-forecast ${pendingAttack ? 'is-pending-sync' : ''}`}
       data-testid="attack-forecast-banner"
       data-verdict={preview.verdict}
+      data-pending-sync={pendingAttack ? 'true' : undefined}
       aria-live="polite"
     >
-      <span class="phx-attack-forecast-tag">FORECAST</span>
+      <span class="phx-attack-forecast-tag">{pendingAttack ? 'LOCKED · SYNCING' : 'FORECAST'}</span>
       <span class="phx-attack-forecast-text">{summary}</span>
+    </div>
+  );
+}
+
+function WaitStatusBanner({ gs, state }: { gs: GameState; state: GameScreenState }) {
+  const [now, setNow] = useState(() => Date.now());
+  const isWaitingForOpponentTurn =
+    !state.isSpectator &&
+    state.playerIndex !== null &&
+    gs.activePlayerIndex !== state.playerIndex &&
+    !isGameOver(gs);
+  const shouldTick =
+    (state.pendingActions?.length ?? 0) > 0 ||
+    state.opponentDisconnectedAt != null ||
+    isWaitingForOpponentTurn;
+
+  useEffect(() => {
+    if (!shouldTick) return;
+    setNow(Date.now());
+    const timer = setInterval(() => {
+      setNow(Date.now());
+    }, 1000);
+    return () => {
+      clearInterval(timer);
+    };
+  }, [shouldTick]);
+
+  const banner = deriveWaitBannerState({
+    now,
+    connectionState: state.connectionState,
+    pendingActions: state.pendingActions,
+    gs,
+    playerIndex: state.playerIndex,
+    isSpectator: state.isSpectator,
+    opponentDisconnectedAt: state.opponentDisconnectedAt,
+    turnChangedAt: state.turnChangedAt,
+    reconnectWindowMs: PROTOCOL_TIMING.reconnectWindowMs,
+    inactivityForfeitWindowMs: PROTOCOL_TIMING.inactivityForfeitWindowMs,
+  });
+
+  if (!banner || banner.kind === 'syncing-quiet') return null;
+
+  return (
+    <div
+      class={`phx-wait-banner kind-${banner.kind}`}
+      data-testid="wait-status-banner"
+      data-wait-kind={banner.kind}
+      role="status"
+      aria-live="polite"
+    >
+      <div class="phx-wait-banner-main">
+        <span class="phx-wait-spinner" aria-hidden="true" />
+        <span class="phx-wait-label">{banner.label}</span>
+        <span class="phx-wait-timer">
+          {banner.remainingMs !== undefined
+            ? formatWaitDuration(banner.remainingMs)
+            : `${Math.floor(banner.elapsedMs / 1000)}s`}
+        </span>
+      </div>
+      {banner.tip && <div class="phx-wait-tip">{banner.tip}</div>}
     </div>
   );
 }
@@ -1201,6 +1423,12 @@ export function GameApp({ state }: { state: AppState }) {
       : 'OPPONENT_THINKING...';
   const opponentHandCount = gs.players[oppIdx]?.handCount ?? gs.players[oppIdx]?.hand.length ?? 0;
   const opponentCardSkinId = normalizeCardSkinId(state.playerCosmetics?.[oppIdx]?.cardSkinId);
+  const optimistic = deriveOptimisticView(
+    gs,
+    state.isSpectator ? null : myIdx,
+    state.pendingActions,
+    state.validActions,
+  );
 
   return (
     <div
@@ -1271,7 +1499,8 @@ export function GameApp({ state }: { state: AppState }) {
         aria-live="polite"
         aria-atomic="true"
       >
-        <AttackForecastBanner gs={gs} state={state} />
+        <WaitStatusBanner gs={gs} state={state} />
+        <AttackForecastBanner gs={gs} state={state} optimistic={optimistic} />
         <CombatFeedbackBanner gs={gs} />
       </div>
 
@@ -1279,7 +1508,13 @@ export function GameApp({ state }: { state: AppState }) {
         <section class="phx-opponent-zone">
           <div class="phx-zone-label">{gs.players[oppIdx]?.player.name ?? 'OPPONENT'}</div>
           <OpponentHand count={opponentHandCount} cardSkinId={opponentCardSkinId} />
-          <PhxBattlefield gs={gs} playerIdx={oppIdx} state={state} isOpponent={true} />
+          <PhxBattlefield
+            gs={gs}
+            playerIdx={oppIdx}
+            state={state}
+            isOpponent={true}
+            optimistic={optimistic}
+          />
         </section>
 
         <div class="phx-divider">
@@ -1299,9 +1534,9 @@ export function GameApp({ state }: { state: AppState }) {
               {getPhaseLabel(gs)}
             </div>
             {!state.isSpectator &&
-              state.validActions.some((a) => a.type === 'pass') &&
+              optimistic.effectiveValidActions.some((a) => a.type === 'pass') &&
               (!isReinforcementPhase(gs) ||
-                !state.validActions.some((a) => a.type === 'reinforce')) && (
+                !optimistic.effectiveValidActions.some((a) => a.type === 'reinforce')) && (
                 <button
                   type="button"
                   class="btn btn-secondary phx-inline-pass-btn"
@@ -1334,12 +1569,18 @@ export function GameApp({ state }: { state: AppState }) {
         </div>
 
         <section class="phx-player-zone">
-          <PhxBattlefield gs={gs} playerIdx={myIdx} state={state} isOpponent={false} />
+          <PhxBattlefield
+            gs={gs}
+            playerIdx={myIdx}
+            state={state}
+            isOpponent={false}
+            optimistic={optimistic}
+          />
           <div class="phx-zone-label">{gs.players[myIdx]?.player.name ?? 'OPERATIVE'}</div>
         </section>
       </div>
 
-      <PhxInfoBar gs={gs} state={state} myIdx={myIdx} />
+      <PhxInfoBar gs={gs} state={state} myIdx={myIdx} optimistic={optimistic} />
       <PhxSidebar
         gs={gs}
         state={state}

@@ -10,6 +10,7 @@ import type {
 import { isGameOver, MATCH_CONSTRAINTS } from '@phalanxduel/shared';
 import { generateTacticalCallsign } from './name-generator';
 import { DEFAULT_MATCH_COSMETICS } from './cosmetics';
+import { reconcilePendingActions, type PendingActionEntry } from './ux-derivations';
 
 export type Screen =
   | 'lobby'
@@ -81,6 +82,9 @@ export type ScreenState =
       isSpectator: boolean;
       spectatorCount: number;
       validActions: Action[];
+      pendingActions?: PendingActionEntry[];
+      opponentDisconnectedAt?: number | null;
+      turnChangedAt?: number | null;
     }
   | {
       screen: 'gameOver';
@@ -88,6 +92,9 @@ export type ScreenState =
       isSpectator: boolean;
       spectatorCount: number;
       validActions: Action[];
+      pendingActions?: PendingActionEntry[];
+      opponentDisconnectedAt?: number | null;
+      turnChangedAt?: number | null;
     }
   | {
       screen: 'rewatch';
@@ -111,6 +118,9 @@ export interface InternalState extends BaseState {
   isSpectator: boolean;
   spectatorCount: number;
   validActions: Action[];
+  pendingActions: PendingActionEntry[];
+  opponentDisconnectedAt: number | null;
+  turnChangedAt: number | null;
   rewatchMatchId: string | null;
   rewatchStep: number;
   rewatchViewerIndex: number | null;
@@ -283,6 +293,9 @@ let state: InternalState = {
   spectatorCount: 0,
   showHelp: false,
   validActions: [],
+  pendingActions: [],
+  opponentDisconnectedAt: null,
+  turnChangedAt: null,
   isMobile: false,
   themePhx: loadFeatureFlag(),
   microtonalEffects: loadMicrotonalEffects(),
@@ -348,10 +361,12 @@ let actionTimer: ReturnType<typeof setTimeout> | null = null;
 export function startActionTimeout(): void {
   if (actionTimer) clearTimeout(actionTimer);
   actionTimer = setTimeout(() => {
+    const isSlowPending = state.pendingActions.length > 0;
     dispatch({
       type: 'actionError',
-      error:
-        'Connection timed out — the server did not respond. Check your connection and try again.',
+      error: isSlowPending
+        ? 'Slow connection — still waiting for the server. Your move is locked in.'
+        : 'Connection timed out — the server did not respond. Check your connection and try again.',
       code: 'TIMEOUT',
     });
     actionTimer = null;
@@ -453,22 +468,29 @@ export function dispatch(message: AppMessage): void {
     case 'actionError':
       clearActionTimeout();
       vibrate([50, 50, 50]);
-      setState({ error: message.error });
+      setState({
+        error: message.error,
+        // Keep pendingActions locked on client TIMEOUT while connection.ts still holds the un-ACKed message
+        ...(message.code === 'TIMEOUT' ? {} : { pendingActions: [] }),
+      });
       break;
 
     case 'matchError':
       clearActionTimeout();
       vibrate([50, 50, 50]);
-      setState({ error: message.error });
+      setState({ error: message.error, pendingActions: [] });
       break;
 
     case 'opponentDisconnected':
-      setState({ error: 'Opponent disconnected — waiting for reconnect...' });
+      setState({
+        error: 'Opponent disconnected — waiting for reconnect...',
+        opponentDisconnectedAt: Date.now(),
+      });
       break;
 
     case 'opponentReconnected':
       vibrate(30);
-      setState({ error: null });
+      setState({ error: null, opponentDisconnectedAt: null });
       break;
 
     case 'authenticated':
@@ -510,13 +532,33 @@ function handleGameStateMessage(message: Extract<ServerMessage, { type: 'gameSta
     vibrate([100, 50, 100]);
   }
 
+  const nextValidActions = message.viewModel?.validActions ?? [];
+  const nextPendingActions = reconcilePendingActions(
+    state.pendingActions,
+    gs,
+    myIdx,
+    nextValidActions,
+  );
+  const turnChanged =
+    state.gameState?.turnNumber !== gs.turnNumber ||
+    state.gameState?.activePlayerIndex !== gs.activePlayerIndex ||
+    state.gameState?.phase !== gs.phase;
+  const nextTurnChangedAt = isGameOver(gs)
+    ? null
+    : turnChanged || state.turnChangedAt === null
+      ? Date.now()
+      : state.turnChangedAt;
+
   setState({
     // Keep the resolved board mounted while the narration queue explains
     // the lethal transaction. The terminal narration boundary promotes
     // this to the post-match screen via completeTerminalPresentation().
     screen: enteredTerminalState ? 'game' : isGameOver(gs) ? 'gameOver' : 'game',
     gameState: gs,
-    validActions: message.viewModel?.validActions ?? [],
+    validActions: nextValidActions,
+    pendingActions: nextPendingActions,
+    turnChangedAt: nextTurnChangedAt,
+    ...(isGameOver(gs) ? { opponentDisconnectedAt: null } : {}),
     selectedAttacker: null,
     selectedDeployCard: null,
     error: null,
@@ -596,6 +638,20 @@ export function selectDeployCard(cardId: string): void {
 export function clearSelection(): void {
   vibrate(5);
   setState({ selectedAttacker: null, selectedDeployCard: null });
+}
+
+export function enqueuePendingAction(action: Action, targetPosition?: GridPosition): void {
+  const entry: PendingActionEntry = {
+    action,
+    sentAt: Date.now(),
+    ...(targetPosition ? { targetPosition } : {}),
+  };
+  setState({
+    pendingActions: [...state.pendingActions, entry],
+    selectedAttacker: null,
+    selectedDeployCard: null,
+    error: null,
+  });
 }
 
 function vibrate(pattern: number | number[]): void {
@@ -785,6 +841,9 @@ export function resetToLobby(): void {
     spectatorCount: 0,
     showHelp: false,
     validActions: [],
+    pendingActions: [],
+    opponentDisconnectedAt: null,
+    turnChangedAt: null,
     playerCosmetics: DEFAULT_MATCH_COSMETICS,
   });
 }

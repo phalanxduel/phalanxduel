@@ -11,6 +11,7 @@ vi.mock('../src/state', () => ({
   clearSelection: vi.fn(),
   toggleHelp: vi.fn(),
   startActionTimeout: vi.fn(),
+  enqueuePendingAction: vi.fn(),
 }));
 
 vi.mock('../src/app-connection', () => ({
@@ -635,5 +636,46 @@ describe('renderGame', () => {
     const feedbackBanner = container.querySelector('[data-testid="combat-feedback-banner"]');
     expect(feedbackBanner?.textContent).toBe('LP damage landed');
     expect(feedbackBanner?.parentElement).toBe(feedbackLayer);
+  });
+
+  it('renders optimistic pending deploy overlay and wait banner during slow sync', async () => {
+    const { renderGame } = await import('../src/game');
+    const baseState = makeGameState({ phase: 'DeploymentPhase' });
+    if (baseState.screen !== 'game' || !baseState.gameState) {
+      throw new Error('Expected game screen state');
+    }
+    const card = { id: 'c-pend', face: '9', suit: 'diamonds', value: 9, type: 'number' } as const;
+    baseState.gameState.players[0]!.hand = [card];
+    baseState.gameState.players[0]!.handCount = 1;
+
+    const state: AppState = {
+      ...baseState,
+      connectionState: 'OPEN',
+      pendingActions: [
+        {
+          action: {
+            type: 'deploy',
+            playerIndex: 0,
+            column: 2,
+            cardId: 'c-pend',
+            timestamp: 't-pend',
+          },
+          sentAt: Date.now() - 5000,
+          targetPosition: { row: 0, col: 2 },
+        },
+      ],
+    };
+
+    renderGame(container, state);
+
+    const cell = container.querySelector('[data-testid="player-cell-r0-c2"]');
+    expect(cell?.getAttribute('data-pending-sync')).toBe('true');
+    expect(cell?.textContent).toContain('LOCKED');
+
+    const handCard = container.querySelector('[data-testid="hand-card-0"]');
+    expect(handCard?.getAttribute('data-pending-sync')).toBe('true');
+
+    const waitBanner = container.querySelector('[data-testid="wait-status-banner"]');
+    expect(waitBanner?.getAttribute('data-wait-kind')).toBe('syncing-slow');
   });
 });

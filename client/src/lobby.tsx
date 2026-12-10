@@ -869,6 +869,13 @@ function useLobbyMatchActions(args: {
   };
 }
 
+export function isActionableOpenMatch(match: OpenMatchSummary, nowMs?: number): boolean {
+  if (!match.joinable) return false;
+  if (match.publicStatus && match.publicStatus !== 'open') return false;
+  if (nowMs !== undefined && getLiveExpiryStatus(match, nowMs) === 'expired') return false;
+  return true;
+}
+
 function PublicLobbyMatchCard({
   match,
   nowMs,
@@ -1095,8 +1102,7 @@ function PublicLobbyScreen({
     };
   }, []);
 
-  const openMatches = matches.filter((match) => getLiveExpiryStatus(match, nowMs) !== 'expired');
-  const expiredMatches = matches.filter((match) => getLiveExpiryStatus(match, nowMs) === 'expired');
+  const openMatches = matches.filter((match) => isActionableOpenMatch(match, nowMs));
 
   return (
     <div class="lobby" style="min-height: 80vh; padding: 2rem;">
@@ -1182,28 +1188,6 @@ function PublicLobbyScreen({
                   onOpenProfile={onOpenProfile}
                 />
               ))}
-        </section>
-
-        <section style="display: flex; flex-direction: column; gap: 12px; margin-top: 24px;">
-          <h2 class="section-label">Recently expired — unable to join</h2>
-          {!loading && !error && expiredMatches.length === 0 && (
-            <div class="status-card" data-testid="public-lobby-expired-empty">
-              NO_RECENTLY_EXPIRED_MATCHES
-            </div>
-          )}
-          {!loading &&
-            !error &&
-            expiredMatches.map((match) => (
-              <PublicLobbyMatchCard
-                key={match.matchId}
-                match={match}
-                nowMs={nowMs}
-                disabled
-                expired
-                onJoin={onJoin}
-                onOpenProfile={onOpenProfile}
-              />
-            ))}
         </section>
       </div>
     </div>
@@ -2902,67 +2886,71 @@ function LobbyApp({ container, state }: { container: HTMLElement; state: AppStat
                     {openMatchesError}
                   </div>
                 )}
-                {!openMatchesLoading && !openMatchesError && openMatches.length === 0 && (
-                  <div class="status-card" data-testid="open-matches-empty">
-                    NO_OPEN_MATCHES
-                  </div>
-                )}
                 {!openMatchesLoading &&
                   !openMatchesError &&
-                  openMatches.map((match) => (
-                    <div
-                      class="status-card"
-                      data-testid="open-match-entry"
-                      key={match.matchId}
-                      style="display: flex; flex-direction: column; gap: 10px"
-                    >
-                      <div style="display: flex; justify-content: space-between; gap: 12px">
-                        <div style="display: flex; flex-direction: column; gap: 4px">
-                          <span class="status-title">{match.creatorName}</span>
-                          <span class="status-val">
-                            ELO {match.creatorElo ?? '—'} ·{' '}
-                            {match.creatorRecord
-                              ? `${match.creatorRecord.wins}-${match.creatorRecord.losses}-${match.creatorRecord.draws}`
-                              : 'No record yet'}
-                          </span>
-                          <span class="status-val">
-                            {match.requirements?.requiresEstablishedRating
-                              ? 'Established rating required · '
-                              : ''}
-                            {match.requirements &&
-                            (match.requirements.minPublicRating !== null ||
-                              match.requirements.maxPublicRating !== null)
-                              ? `Rating ${match.requirements.minPublicRating ?? 'any'}–${
-                                  match.requirements.maxPublicRating ?? 'any'
-                                }`
-                              : 'Any rating'}
-                          </span>
-                          <span class="status-val">
-                            {match.publicStatus?.toUpperCase() ?? 'OPEN'} · {match.players.length}/2
-                            · {match.ageSeconds}s
-                          </span>
-                          {!match.joinable && match.disabledReason && (
-                            <span class="status-val">{match.disabledReason}</span>
-                          )}
-                        </div>
-                        <span class="meta-tag">{match.openSeat}</span>
-                      </div>
-                      <a
-                        class="btn btn-secondary"
-                        data-testid="open-match-join-btn"
-                        href={`?action=join&matchId=${match.matchId}`}
-                        aria-disabled={actionControlsDisabled || !match.joinable}
-                        style="text-align: center; display: block;"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          if (actionControlsDisabled || !match.joinable) return;
-                          joinPublicMatch(match);
-                        }}
-                      >
-                        {match.joinable ? 'JOIN_OPEN_MATCH' : 'UNAVAILABLE'}
-                      </a>
+                  openMatches.filter((match) => isActionableOpenMatch(match)).length === 0 && (
+                    <div class="status-card" data-testid="open-matches-empty">
+                      NO_OPEN_MATCHES
                     </div>
-                  ))}
+                  )}
+                {!openMatchesLoading &&
+                  !openMatchesError &&
+                  openMatches
+                    .filter((match) => isActionableOpenMatch(match))
+                    .map((match) => (
+                      <div
+                        class="status-card"
+                        data-testid="open-match-entry"
+                        key={match.matchId}
+                        style="display: flex; flex-direction: column; gap: 10px"
+                      >
+                        <div style="display: flex; justify-content: space-between; gap: 12px">
+                          <div style="display: flex; flex-direction: column; gap: 4px">
+                            <span class="status-title">{match.creatorName}</span>
+                            <span class="status-val">
+                              ELO {match.creatorElo ?? '—'} ·{' '}
+                              {match.creatorRecord
+                                ? `${match.creatorRecord.wins}-${match.creatorRecord.losses}-${match.creatorRecord.draws}`
+                                : 'No record yet'}
+                            </span>
+                            <span class="status-val">
+                              {match.requirements?.requiresEstablishedRating
+                                ? 'Established rating required · '
+                                : ''}
+                              {match.requirements &&
+                              (match.requirements.minPublicRating !== null ||
+                                match.requirements.maxPublicRating !== null)
+                                ? `Rating ${match.requirements.minPublicRating ?? 'any'}–${
+                                    match.requirements.maxPublicRating ?? 'any'
+                                  }`
+                                : 'Any rating'}
+                            </span>
+                            <span class="status-val">
+                              {match.publicStatus?.toUpperCase() ?? 'OPEN'} · {match.players.length}
+                              /2 · {match.ageSeconds}s
+                            </span>
+                            {!match.joinable && match.disabledReason && (
+                              <span class="status-val">{match.disabledReason}</span>
+                            )}
+                          </div>
+                          <span class="meta-tag">{match.openSeat}</span>
+                        </div>
+                        <a
+                          class="btn btn-secondary"
+                          data-testid="open-match-join-btn"
+                          href={`?action=join&matchId=${match.matchId}`}
+                          aria-disabled={actionControlsDisabled || !match.joinable}
+                          style="text-align: center; display: block;"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            if (actionControlsDisabled || !match.joinable) return;
+                            joinPublicMatch(match);
+                          }}
+                        >
+                          {match.joinable ? 'JOIN_OPEN_MATCH' : 'UNAVAILABLE'}
+                        </a>
+                      </div>
+                    ))}
               </div>
 
               <div class="protocol-strip">
