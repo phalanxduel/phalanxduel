@@ -888,6 +888,7 @@ export function isActionableOpenMatch(
   if (match.publicStatus && match.publicStatus !== 'open') return false;
   if (match.expiryStatus === 'expired') return false;
   if (getLiveExpiryStatus(match, nowMs) === 'expired') return false;
+  if (!match.players.some((player) => player.connected)) return false;
   return true;
 }
 

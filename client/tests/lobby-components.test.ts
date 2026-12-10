@@ -112,7 +112,7 @@ describe('lobby extracted components', () => {
       creatorRecord: { wins: 0, losses: 1, draws: 0 },
       requirements: null,
       openSeat: 'P1',
-      players: [{ name: 'Mike' }],
+      players: [{ name: 'Mike', connected: true }],
       ageSeconds: 10,
       createdAt: '2026-12-09T00:00:00Z',
     };
@@ -125,6 +125,16 @@ describe('lobby extracted components', () => {
         disabledReason: null,
       } as never),
     ).toBe(true);
+
+    expect(
+      isActionableOpenMatch({
+        ...baseMatch,
+        publicStatus: 'open',
+        joinable: true,
+        disabledReason: null,
+        players: [{ name: 'Mike', connected: false }],
+      } as never),
+    ).toBe(false);
 
     expect(
       isActionableOpenMatch({
