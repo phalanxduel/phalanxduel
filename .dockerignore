@@ -19,6 +19,11 @@ dist
 *.spec.tsx
 .vitest
 .playwright
+playwright-report
+test-results
+graphify-out
+output
+datalake
 coverage
 .nyc_output
 tmp
