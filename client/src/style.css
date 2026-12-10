@@ -2178,6 +2178,43 @@ select:focus {
   margin-top: 0.5rem;
 }
 
+/* Non-intrusive lobby helper hints & collapsible guide */
+.phx-section-hint {
+  margin: -0.15rem 0 0.55rem;
+  font-size: 0.76rem;
+  line-height: 1.35;
+  color: var(--text-dim);
+}
+
+.phx-lobby-guide {
+  margin: 0 0 0.9rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.phx-lobby-guide-summary {
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--gold-bright, #f0c040);
+  letter-spacing: 0.04em;
+  user-select: none;
+}
+
+.phx-lobby-guide-list {
+  margin: 0.55rem 0 0.15rem;
+  padding-left: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--text-dim);
+}
+
 .lobby .action-row > * {
   flex: 1;
 }

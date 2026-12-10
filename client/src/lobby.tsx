@@ -2427,9 +2427,34 @@ function LobbyApp({ container, state }: { container: HTMLElement; state: AppStat
             <div class="hud-panel">
               <h2 class="section-label">ENGAGEMENT_SELECT</h2>
 
+              <details class="phx-lobby-guide" data-testid="lobby-quick-guide">
+                <summary class="phx-lobby-guide-summary">
+                  New to Phalanx Duel? Quick overview &amp; controls
+                </summary>
+                <ul class="phx-lobby-guide-list">
+                  <li>
+                    <strong>Goal:</strong> Break through your opponent&apos;s 2&times;4 front/back
+                    columns to reduce their LP to 0.
+                  </li>
+                  <li>
+                    <strong>Solo vs PvP:</strong> Click <strong>QUICK_START</strong> or pick a{' '}
+                    <strong>BOT</strong> / <strong>MCTS</strong> difficulty for instant AI play, or
+                    open a <strong>PRIVATE / PUBLIC_MATCH</strong> for PvP.
+                  </li>
+                  <li>
+                    <strong>Suit Tactics:</strong> &spades; 2&times; direct LP &middot; &clubs;
+                    2&times; overflow &middot; &hearts; death-shield &middot; &diams; 2&times;
+                    overflow defense.
+                  </li>
+                </ul>
+              </details>
+
               {!state.user && (
                 <div class="input-group">
                   <label class="input-header">GUEST_OPERATIVE_ID</label>
+                  <p class="phx-section-hint">
+                    Callsign shown to opponents this session (no account needed).
+                  </p>
                   <input
                     id="phx-lobby-name-input"
                     ref={nameRef}
@@ -2460,6 +2485,9 @@ function LobbyApp({ container, state }: { container: HTMLElement; state: AppStat
               <div class="engagement-grid">
                 <div class="engagement-section solo-section">
                   <h3 class="engagement-label">SOLO_OPERATIONS</h3>
+                  <p class="phx-section-hint">
+                    Instant AI play: standard Bots (fast) or MCTS tree-search (stronger).
+                  </p>
                   <a
                     id="phx-lobby-quick-start-btn"
                     class="btn btn-primary btn-large"
@@ -2562,6 +2590,9 @@ function LobbyApp({ container, state }: { container: HTMLElement; state: AppStat
 
                 <div class="engagement-section squad-section">
                   <h3 class="engagement-label">SQUAD_OPERATIONS</h3>
+                  <p class="phx-section-hint">
+                    Host a match link, browse open tables, watch live games, or check rankings.
+                  </p>
                   <div class="action-row">
                     <a
                       id="phx-lobby-private-match"
@@ -2880,6 +2911,9 @@ function LobbyApp({ container, state }: { container: HTMLElement; state: AppStat
                 <h3 class="section-label" style="display: flex; align-items: center; gap: 8px;">
                   OPEN_PUBLIC_MATCHES <span class="phx-beta-tag">BETA</span>
                 </h3>
+                <p class="phx-section-hint">
+                  Joinable PvP tables waiting for an opponent right now.
+                </p>
                 {openMatchesLoading && (
                   <div class="status-card" data-testid="open-matches-loading">
                     SYNCHRONIZING_PUBLIC_MATCHES…
@@ -2967,6 +3001,9 @@ function LobbyApp({ container, state }: { container: HTMLElement; state: AppStat
 
               <div class="input-group">
                 <label class="input-header">AUTHORIZATION_BRIDGE</label>
+                <p class="phx-section-hint">
+                  Paste a shared match ID to join as Player 2 or spectate live.
+                </p>
                 <div style="display: flex; gap: 8px; margin-bottom: 8px">
                   <input
                     id="phx-lobby-join-input"
