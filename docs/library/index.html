@@ -3,7 +3,40 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Phalanx Duel — Documentation & Architecture Library</title>
+  <title>Phalanx Duel | Documentation &amp; Architecture Library</title>
+  <meta name="description" content="Interactive documentation and visual architecture library for Phalanx Duel, including the database ERD, infrastructure topology, package DAG, and Fastify API directory.">
+  <link rel="canonical" href="https://phalanxduel.com/library/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Phalanx Duel | Documentation &amp; Architecture Library">
+  <meta property="og:description" content="Interactive documentation and visual architecture library for Phalanx Duel, including the database ERD, infrastructure topology, package DAG, and Fastify API directory.">
+  <meta property="og:url" content="https://phalanxduel.com/library/">
+  <meta property="og:image" content="https://phalanxduel.com/assets/img/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Phalanx Duel | Documentation &amp; Architecture Library">
+  <meta name="twitter:description" content="Interactive documentation and visual architecture library for Phalanx Duel, including the database ERD, infrastructure topology, package DAG, and Fastify API directory.">
+  <meta name="twitter:image" content="https://phalanxduel.com/assets/img/og-image.png">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Phalanx Duel Documentation & Architecture Library",
+    "url": "https://phalanxduel.com/library/",
+    "description": "Interactive documentation and visual architecture library for Phalanx Duel, including the database ERD, infrastructure topology, package DAG, and Fastify API directory.",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "Phalanx | Open Tactical Card System",
+      "url": "https://phalanxduel.com/"
+    },
+    "author": {
+      "@type": "Person",
+      "name": "Mike Hall",
+      "url": "https://www.just3ws.com/"
+    }
+  }
+  </script>
+  <script data-goatcounter="https://stats.phalanxduel.com/count" async src="https://gc.zgo.at/count.js"></script>
   <style>
     :root {
       --bg: #0d1117;
@@ -251,35 +284,57 @@
       gap: 6px;
     }
     .action-btn:hover { opacity: 0.9; }
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--accent);
+      color: #0d1117;
+      padding: 8px 14px;
+      font-weight: 700;
+      z-index: 1000;
+      text-decoration: none;
+      border-radius: 0 0 6px 0;
+    }
+    .skip-link:focus { left: 0; }
+    .brand-link { text-decoration: none; color: inherit; }
+    @media (max-width: 900px) {
+      body { height: auto; min-height: 100vh; overflow: auto; }
+      header { flex-wrap: wrap; padding: 12px 16px; }
+    }
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header>
     <div class="brand">
-      <div class="brand-logo">PHALANX<span>DUEL</span> <span style="font-weight:400;font-size:14px;color:var(--text-muted)">Architecture & Reference Library</span></div>
-      <div id="lanStatusPill" class="status-pill ">
+      <a class="brand-link" href="https://phalanxduel.com/">
+        <h1 class="brand-logo">PHALANX<span>DUEL</span> <span style="font-weight:400;font-size:14px;color:var(--text-muted)">Architecture &amp; Reference Library</span></h1>
+      </a>
+      <div id="lanStatusPill" class="status-pill " style="display:none">
         <span class="status-dot"></span>
         <span id="lanIpText">LAN: <HOST_LAN_IP></span>
       </div>
     </div>
-    <div style="display:flex;align-items:center;gap:12px">
+    <div style="display:flex;align-items:center;flex-wrap:wrap;gap:12px">
+      <a class="action-btn" href="https://phalanxduel.com/" style="text-decoration:none;background:var(--bg-card);color:var(--text-heading);border:1px solid var(--border)">← Phalanx Duel</a>
       <a class="action-btn" href="https://phalanxduel.com/library/architecture/" style="text-decoration:none;background:var(--bg-card);color:var(--text-heading);border:1px solid var(--border)">🗺️ Interactive C4 Map</a>
       <a class="action-btn" href="https://phalanxduel.com/learn/tutorials/" style="text-decoration:none;background:var(--bg-card);color:var(--text-heading);border:1px solid var(--border)">🎬 33 Video Tutorials</a>
-      <button class="action-btn" onclick="refreshProbes()">↻ Refresh Live Status</button>
+      <button id="refreshProbesBtn" class="action-btn" style="display:none" onclick="refreshProbes()">↻ Refresh Live Status</button>
     </div>
   </header>
 
-  <nav class="tabs">
-    <button class="tab-btn active" onclick="switchTab('tab-erd')">🗄️ Database Models & ERD</button>
-    <button class="tab-btn" onclick="switchTab('tab-infra')">🌐 System Topology</button>
-    <button class="tab-btn" onclick="switchTab('tab-routes')">⚡ Fastify API Directory</button>
-    <button class="tab-btn" onclick="switchTab('tab-deps')">📦 Package DAG</button>
-    <button class="tab-btn" onclick="switchTab('tab-accessibility')">🛰️ Tournament Ports Matrix</button>
-    <button class="tab-btn" onclick="switchTab('tab-players')">🎮 For Players</button>
-    <button class="tab-btn" onclick="switchTab('tab-investors')">🚀 Platform & Investor Overview</button>
+  <nav class="tabs" aria-label="Library sections" role="tablist">
+    <button class="tab-btn active" role="tab" aria-selected="true" onclick="switchTab('tab-erd')">🗄️ Database Models &amp; ERD</button>
+    <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('tab-infra')">🌐 System Topology</button>
+    <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('tab-routes')">⚡ Fastify API Directory</button>
+    <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('tab-deps')">📦 Package DAG</button>
+    <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('tab-accessibility')">🛰️ Tournament Ports Matrix</button>
+    <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('tab-players')">🎮 For Players</button>
+    <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('tab-investors')">🚀 Platform &amp; Investor Overview</button>
   </nav>
 
-  <main>
+  <main id="main">
     <!-- TAB 1: Database Models & ERD -->
     <div id="tab-erd" class="tab-pane active">
       <div class="viewer-container">
@@ -1799,7 +1854,7 @@
 <!-- client/src/analytics.ts -->
 <g id="node1" class="node">
 <title>client/src/analytics.ts</title>
-<g id="a_node1"><a xlink:href="client/src/analytics.ts" xlink:title="analytics.ts">
+<g id="a_node1"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/analytics.ts" target="_blank" rel="noopener noreferrer" xlink:title="analytics.ts">
 <path fill="#ddfeff" stroke="black" d="M355.31,-3404.85C355.31,-3404.85 307.33,-3404.85 307.33,-3404.85 304.2,-3404.85 301.06,-3401.72 301.06,-3398.58 301.06,-3398.58 301.06,-3392.32 301.06,-3392.32 301.06,-3389.18 304.2,-3386.05 307.33,-3386.05 307.33,-3386.05 355.31,-3386.05 355.31,-3386.05 358.45,-3386.05 361.58,-3389.18 361.58,-3392.32 361.58,-3392.32 361.58,-3398.58 361.58,-3398.58 361.58,-3401.72 358.45,-3404.85 355.31,-3404.85"/>
 <text xml:space="preserve" text-anchor="start" x="309.06" y="-3391.85" font-family="Helvetica,sans-Serif" font-size="9.00">analytics.ts</text>
 </a>
@@ -1808,7 +1863,7 @@
 <!-- client/src/app&#45;connection.ts -->
 <g id="node2" class="node">
 <title>client/src/app&#45;connection.ts</title>
-<g id="a_node2"><a xlink:href="client/src/app-connection.ts" xlink:title="app&#45;connection.ts">
+<g id="a_node2"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/app-connection.ts" target="_blank" rel="noopener noreferrer" xlink:title="app&#45;connection.ts">
 <path fill="#ddfeff" stroke="black" d="M848.7,-2931.85C848.7,-2931.85 774.19,-2931.85 774.19,-2931.85 771.06,-2931.85 767.92,-2928.72 767.92,-2925.58 767.92,-2925.58 767.92,-2919.32 767.92,-2919.32 767.92,-2916.18 771.06,-2913.05 774.19,-2913.05 774.19,-2913.05 848.7,-2913.05 848.7,-2913.05 851.84,-2913.05 854.97,-2916.18 854.97,-2919.32 854.97,-2919.32 854.97,-2925.58 854.97,-2925.58 854.97,-2928.72 851.84,-2931.85 848.7,-2931.85"/>
 <text xml:space="preserve" text-anchor="start" x="775.92" y="-2918.85" font-family="Helvetica,sans-Serif" font-size="9.00">app&#45;connection.ts</text>
 </a>
@@ -1817,7 +1872,7 @@
 <!-- client/src/auth.ts -->
 <g id="node3" class="node">
 <title>client/src/auth.ts</title>
-<g id="a_node3"><a xlink:href="client/src/auth.ts" xlink:title="auth.ts">
+<g id="a_node3"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/auth.ts" target="_blank" rel="noopener noreferrer" xlink:title="auth.ts">
 <path fill="#ddfeff" stroke="black" d="M695.39,-3545.85C695.39,-3545.85 653.93,-3545.85 653.93,-3545.85 650.79,-3545.85 647.66,-3542.72 647.66,-3539.58 647.66,-3539.58 647.66,-3533.32 647.66,-3533.32 647.66,-3530.18 650.79,-3527.05 653.93,-3527.05 653.93,-3527.05 695.39,-3527.05 695.39,-3527.05 698.53,-3527.05 701.66,-3530.18 701.66,-3533.32 701.66,-3533.32 701.66,-3539.58 701.66,-3539.58 701.66,-3542.72 698.53,-3545.85 695.39,-3545.85"/>
 <text xml:space="preserve" text-anchor="start" x="661.15" y="-3532.85" font-family="Helvetica,sans-Serif" font-size="9.00">auth.ts</text>
 </a>
@@ -1826,7 +1881,7 @@
 <!-- client/src/state.ts -->
 <g id="node4" class="node">
 <title>client/src/state.ts</title>
-<g id="a_node4"><a xlink:href="client/src/state.ts" xlink:title="state.ts">
+<g id="a_node4"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/state.ts" target="_blank" rel="noopener noreferrer" xlink:title="state.ts">
 <path fill="#ddfeff" stroke="black" d="M832.18,-3441.85C832.18,-3441.85 790.71,-3441.85 790.71,-3441.85 787.58,-3441.85 784.45,-3438.72 784.45,-3435.58 784.45,-3435.58 784.45,-3429.32 784.45,-3429.32 784.45,-3426.18 787.58,-3423.05 790.71,-3423.05 790.71,-3423.05 832.18,-3423.05 832.18,-3423.05 835.31,-3423.05 838.45,-3426.18 838.45,-3429.32 838.45,-3429.32 838.45,-3435.58 838.45,-3435.58 838.45,-3438.72 835.31,-3441.85 832.18,-3441.85"/>
 <text xml:space="preserve" text-anchor="start" x="796.94" y="-3428.85" font-family="Helvetica,sans-Serif" font-size="9.00">state.ts</text>
 </a>
@@ -1841,7 +1896,7 @@
 <!-- shared/src/index.ts -->
 <g id="node11" class="node">
 <title>shared/src/index.ts</title>
-<g id="a_node11"><a xlink:href="shared/src/index.ts" xlink:title="index.ts">
+<g id="a_node11"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/shared/src/index.ts" target="_blank" rel="noopener noreferrer" xlink:title="index.ts">
 <path fill="#ddfeff" stroke="black" d="M1196.04,-874.85C1196.04,-874.85 1154.58,-874.85 1154.58,-874.85 1151.44,-874.85 1148.31,-871.72 1148.31,-868.58 1148.31,-868.58 1148.31,-862.32 1148.31,-862.32 1148.31,-859.18 1151.44,-856.05 1154.58,-856.05 1154.58,-856.05 1196.04,-856.05 1196.04,-856.05 1199.18,-856.05 1202.31,-859.18 1202.31,-862.32 1202.31,-862.32 1202.31,-868.58 1202.31,-868.58 1202.31,-871.72 1199.18,-874.85 1196.04,-874.85"/>
 <text xml:space="preserve" text-anchor="start" x="1159.8" y="-861.85" font-family="Helvetica,sans-Serif" font-size="9.00">index.ts</text>
 </a>
@@ -1856,7 +1911,7 @@
 <!-- client/src/cosmetics.ts -->
 <g id="node28" class="node">
 <title>client/src/cosmetics.ts</title>
-<g id="a_node28"><a xlink:href="client/src/cosmetics.ts" xlink:title="cosmetics.ts">
+<g id="a_node28"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/cosmetics.ts" target="_blank" rel="noopener noreferrer" xlink:title="cosmetics.ts">
 <path fill="#ddfeff" stroke="black" d="M964.48,-3014.85C964.48,-3014.85 911.5,-3014.85 911.5,-3014.85 908.37,-3014.85 905.23,-3011.72 905.23,-3008.58 905.23,-3008.58 905.23,-3002.32 905.23,-3002.32 905.23,-2999.18 908.37,-2996.05 911.5,-2996.05 911.5,-2996.05 964.48,-2996.05 964.48,-2996.05 967.61,-2996.05 970.74,-2999.18 970.74,-3002.32 970.74,-3002.32 970.74,-3008.58 970.74,-3008.58 970.74,-3011.72 967.61,-3014.85 964.48,-3014.85"/>
 <text xml:space="preserve" text-anchor="start" x="913.23" y="-3001.85" font-family="Helvetica,sans-Serif" font-size="9.00">cosmetics.ts</text>
 </a>
@@ -1871,7 +1926,7 @@
 <!-- client/src/name&#45;generator.ts -->
 <g id="node55" class="node">
 <title>client/src/name&#45;generator.ts</title>
-<g id="a_node55"><a xlink:href="client/src/name-generator.ts" xlink:title="name&#45;generator.ts">
+<g id="a_node55"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/name-generator.ts" target="_blank" rel="noopener noreferrer" xlink:title="name&#45;generator.ts">
 <path fill="#ddfeff" stroke="black" d="M976.49,-3417.85C976.49,-3417.85 899.48,-3417.85 899.48,-3417.85 896.35,-3417.85 893.22,-3414.72 893.22,-3411.58 893.22,-3411.58 893.22,-3405.32 893.22,-3405.32 893.22,-3402.18 896.35,-3399.05 899.48,-3399.05 899.48,-3399.05 976.49,-3399.05 976.49,-3399.05 979.62,-3399.05 982.76,-3402.18 982.76,-3405.32 982.76,-3405.32 982.76,-3411.58 982.76,-3411.58 982.76,-3414.72 979.62,-3417.85 976.49,-3417.85"/>
 <text xml:space="preserve" text-anchor="start" x="901.22" y="-3404.85" font-family="Helvetica,sans-Serif" font-size="9.00">name&#45;generator.ts</text>
 </a>
@@ -1886,7 +1941,7 @@
 <!-- client/src/bootstrap.ts -->
 <g id="node5" class="node">
 <title>client/src/bootstrap.ts</title>
-<g id="a_node5"><a xlink:href="client/src/bootstrap.ts" xlink:title="bootstrap.ts">
+<g id="a_node5"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/bootstrap.ts" target="_blank" rel="noopener noreferrer" xlink:title="bootstrap.ts">
 <path fill="#ddfeff" stroke="black" d="M81.51,-3273.85C81.51,-3273.85 31.01,-3273.85 31.01,-3273.85 27.88,-3273.85 24.75,-3270.72 24.75,-3267.58 24.75,-3267.58 24.75,-3261.32 24.75,-3261.32 24.75,-3258.18 27.88,-3255.05 31.01,-3255.05 31.01,-3255.05 81.51,-3255.05 81.51,-3255.05 84.64,-3255.05 87.77,-3258.18 87.77,-3261.32 87.77,-3261.32 87.77,-3267.58 87.77,-3267.58 87.77,-3270.72 84.64,-3273.85 81.51,-3273.85"/>
 <text xml:space="preserve" text-anchor="start" x="32.75" y="-3260.85" font-family="Helvetica,sans-Serif" font-size="9.00">bootstrap.ts</text>
 </a>
@@ -1895,7 +1950,7 @@
 <!-- client/src/main.ts -->
 <g id="node6" class="node">
 <title>client/src/main.ts</title>
-<g id="a_node6"><a xlink:href="client/src/main.ts" xlink:title="main.ts">
+<g id="a_node6"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/main.ts" target="_blank" rel="noopener noreferrer" xlink:title="main.ts">
 <path fill="#ddfeff" stroke="black" d="M149.25,-3273.85C149.25,-3273.85 107.79,-3273.85 107.79,-3273.85 104.65,-3273.85 101.52,-3270.72 101.52,-3267.58 101.52,-3267.58 101.52,-3261.32 101.52,-3261.32 101.52,-3258.18 104.65,-3255.05 107.79,-3255.05 107.79,-3255.05 149.25,-3255.05 149.25,-3255.05 152.39,-3255.05 155.52,-3258.18 155.52,-3261.32 155.52,-3261.32 155.52,-3267.58 155.52,-3267.58 155.52,-3270.72 152.39,-3273.85 149.25,-3273.85"/>
 <text xml:space="preserve" text-anchor="start" x="114.02" y="-3260.85" font-family="Helvetica,sans-Serif" font-size="9.00">main.ts</text>
 </a>
@@ -1916,7 +1971,7 @@
 <!-- client/src/manifest.ts -->
 <g id="node9" class="node">
 <title>client/src/manifest.ts</title>
-<g id="a_node9"><a xlink:href="client/src/manifest.ts" xlink:title="manifest.ts">
+<g id="a_node9"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/manifest.ts" target="_blank" rel="noopener noreferrer" xlink:title="manifest.ts">
 <path fill="#ddfeff" stroke="black" d="M1079.77,-2888.85C1079.77,-2888.85 1032.79,-2888.85 1032.79,-2888.85 1029.66,-2888.85 1026.53,-2885.72 1026.53,-2882.58 1026.53,-2882.58 1026.53,-2876.32 1026.53,-2876.32 1026.53,-2873.18 1029.66,-2870.05 1032.79,-2870.05 1032.79,-2870.05 1079.77,-2870.05 1079.77,-2870.05 1082.91,-2870.05 1086.04,-2873.18 1086.04,-2876.32 1086.04,-2876.32 1086.04,-2882.58 1086.04,-2882.58 1086.04,-2885.72 1082.91,-2888.85 1079.77,-2888.85"/>
 <text xml:space="preserve" text-anchor="start" x="1034.53" y="-2875.85" font-family="Helvetica,sans-Serif" font-size="9.00">manifest.ts</text>
 </a>
@@ -1931,7 +1986,7 @@
 <!-- client/src/commentary&#45;engine.ts -->
 <g id="node12" class="node">
 <title>client/src/commentary&#45;engine.ts</title>
-<g id="a_node12"><a xlink:href="client/src/commentary-engine.ts" xlink:title="commentary&#45;engine.ts">
+<g id="a_node12"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/commentary-engine.ts" target="_blank" rel="noopener noreferrer" xlink:title="commentary&#45;engine.ts">
 <path fill="#ddfeff" stroke="black" d="M267.29,-3328.85C267.29,-3328.85 174.79,-3328.85 174.79,-3328.85 171.65,-3328.85 168.52,-3325.72 168.52,-3322.58 168.52,-3322.58 168.52,-3316.32 168.52,-3316.32 168.52,-3313.18 171.65,-3310.05 174.79,-3310.05 174.79,-3310.05 267.29,-3310.05 267.29,-3310.05 270.42,-3310.05 273.56,-3313.18 273.56,-3316.32 273.56,-3316.32 273.56,-3322.58 273.56,-3322.58 273.56,-3325.72 270.42,-3328.85 267.29,-3328.85"/>
 <text xml:space="preserve" text-anchor="start" x="176.52" y="-3315.85" font-family="Helvetica,sans-Serif" font-size="9.00">commentary&#45;engine.ts</text>
 </a>
@@ -1946,7 +2001,7 @@
 <!-- client/src/narration&#45;bus.ts -->
 <g id="node24" class="node">
 <title>client/src/narration&#45;bus.ts</title>
-<g id="a_node24"><a xlink:href="client/src/narration-bus.ts" xlink:title="narration&#45;bus.ts">
+<g id="a_node24"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/narration-bus.ts" target="_blank" rel="noopener noreferrer" xlink:title="narration&#45;bus.ts">
 <path fill="#ddfeff" stroke="black" d="M844.45,-3531.85C844.45,-3531.85 778.45,-3531.85 778.45,-3531.85 775.32,-3531.85 772.18,-3528.72 772.18,-3525.58 772.18,-3525.58 772.18,-3519.32 772.18,-3519.32 772.18,-3516.18 775.32,-3513.05 778.45,-3513.05 778.45,-3513.05 844.45,-3513.05 844.45,-3513.05 847.58,-3513.05 850.71,-3516.18 850.71,-3519.32 850.71,-3519.32 850.71,-3525.58 850.71,-3525.58 850.71,-3528.72 847.58,-3531.85 844.45,-3531.85"/>
 <text xml:space="preserve" text-anchor="start" x="780.18" y="-3518.85" font-family="Helvetica,sans-Serif" font-size="9.00">narration&#45;bus.ts</text>
 </a>
@@ -1961,7 +2016,7 @@
 <!-- client/src/connection.ts -->
 <g id="node29" class="node">
 <title>client/src/connection.ts</title>
-<g id="a_node29"><a xlink:href="client/src/connection.ts" xlink:title="connection.ts">
+<g id="a_node29"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/connection.ts" target="_blank" rel="noopener noreferrer" xlink:title="connection.ts">
 <path fill="#ddfeff" stroke="black" d="M249.29,-3562.85C249.29,-3562.85 192.79,-3562.85 192.79,-3562.85 189.66,-3562.85 186.52,-3559.72 186.52,-3556.58 186.52,-3556.58 186.52,-3550.32 186.52,-3550.32 186.52,-3547.18 189.66,-3544.05 192.79,-3544.05 192.79,-3544.05 249.29,-3544.05 249.29,-3544.05 252.42,-3544.05 255.56,-3547.18 255.56,-3550.32 255.56,-3550.32 255.56,-3556.58 255.56,-3556.58 255.56,-3559.72 252.42,-3562.85 249.29,-3562.85"/>
 <text xml:space="preserve" text-anchor="start" x="194.52" y="-3549.85" font-family="Helvetica,sans-Serif" font-size="9.00">connection.ts</text>
 </a>
@@ -1976,7 +2031,7 @@
 <!-- client/src/debug.css -->
 <g id="node32" class="node">
 <title>client/src/debug.css</title>
-<g id="a_node32"><a xlink:href="client/src/debug.css" xlink:title="debug.css">
+<g id="a_node32"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/debug.css" target="_blank" rel="noopener noreferrer" xlink:title="debug.css">
 <path fill="#ffffcc" stroke="black" d="M243.29,-3359.85C243.29,-3359.85 198.79,-3359.85 198.79,-3359.85 195.66,-3359.85 192.53,-3356.72 192.53,-3353.58 192.53,-3353.58 192.53,-3347.32 192.53,-3347.32 192.53,-3344.18 195.66,-3341.05 198.79,-3341.05 198.79,-3341.05 243.29,-3341.05 243.29,-3341.05 246.42,-3341.05 249.55,-3344.18 249.55,-3347.32 249.55,-3347.32 249.55,-3353.58 249.55,-3353.58 249.55,-3356.72 246.42,-3359.85 243.29,-3359.85"/>
 <text xml:space="preserve" text-anchor="start" x="200.53" y="-3346.85" font-family="Helvetica,sans-Serif" font-size="9.00">debug.css</text>
 </a>
@@ -1991,7 +2046,7 @@
 <!-- client/src/debug.ts -->
 <g id="node33" class="node">
 <title>client/src/debug.ts</title>
-<g id="a_node33"><a xlink:href="client/src/debug.ts" xlink:title="debug.ts">
+<g id="a_node33"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/debug.ts" target="_blank" rel="noopener noreferrer" xlink:title="debug.ts">
 <path fill="#ddfeff" stroke="black" d="M241.77,-2836.85C241.77,-2836.85 200.31,-2836.85 200.31,-2836.85 197.17,-2836.85 194.04,-2833.72 194.04,-2830.58 194.04,-2830.58 194.04,-2824.32 194.04,-2824.32 194.04,-2821.18 197.17,-2818.05 200.31,-2818.05 200.31,-2818.05 241.77,-2818.05 241.77,-2818.05 244.91,-2818.05 248.04,-2821.18 248.04,-2824.32 248.04,-2824.32 248.04,-2830.58 248.04,-2830.58 248.04,-2833.72 244.91,-2836.85 241.77,-2836.85"/>
 <text xml:space="preserve" text-anchor="start" x="203.77" y="-2823.85" font-family="Helvetica,sans-Serif" font-size="9.00">debug.ts</text>
 </a>
@@ -2006,7 +2061,7 @@
 <!-- client/src/narration&#45;producer.ts -->
 <g id="node43" class="node">
 <title>client/src/narration&#45;producer.ts</title>
-<g id="a_node43"><a xlink:href="client/src/narration-producer.ts" xlink:title="narration&#45;producer.ts">
+<g id="a_node43"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/narration-producer.ts" target="_blank" rel="noopener noreferrer" xlink:title="narration&#45;producer.ts">
 <path fill="#ddfeff" stroke="black" d="M570.38,-2920.85C570.38,-2920.85 483.37,-2920.85 483.37,-2920.85 480.24,-2920.85 477.1,-2917.72 477.1,-2914.58 477.1,-2914.58 477.1,-2908.32 477.1,-2908.32 477.1,-2905.18 480.24,-2902.05 483.37,-2902.05 483.37,-2902.05 570.38,-2902.05 570.38,-2902.05 573.51,-2902.05 576.64,-2905.18 576.64,-2908.32 576.64,-2908.32 576.64,-2914.58 576.64,-2914.58 576.64,-2917.72 573.51,-2920.85 570.38,-2920.85"/>
 <text xml:space="preserve" text-anchor="start" x="485.1" y="-2907.85" font-family="Helvetica,sans-Serif" font-size="9.00">narration&#45;producer.ts</text>
 </a>
@@ -2021,7 +2076,7 @@
 <!-- client/src/pizzazz.ts -->
 <g id="node44" class="node">
 <title>client/src/pizzazz.ts</title>
-<g id="a_node44"><a xlink:href="client/src/pizzazz.ts" xlink:title="pizzazz.ts">
+<g id="a_node44"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/pizzazz.ts" target="_blank" rel="noopener noreferrer" xlink:title="pizzazz.ts">
 <path fill="#ddfeff" stroke="black" d="M242.53,-3390.85C242.53,-3390.85 199.55,-3390.85 199.55,-3390.85 196.42,-3390.85 193.28,-3387.72 193.28,-3384.58 193.28,-3384.58 193.28,-3378.32 193.28,-3378.32 193.28,-3375.18 196.42,-3372.05 199.55,-3372.05 199.55,-3372.05 242.53,-3372.05 242.53,-3372.05 245.66,-3372.05 248.79,-3375.18 248.79,-3378.32 248.79,-3378.32 248.79,-3384.58 248.79,-3384.58 248.79,-3387.72 245.66,-3390.85 242.53,-3390.85"/>
 <text xml:space="preserve" text-anchor="start" x="201.28" y="-3377.85" font-family="Helvetica,sans-Serif" font-size="9.00">pizzazz.ts</text>
 </a>
@@ -2036,7 +2091,7 @@
 <!-- client/src/renderer.ts -->
 <g id="node45" class="node">
 <title>client/src/renderer.ts</title>
-<g id="a_node45"><a xlink:href="client/src/renderer.ts" xlink:title="renderer.ts">
+<g id="a_node45"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/renderer.ts" target="_blank" rel="noopener noreferrer" xlink:title="renderer.ts">
 <path fill="#ddfeff" stroke="black" d="M354.81,-3462.85C354.81,-3462.85 307.83,-3462.85 307.83,-3462.85 304.69,-3462.85 301.56,-3459.72 301.56,-3456.58 301.56,-3456.58 301.56,-3450.32 301.56,-3450.32 301.56,-3447.18 304.69,-3444.05 307.83,-3444.05 307.83,-3444.05 354.81,-3444.05 354.81,-3444.05 357.95,-3444.05 361.08,-3447.18 361.08,-3450.32 361.08,-3450.32 361.08,-3456.58 361.08,-3456.58 361.08,-3459.72 357.95,-3462.85 354.81,-3462.85"/>
 <text xml:space="preserve" text-anchor="start" x="309.56" y="-3449.85" font-family="Helvetica,sans-Serif" font-size="9.00">renderer.ts</text>
 </a>
@@ -2051,7 +2106,7 @@
 <!-- client/src/instrument.ts -->
 <g id="node46" class="node">
 <title>client/src/instrument.ts</title>
-<g id="a_node46"><a xlink:href="client/src/instrument.ts" xlink:title="instrument.ts">
+<g id="a_node46"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/instrument.ts" target="_blank" rel="noopener noreferrer" xlink:title="instrument.ts">
 <path fill="#ddfeff" stroke="black" d="M248.53,-3284.85C248.53,-3284.85 193.55,-3284.85 193.55,-3284.85 190.41,-3284.85 187.28,-3281.72 187.28,-3278.58 187.28,-3278.58 187.28,-3272.32 187.28,-3272.32 187.28,-3269.18 190.41,-3266.05 193.55,-3266.05 193.55,-3266.05 248.53,-3266.05 248.53,-3266.05 251.66,-3266.05 254.8,-3269.18 254.8,-3272.32 254.8,-3272.32 254.8,-3278.58 254.8,-3278.58 254.8,-3281.72 251.66,-3284.85 248.53,-3284.85"/>
 <text xml:space="preserve" text-anchor="start" x="195.28" y="-3271.85" font-family="Helvetica,sans-Serif" font-size="9.00">instrument.ts</text>
 </a>
@@ -2066,7 +2121,7 @@
 <!-- client/src/music&#45;engine.ts -->
 <g id="node52" class="node">
 <title>client/src/music&#45;engine.ts</title>
-<g id="a_node52"><a xlink:href="client/src/music-engine.ts" xlink:title="music&#45;engine.ts">
+<g id="a_node52"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/music-engine.ts" target="_blank" rel="noopener noreferrer" xlink:title="music&#45;engine.ts">
 <path fill="#ddfeff" stroke="black" d="M254.29,-3209.85C254.29,-3209.85 187.79,-3209.85 187.79,-3209.85 184.66,-3209.85 181.53,-3206.72 181.53,-3203.58 181.53,-3203.58 181.53,-3197.32 181.53,-3197.32 181.53,-3194.18 184.66,-3191.05 187.79,-3191.05 187.79,-3191.05 254.29,-3191.05 254.29,-3191.05 257.42,-3191.05 260.55,-3194.18 260.55,-3197.32 260.55,-3197.32 260.55,-3203.58 260.55,-3203.58 260.55,-3206.72 257.42,-3209.85 254.29,-3209.85"/>
 <text xml:space="preserve" text-anchor="start" x="189.53" y="-3196.85" font-family="Helvetica,sans-Serif" font-size="9.00">music&#45;engine.ts</text>
 </a>
@@ -2081,7 +2136,7 @@
 <!-- client/src/report&#45;issue.ts -->
 <g id="node53" class="node">
 <title>client/src/report&#45;issue.ts</title>
-<g id="a_node53"><a xlink:href="client/src/report-issue.ts" xlink:title="report&#45;issue.ts">
+<g id="a_node53"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/report-issue.ts" target="_blank" rel="noopener noreferrer" xlink:title="report&#45;issue.ts">
 <path fill="#ddfeff" stroke="black" d="M251.28,-3178.85C251.28,-3178.85 190.8,-3178.85 190.8,-3178.85 187.66,-3178.85 184.53,-3175.72 184.53,-3172.58 184.53,-3172.58 184.53,-3166.32 184.53,-3166.32 184.53,-3163.18 187.66,-3160.05 190.8,-3160.05 190.8,-3160.05 251.28,-3160.05 251.28,-3160.05 254.42,-3160.05 257.55,-3163.18 257.55,-3166.32 257.55,-3166.32 257.55,-3172.58 257.55,-3172.58 257.55,-3175.72 254.42,-3178.85 251.28,-3178.85"/>
 <text xml:space="preserve" text-anchor="start" x="192.53" y="-3165.85" font-family="Helvetica,sans-Serif" font-size="9.00">report&#45;issue.ts</text>
 </a>
@@ -2096,7 +2151,7 @@
 <!-- client/src/style.css -->
 <g id="node54" class="node">
 <title>client/src/style.css</title>
-<g id="a_node54"><a xlink:href="client/src/style.css" xlink:title="style.css">
+<g id="a_node54"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/style.css" target="_blank" rel="noopener noreferrer" xlink:title="style.css">
 <path fill="#ffffcc" stroke="black" d="M241.77,-3240.85C241.77,-3240.85 200.31,-3240.85 200.31,-3240.85 197.17,-3240.85 194.04,-3237.72 194.04,-3234.58 194.04,-3234.58 194.04,-3228.32 194.04,-3228.32 194.04,-3225.18 197.17,-3222.05 200.31,-3222.05 200.31,-3222.05 241.77,-3222.05 241.77,-3222.05 244.91,-3222.05 248.04,-3225.18 248.04,-3228.32 248.04,-3228.32 248.04,-3234.58 248.04,-3234.58 248.04,-3237.72 244.91,-3240.85 241.77,-3240.85"/>
 <text xml:space="preserve" text-anchor="start" x="203.79" y="-3227.85" font-family="Helvetica,sans-Serif" font-size="9.00">style.css</text>
 </a>
@@ -2111,7 +2166,7 @@
 <!-- client/src/card&#45;utils.ts -->
 <g id="node7" class="node">
 <title>client/src/card&#45;utils.ts</title>
-<g id="a_node7"><a xlink:href="client/src/card-utils.ts" xlink:title="card&#45;utils.ts">
+<g id="a_node7"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/card-utils.ts" target="_blank" rel="noopener noreferrer" xlink:title="card&#45;utils.ts">
 <path fill="#ddfeff" stroke="black" d="M448.58,-3490.85C448.58,-3490.85 399.1,-3490.85 399.1,-3490.85 395.97,-3490.85 392.84,-3487.72 392.84,-3484.58 392.84,-3484.58 392.84,-3478.32 392.84,-3478.32 392.84,-3475.18 395.97,-3472.05 399.1,-3472.05 399.1,-3472.05 448.58,-3472.05 448.58,-3472.05 451.72,-3472.05 454.85,-3475.18 454.85,-3478.32 454.85,-3478.32 454.85,-3484.58 454.85,-3484.58 454.85,-3487.72 451.72,-3490.85 448.58,-3490.85"/>
 <text xml:space="preserve" text-anchor="start" x="400.84" y="-3477.85" font-family="Helvetica,sans-Serif" font-size="9.00">card&#45;utils.ts</text>
 </a>
@@ -2120,7 +2175,7 @@
 <!-- client/src/cards.ts -->
 <g id="node8" class="node">
 <title>client/src/cards.ts</title>
-<g id="a_node8"><a xlink:href="client/src/cards.ts" xlink:title="cards.ts">
+<g id="a_node8"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/cards.ts" target="_blank" rel="noopener noreferrer" xlink:title="cards.ts">
 <path fill="#ddfeff" stroke="black" d="M958.72,-2956.85C958.72,-2956.85 917.25,-2956.85 917.25,-2956.85 914.12,-2956.85 910.99,-2953.72 910.99,-2950.58 910.99,-2950.58 910.99,-2944.32 910.99,-2944.32 910.99,-2941.18 914.12,-2938.05 917.25,-2938.05 917.25,-2938.05 958.72,-2938.05 958.72,-2938.05 961.85,-2938.05 964.99,-2941.18 964.99,-2944.32 964.99,-2944.32 964.99,-2950.58 964.99,-2950.58 964.99,-2953.72 961.85,-2956.85 958.72,-2956.85"/>
 <text xml:space="preserve" text-anchor="start" x="922.23" y="-2943.85" font-family="Helvetica,sans-Serif" font-size="9.00">cards.ts</text>
 </a>
@@ -2135,7 +2190,7 @@
 <!-- client/src/combat&#45;explanation.ts -->
 <g id="node10" class="node">
 <title>client/src/combat&#45;explanation.ts</title>
-<g id="a_node10"><a xlink:href="client/src/combat-explanation.ts" xlink:title="combat&#45;explanation.ts">
+<g id="a_node10"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/combat-explanation.ts" target="_blank" rel="noopener noreferrer" xlink:title="combat&#45;explanation.ts">
 <path fill="#ddfeff" stroke="black" d="M1102.04,-2919.85C1102.04,-2919.85 1010.53,-2919.85 1010.53,-2919.85 1007.39,-2919.85 1004.26,-2916.72 1004.26,-2913.58 1004.26,-2913.58 1004.26,-2907.32 1004.26,-2907.32 1004.26,-2904.18 1007.39,-2901.05 1010.53,-2901.05 1010.53,-2901.05 1102.04,-2901.05 1102.04,-2901.05 1105.18,-2901.05 1108.31,-2904.18 1108.31,-2907.32 1108.31,-2907.32 1108.31,-2913.58 1108.31,-2913.58 1108.31,-2916.72 1105.18,-2919.85 1102.04,-2919.85"/>
 <text xml:space="preserve" text-anchor="start" x="1012.26" y="-2906.85" font-family="Helvetica,sans-Serif" font-size="9.00">combat&#45;explanation.ts</text>
 </a>
@@ -2150,7 +2205,7 @@
 <!-- shared/src/achievements&#45;metadata.ts -->
 <g id="node143" class="node">
 <title>shared/src/achievements&#45;metadata.ts</title>
-<g id="a_node143"><a xlink:href="shared/src/achievements-metadata.ts" xlink:title="achievements&#45;metadata.ts">
+<g id="a_node143"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/shared/src/achievements-metadata.ts" target="_blank" rel="noopener noreferrer" xlink:title="achievements&#45;metadata.ts">
 <path fill="#ddfeff" stroke="black" d="M1344.61,-839.85C1344.61,-839.85 1235.59,-839.85 1235.59,-839.85 1232.46,-839.85 1229.32,-836.72 1229.32,-833.58 1229.32,-833.58 1229.32,-827.32 1229.32,-827.32 1229.32,-824.18 1232.46,-821.05 1235.59,-821.05 1235.59,-821.05 1344.61,-821.05 1344.61,-821.05 1347.74,-821.05 1350.87,-824.18 1350.87,-827.32 1350.87,-827.32 1350.87,-833.58 1350.87,-833.58 1350.87,-836.72 1347.74,-839.85 1344.61,-839.85"/>
 <text xml:space="preserve" text-anchor="start" x="1237.32" y="-826.85" font-family="Helvetica,sans-Serif" font-size="9.00">achievements&#45;metadata.ts</text>
 </a>
@@ -2165,7 +2220,7 @@
 <!-- shared/src/calculation&#45;provenance.ts -->
 <g id="node144" class="node">
 <title>shared/src/calculation&#45;provenance.ts</title>
-<g id="a_node144"><a xlink:href="shared/src/calculation-provenance.ts" xlink:title="calculation&#45;provenance.ts">
+<g id="a_node144"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/shared/src/calculation-provenance.ts" target="_blank" rel="noopener noreferrer" xlink:title="calculation&#45;provenance.ts">
 <path fill="#ddfeff" stroke="black" d="M1342.86,-870.85C1342.86,-870.85 1237.34,-870.85 1237.34,-870.85 1234.2,-870.85 1231.07,-867.72 1231.07,-864.58 1231.07,-864.58 1231.07,-858.32 1231.07,-858.32 1231.07,-855.18 1234.2,-852.05 1237.34,-852.05 1237.34,-852.05 1342.86,-852.05 1342.86,-852.05 1345.99,-852.05 1349.13,-855.18 1349.13,-858.32 1349.13,-858.32 1349.13,-864.58 1349.13,-864.58 1349.13,-867.72 1345.99,-870.85 1342.86,-870.85"/>
 <text xml:space="preserve" text-anchor="start" x="1239.07" y="-857.85" font-family="Helvetica,sans-Serif" font-size="9.00">calculation&#45;provenance.ts</text>
 </a>
@@ -2180,7 +2235,7 @@
 <!-- shared/src/combat&#45;resolution.ts -->
 <g id="node145" class="node">
 <title>shared/src/combat&#45;resolution.ts</title>
-<g id="a_node145"><a xlink:href="shared/src/combat-resolution.ts" xlink:title="combat&#45;resolution.ts">
+<g id="a_node145"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/shared/src/combat-resolution.ts" target="_blank" rel="noopener noreferrer" xlink:title="combat&#45;resolution.ts">
 <path fill="#ddfeff" stroke="black" d="M1332.35,-901.85C1332.35,-901.85 1247.85,-901.85 1247.85,-901.85 1244.71,-901.85 1241.58,-898.72 1241.58,-895.58 1241.58,-895.58 1241.58,-889.32 1241.58,-889.32 1241.58,-886.18 1244.71,-883.05 1247.85,-883.05 1247.85,-883.05 1332.35,-883.05 1332.35,-883.05 1335.48,-883.05 1338.62,-886.18 1338.62,-889.32 1338.62,-889.32 1338.62,-895.58 1338.62,-895.58 1338.62,-898.72 1335.48,-901.85 1332.35,-901.85"/>
 <text xml:space="preserve" text-anchor="start" x="1249.58" y="-888.85" font-family="Helvetica,sans-Serif" font-size="9.00">combat&#45;resolution.ts</text>
 </a>
@@ -2195,7 +2250,7 @@
 <!-- shared/src/constants.ts -->
 <g id="node146" class="node">
 <title>shared/src/constants.ts</title>
-<g id="a_node146"><a xlink:href="shared/src/constants.ts" xlink:title="constants.ts">
+<g id="a_node146"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/shared/src/constants.ts" target="_blank" rel="noopener noreferrer" xlink:title="constants.ts">
 <path fill="#ddfeff" stroke="black" d="M1315.84,-932.85C1315.84,-932.85 1264.35,-932.85 1264.35,-932.85 1261.22,-932.85 1258.09,-929.72 1258.09,-926.58 1258.09,-926.58 1258.09,-920.32 1258.09,-920.32 1258.09,-917.18 1261.22,-914.05 1264.35,-914.05 1264.35,-914.05 1315.84,-914.05 1315.84,-914.05 1318.98,-914.05 1322.11,-917.18 1322.11,-920.32 1322.11,-920.32 1322.11,-926.58 1322.11,-926.58 1322.11,-929.72 1318.98,-932.85 1315.84,-932.85"/>
 <text xml:space="preserve" text-anchor="start" x="1266.09" y="-919.85" font-family="Helvetica,sans-Serif" font-size="9.00">constants.ts</text>
 </a>
@@ -2210,7 +2265,7 @@
 <!-- shared/src/gamertag.ts -->
 <g id="node147" class="node">
 <title>shared/src/gamertag.ts</title>
-<g id="a_node147"><a xlink:href="shared/src/gamertag.ts" xlink:title="gamertag.ts">
+<g id="a_node147"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/shared/src/gamertag.ts" target="_blank" rel="noopener noreferrer" xlink:title="gamertag.ts">
 <path fill="#ddfeff" stroke="black" d="M1315.59,-671.85C1315.59,-671.85 1264.6,-671.85 1264.6,-671.85 1261.47,-671.85 1258.34,-668.72 1258.34,-665.58 1258.34,-665.58 1258.34,-659.32 1258.34,-659.32 1258.34,-656.18 1261.47,-653.05 1264.6,-653.05 1264.6,-653.05 1315.59,-653.05 1315.59,-653.05 1318.73,-653.05 1321.86,-656.18 1321.86,-659.32 1321.86,-659.32 1321.86,-665.58 1321.86,-665.58 1321.86,-668.72 1318.73,-671.85 1315.59,-671.85"/>
 <text xml:space="preserve" text-anchor="start" x="1266.34" y="-658.85" font-family="Helvetica,sans-Serif" font-size="9.00">gamertag.ts</text>
 </a>
@@ -2225,7 +2280,7 @@
 <!-- shared/src/phase.ts -->
 <g id="node148" class="node">
 <title>shared/src/phase.ts</title>
-<g id="a_node148"><a xlink:href="shared/src/phase.ts" xlink:title="phase.ts">
+<g id="a_node148"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/shared/src/phase.ts" target="_blank" rel="noopener noreferrer" xlink:title="phase.ts">
 <path fill="#ddfeff" stroke="black" d="M1310.83,-702.85C1310.83,-702.85 1269.37,-702.85 1269.37,-702.85 1266.23,-702.85 1263.1,-699.72 1263.1,-696.58 1263.1,-696.58 1263.1,-690.32 1263.1,-690.32 1263.1,-687.18 1266.23,-684.05 1269.37,-684.05 1269.37,-684.05 1310.83,-684.05 1310.83,-684.05 1313.97,-684.05 1317.1,-687.18 1317.1,-690.32 1317.1,-690.32 1317.1,-696.58 1317.1,-696.58 1317.1,-699.72 1313.97,-702.85 1310.83,-702.85"/>
 <text xml:space="preserve" text-anchor="start" x="1273.09" y="-689.85" font-family="Helvetica,sans-Serif" font-size="9.00">phase.ts</text>
 </a>
@@ -2240,7 +2295,7 @@
 <!-- shared/src/protocol.ts -->
 <g id="node149" class="node">
 <title>shared/src/protocol.ts</title>
-<g id="a_node149"><a xlink:href="shared/src/protocol.ts" xlink:title="protocol.ts">
+<g id="a_node149"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/shared/src/protocol.ts" target="_blank" rel="noopener noreferrer" xlink:title="protocol.ts">
 <path fill="#ddfeff" stroke="black" d="M1312.59,-733.85C1312.59,-733.85 1267.61,-733.85 1267.61,-733.85 1264.47,-733.85 1261.34,-730.72 1261.34,-727.58 1261.34,-727.58 1261.34,-721.32 1261.34,-721.32 1261.34,-718.18 1264.47,-715.05 1267.61,-715.05 1267.61,-715.05 1312.59,-715.05 1312.59,-715.05 1315.73,-715.05 1318.86,-718.18 1318.86,-721.32 1318.86,-721.32 1318.86,-727.58 1318.86,-727.58 1318.86,-730.72 1315.73,-733.85 1312.59,-733.85"/>
 <text xml:space="preserve" text-anchor="start" x="1269.34" y="-720.85" font-family="Helvetica,sans-Serif" font-size="9.00">protocol.ts</text>
 </a>
@@ -2255,7 +2310,7 @@
 <!-- shared/src/reliable&#45;channel.ts -->
 <g id="node150" class="node">
 <title>shared/src/reliable&#45;channel.ts</title>
-<g id="a_node150"><a xlink:href="shared/src/reliable-channel.ts" xlink:title="reliable&#45;channel.ts">
+<g id="a_node150"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/shared/src/reliable-channel.ts" target="_blank" rel="noopener noreferrer" xlink:title="reliable&#45;channel.ts">
 <path fill="#ddfeff" stroke="black" d="M1328.35,-764.85C1328.35,-764.85 1251.84,-764.85 1251.84,-764.85 1248.71,-764.85 1245.58,-761.72 1245.58,-758.58 1245.58,-758.58 1245.58,-752.32 1245.58,-752.32 1245.58,-749.18 1248.71,-746.05 1251.84,-746.05 1251.84,-746.05 1328.35,-746.05 1328.35,-746.05 1331.49,-746.05 1334.62,-749.18 1334.62,-752.32 1334.62,-752.32 1334.62,-758.58 1334.62,-758.58 1334.62,-761.72 1331.49,-764.85 1328.35,-764.85"/>
 <text xml:space="preserve" text-anchor="start" x="1253.58" y="-751.85" font-family="Helvetica,sans-Serif" font-size="9.00">reliable&#45;channel.ts</text>
 </a>
@@ -2270,7 +2325,7 @@
 <!-- shared/src/schema.ts -->
 <g id="node151" class="node">
 <title>shared/src/schema.ts</title>
-<g id="a_node151"><a xlink:href="shared/src/schema.ts" xlink:title="schema.ts">
+<g id="a_node151"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/shared/src/schema.ts" target="_blank" rel="noopener noreferrer" xlink:title="schema.ts">
 <path fill="#ddfeff" stroke="black" d="M1414.62,-759.85C1414.62,-759.85 1370.14,-759.85 1370.14,-759.85 1367.01,-759.85 1363.87,-756.72 1363.87,-753.58 1363.87,-753.58 1363.87,-747.32 1363.87,-747.32 1363.87,-744.18 1367.01,-741.05 1370.14,-741.05 1370.14,-741.05 1414.62,-741.05 1414.62,-741.05 1417.76,-741.05 1420.89,-744.18 1420.89,-747.32 1420.89,-747.32 1420.89,-753.58 1420.89,-753.58 1420.89,-756.72 1417.76,-759.85 1414.62,-759.85"/>
 <text xml:space="preserve" text-anchor="start" x="1371.87" y="-746.85" font-family="Helvetica,sans-Serif" font-size="9.00">schema.ts</text>
 </a>
@@ -2285,7 +2340,7 @@
 <!-- shared/src/telemetry.ts -->
 <g id="node152" class="node">
 <title>shared/src/telemetry.ts</title>
-<g id="a_node152"><a xlink:href="shared/src/telemetry.ts" xlink:title="telemetry.ts">
+<g id="a_node152"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/shared/src/telemetry.ts" target="_blank" rel="noopener noreferrer" xlink:title="telemetry.ts">
 <path fill="#ddfeff" stroke="black" d="M1315.09,-808.85C1315.09,-808.85 1265.11,-808.85 1265.11,-808.85 1261.98,-808.85 1258.84,-805.72 1258.84,-802.58 1258.84,-802.58 1258.84,-796.32 1258.84,-796.32 1258.84,-793.18 1261.98,-790.05 1265.11,-790.05 1265.11,-790.05 1315.09,-790.05 1315.09,-790.05 1318.22,-790.05 1321.35,-793.18 1321.35,-796.32 1321.35,-796.32 1321.35,-802.58 1321.35,-802.58 1321.35,-805.72 1318.22,-808.85 1315.09,-808.85"/>
 <text xml:space="preserve" text-anchor="start" x="1266.84" y="-795.85" font-family="Helvetica,sans-Serif" font-size="9.00">telemetry.ts</text>
 </a>
@@ -2300,7 +2355,7 @@
 <!-- client/src/components/AchievementViews.tsx -->
 <g id="node13" class="node">
 <title>client/src/components/AchievementViews.tsx</title>
-<g id="a_node13"><a xlink:href="client/src/components/AchievementViews.tsx" xlink:title="AchievementViews.tsx">
+<g id="a_node13"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/components/AchievementViews.tsx" target="_blank" rel="noopener noreferrer" xlink:title="AchievementViews.tsx">
 <path fill="#bbfeff" stroke="black" d="M721.41,-3333.85C721.41,-3333.85 627.91,-3333.85 627.91,-3333.85 624.78,-3333.85 621.64,-3330.72 621.64,-3327.58 621.64,-3327.58 621.64,-3321.32 621.64,-3321.32 621.64,-3318.18 624.78,-3315.05 627.91,-3315.05 627.91,-3315.05 721.41,-3315.05 721.41,-3315.05 724.54,-3315.05 727.68,-3318.18 727.68,-3321.32 727.68,-3321.32 727.68,-3327.58 727.68,-3327.58 727.68,-3330.72 724.54,-3333.85 721.41,-3333.85"/>
 <text xml:space="preserve" text-anchor="start" x="629.64" y="-3320.85" font-family="Helvetica,sans-Serif" font-size="9.00">AchievementViews.tsx</text>
 </a>
@@ -2321,7 +2376,7 @@
 <!-- client/src/components/AuthPanel.tsx -->
 <g id="node14" class="node">
 <title>client/src/components/AuthPanel.tsx</title>
-<g id="a_node14"><a xlink:href="client/src/components/AuthPanel.tsx" xlink:title="AuthPanel.tsx">
+<g id="a_node14"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/components/AuthPanel.tsx" target="_blank" rel="noopener noreferrer" xlink:title="AuthPanel.tsx">
 <path fill="#bbfeff" stroke="black" d="M704.16,-3364.85C704.16,-3364.85 645.16,-3364.85 645.16,-3364.85 642.03,-3364.85 638.89,-3361.72 638.89,-3358.58 638.89,-3358.58 638.89,-3352.32 638.89,-3352.32 638.89,-3349.18 642.03,-3346.05 645.16,-3346.05 645.16,-3346.05 704.16,-3346.05 704.16,-3346.05 707.29,-3346.05 710.43,-3349.18 710.43,-3352.32 710.43,-3352.32 710.43,-3358.58 710.43,-3358.58 710.43,-3361.72 707.29,-3364.85 704.16,-3364.85"/>
 <text xml:space="preserve" text-anchor="start" x="646.89" y="-3351.85" font-family="Helvetica,sans-Serif" font-size="9.00">AuthPanel.tsx</text>
 </a>
@@ -2354,7 +2409,7 @@
 <!-- client/src/components/CinematicBackground.tsx -->
 <g id="node15" class="node">
 <title>client/src/components/CinematicBackground.tsx</title>
-<g id="a_node15"><a xlink:href="client/src/components/CinematicBackground.tsx" xlink:title="CinematicBackground.tsx">
+<g id="a_node15"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/components/CinematicBackground.tsx" target="_blank" rel="noopener noreferrer" xlink:title="CinematicBackground.tsx">
 <path fill="#bbfeff" stroke="black" d="M727.42,-3240.85C727.42,-3240.85 621.9,-3240.85 621.9,-3240.85 618.77,-3240.85 615.64,-3237.72 615.64,-3234.58 615.64,-3234.58 615.64,-3228.32 615.64,-3228.32 615.64,-3225.18 618.77,-3222.05 621.9,-3222.05 621.9,-3222.05 727.42,-3222.05 727.42,-3222.05 730.55,-3222.05 733.68,-3225.18 733.68,-3228.32 733.68,-3228.32 733.68,-3234.58 733.68,-3234.58 733.68,-3237.72 730.55,-3240.85 727.42,-3240.85"/>
 <text xml:space="preserve" text-anchor="start" x="623.64" y="-3227.85" font-family="Helvetica,sans-Serif" font-size="9.00">CinematicBackground.tsx</text>
 </a>
@@ -2363,7 +2418,7 @@
 <!-- client/src/components/CombatMath.tsx -->
 <g id="node16" class="node">
 <title>client/src/components/CombatMath.tsx</title>
-<g id="a_node16"><a xlink:href="client/src/components/CombatMath.tsx" xlink:title="CombatMath.tsx">
+<g id="a_node16"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/components/CombatMath.tsx" target="_blank" rel="noopener noreferrer" xlink:title="CombatMath.tsx">
 <path fill="#bbfeff" stroke="black" d="M972.48,-3085.85C972.48,-3085.85 903.49,-3085.85 903.49,-3085.85 900.36,-3085.85 897.23,-3082.72 897.23,-3079.58 897.23,-3079.58 897.23,-3073.32 897.23,-3073.32 897.23,-3070.18 900.36,-3067.05 903.49,-3067.05 903.49,-3067.05 972.48,-3067.05 972.48,-3067.05 975.62,-3067.05 978.75,-3070.18 978.75,-3073.32 978.75,-3073.32 978.75,-3079.58 978.75,-3079.58 978.75,-3082.72 975.62,-3085.85 972.48,-3085.85"/>
 <text xml:space="preserve" text-anchor="start" x="905.23" y="-3072.85" font-family="Helvetica,sans-Serif" font-size="9.00">CombatMath.tsx</text>
 </a>
@@ -2378,7 +2433,7 @@
 <!-- client/src/components/CopyButton.tsx -->
 <g id="node17" class="node">
 <title>client/src/components/CopyButton.tsx</title>
-<g id="a_node17"><a xlink:href="client/src/components/CopyButton.tsx" xlink:title="CopyButton.tsx">
+<g id="a_node17"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/components/CopyButton.tsx" target="_blank" rel="noopener noreferrer" xlink:title="CopyButton.tsx">
 <path fill="#bbfeff" stroke="black" d="M706.91,-3271.85C706.91,-3271.85 642.41,-3271.85 642.41,-3271.85 639.28,-3271.85 636.14,-3268.72 636.14,-3265.58 636.14,-3265.58 636.14,-3259.32 636.14,-3259.32 636.14,-3256.18 639.28,-3253.05 642.41,-3253.05 642.41,-3253.05 706.91,-3253.05 706.91,-3253.05 710.04,-3253.05 713.18,-3256.18 713.18,-3259.32 713.18,-3259.32 713.18,-3265.58 713.18,-3265.58 713.18,-3268.72 710.04,-3271.85 706.91,-3271.85"/>
 <text xml:space="preserve" text-anchor="start" x="644.14" y="-3258.85" font-family="Helvetica,sans-Serif" font-size="9.00">CopyButton.tsx</text>
 </a>
@@ -2387,7 +2442,7 @@
 <!-- client/src/components/EngagementLog.tsx -->
 <g id="node18" class="node">
 <title>client/src/components/EngagementLog.tsx</title>
-<g id="a_node18"><a xlink:href="client/src/components/EngagementLog.tsx" xlink:title="EngagementLog.tsx">
+<g id="a_node18"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/components/EngagementLog.tsx" target="_blank" rel="noopener noreferrer" xlink:title="EngagementLog.tsx">
 <path fill="#bbfeff" stroke="black" d="M853.21,-3054.85C853.21,-3054.85 769.69,-3054.85 769.69,-3054.85 766.55,-3054.85 763.42,-3051.72 763.42,-3048.58 763.42,-3048.58 763.42,-3042.32 763.42,-3042.32 763.42,-3039.18 766.55,-3036.05 769.69,-3036.05 769.69,-3036.05 853.21,-3036.05 853.21,-3036.05 856.34,-3036.05 859.48,-3039.18 859.48,-3042.32 859.48,-3042.32 859.48,-3048.58 859.48,-3048.58 859.48,-3051.72 856.34,-3054.85 853.21,-3054.85"/>
 <text xml:space="preserve" text-anchor="start" x="771.42" y="-3041.85" font-family="Helvetica,sans-Serif" font-size="9.00">EngagementLog.tsx</text>
 </a>
@@ -2408,7 +2463,7 @@
 <!-- client/src/components/HealthBadge.tsx -->
 <g id="node19" class="node">
 <title>client/src/components/HealthBadge.tsx</title>
-<g id="a_node19"><a xlink:href="client/src/components/HealthBadge.tsx" xlink:title="HealthBadge.tsx">
+<g id="a_node19"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/components/HealthBadge.tsx" target="_blank" rel="noopener noreferrer" xlink:title="HealthBadge.tsx">
 <path fill="#bbfeff" stroke="black" d="M709.41,-3209.85C709.41,-3209.85 639.91,-3209.85 639.91,-3209.85 636.77,-3209.85 633.64,-3206.72 633.64,-3203.58 633.64,-3203.58 633.64,-3197.32 633.64,-3197.32 633.64,-3194.18 636.77,-3191.05 639.91,-3191.05 639.91,-3191.05 709.41,-3191.05 709.41,-3191.05 712.55,-3191.05 715.68,-3194.18 715.68,-3197.32 715.68,-3197.32 715.68,-3203.58 715.68,-3203.58 715.68,-3206.72 712.55,-3209.85 709.41,-3209.85"/>
 <text xml:space="preserve" text-anchor="start" x="641.64" y="-3196.85" font-family="Helvetica,sans-Serif" font-size="9.00">HealthBadge.tsx</text>
 </a>
@@ -2423,7 +2478,7 @@
 <!-- client/src/components/Leaderboard.tsx -->
 <g id="node20" class="node">
 <title>client/src/components/Leaderboard.tsx</title>
-<g id="a_node20"><a xlink:href="client/src/components/Leaderboard.tsx" xlink:title="Leaderboard.tsx">
+<g id="a_node20"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/components/Leaderboard.tsx" target="_blank" rel="noopener noreferrer" xlink:title="Leaderboard.tsx">
 <path fill="#bbfeff" stroke="black" d="M708.92,-3116.85C708.92,-3116.85 640.41,-3116.85 640.41,-3116.85 637.27,-3116.85 634.14,-3113.72 634.14,-3110.58 634.14,-3110.58 634.14,-3104.32 634.14,-3104.32 634.14,-3101.18 637.27,-3098.05 640.41,-3098.05 640.41,-3098.05 708.92,-3098.05 708.92,-3098.05 712.05,-3098.05 715.18,-3101.18 715.18,-3104.32 715.18,-3104.32 715.18,-3110.58 715.18,-3110.58 715.18,-3113.72 712.05,-3116.85 708.92,-3116.85"/>
 <text xml:space="preserve" text-anchor="start" x="642.14" y="-3103.85" font-family="Helvetica,sans-Serif" font-size="9.00">Leaderboard.tsx</text>
 </a>
@@ -2438,7 +2493,7 @@
 <!-- client/src/components/MatchDetails.tsx -->
 <g id="node21" class="node">
 <title>client/src/components/MatchDetails.tsx</title>
-<g id="a_node21"><a xlink:href="client/src/components/MatchDetails.tsx" xlink:title="MatchDetails.tsx">
+<g id="a_node21"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/components/MatchDetails.tsx" target="_blank" rel="noopener noreferrer" xlink:title="MatchDetails.tsx">
 <path fill="#bbfeff" stroke="black" d="M846.19,-3085.85C846.19,-3085.85 776.7,-3085.85 776.7,-3085.85 773.57,-3085.85 770.44,-3082.72 770.44,-3079.58 770.44,-3079.58 770.44,-3073.32 770.44,-3073.32 770.44,-3070.18 773.57,-3067.05 776.7,-3067.05 776.7,-3067.05 846.19,-3067.05 846.19,-3067.05 849.32,-3067.05 852.46,-3070.18 852.46,-3073.32 852.46,-3073.32 852.46,-3079.58 852.46,-3079.58 852.46,-3082.72 849.32,-3085.85 846.19,-3085.85"/>
 <text xml:space="preserve" text-anchor="start" x="778.44" y="-3072.85" font-family="Helvetica,sans-Serif" font-size="9.00">MatchDetails.tsx</text>
 </a>
@@ -2453,7 +2508,7 @@
 <!-- client/src/components/MatchHistory.tsx -->
 <g id="node22" class="node">
 <title>client/src/components/MatchHistory.tsx</title>
-<g id="a_node22"><a xlink:href="client/src/components/MatchHistory.tsx" xlink:title="MatchHistory.tsx">
+<g id="a_node22"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/components/MatchHistory.tsx" target="_blank" rel="noopener noreferrer" xlink:title="MatchHistory.tsx">
 <path fill="#bbfeff" stroke="black" d="M709.65,-3085.85C709.65,-3085.85 639.67,-3085.85 639.67,-3085.85 636.54,-3085.85 633.4,-3082.72 633.4,-3079.58 633.4,-3079.58 633.4,-3073.32 633.4,-3073.32 633.4,-3070.18 636.54,-3067.05 639.67,-3067.05 639.67,-3067.05 709.65,-3067.05 709.65,-3067.05 712.78,-3067.05 715.92,-3070.18 715.92,-3073.32 715.92,-3073.32 715.92,-3079.58 715.92,-3079.58 715.92,-3082.72 712.78,-3085.85 709.65,-3085.85"/>
 <text xml:space="preserve" text-anchor="start" x="641.4" y="-3072.85" font-family="Helvetica,sans-Serif" font-size="9.00">MatchHistory.tsx</text>
 </a>
@@ -2468,7 +2523,7 @@
 <!-- client/src/components/NarrationTicker.tsx -->
 <g id="node23" class="node">
 <title>client/src/components/NarrationTicker.tsx</title>
-<g id="a_node23"><a xlink:href="client/src/components/NarrationTicker.tsx" xlink:title="NarrationTicker.tsx">
+<g id="a_node23"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/components/NarrationTicker.tsx" target="_blank" rel="noopener noreferrer" xlink:title="NarrationTicker.tsx">
 <path fill="#bbfeff" stroke="black" d="M714.15,-3054.85C714.15,-3054.85 635.17,-3054.85 635.17,-3054.85 632.04,-3054.85 628.9,-3051.72 628.9,-3048.58 628.9,-3048.58 628.9,-3042.32 628.9,-3042.32 628.9,-3039.18 632.04,-3036.05 635.17,-3036.05 635.17,-3036.05 714.15,-3036.05 714.15,-3036.05 717.28,-3036.05 720.42,-3039.18 720.42,-3042.32 720.42,-3042.32 720.42,-3048.58 720.42,-3048.58 720.42,-3051.72 717.28,-3054.85 714.15,-3054.85"/>
 <text xml:space="preserve" text-anchor="start" x="636.9" y="-3041.85" font-family="Helvetica,sans-Serif" font-size="9.00">NarrationTicker.tsx</text>
 </a>
@@ -2489,7 +2544,7 @@
 <!-- client/src/components/PlayerGlossary.tsx -->
 <g id="node25" class="node">
 <title>client/src/components/PlayerGlossary.tsx</title>
-<g id="a_node25"><a xlink:href="client/src/components/PlayerGlossary.tsx" xlink:title="PlayerGlossary.tsx">
+<g id="a_node25"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/components/PlayerGlossary.tsx" target="_blank" rel="noopener noreferrer" xlink:title="PlayerGlossary.tsx">
 <path fill="#ccffcc" stroke="black" d="M713.9,-3302.85C713.9,-3302.85 635.42,-3302.85 635.42,-3302.85 632.28,-3302.85 629.15,-3299.72 629.15,-3296.58 629.15,-3296.58 629.15,-3290.32 629.15,-3290.32 629.15,-3287.18 632.28,-3284.05 635.42,-3284.05 635.42,-3284.05 713.9,-3284.05 713.9,-3284.05 717.04,-3284.05 720.17,-3287.18 720.17,-3290.32 720.17,-3290.32 720.17,-3296.58 720.17,-3296.58 720.17,-3299.72 717.04,-3302.85 713.9,-3302.85"/>
 <text xml:space="preserve" text-anchor="start" x="637.15" y="-3289.85" font-family="Helvetica,sans-Serif" font-size="9.00">PlayerGlossary.tsx</text>
 </a>
@@ -2498,7 +2553,7 @@
 <!-- client/src/components/ResetPasswordPanel.tsx -->
 <g id="node26" class="node">
 <title>client/src/components/ResetPasswordPanel.tsx</title>
-<g id="a_node26"><a xlink:href="client/src/components/ResetPasswordPanel.tsx" xlink:title="ResetPasswordPanel.tsx">
+<g id="a_node26"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/components/ResetPasswordPanel.tsx" target="_blank" rel="noopener noreferrer" xlink:title="ResetPasswordPanel.tsx">
 <path fill="#bbfeff" stroke="black" d="M726.42,-3147.85C726.42,-3147.85 622.9,-3147.85 622.9,-3147.85 619.77,-3147.85 616.64,-3144.72 616.64,-3141.58 616.64,-3141.58 616.64,-3135.32 616.64,-3135.32 616.64,-3132.18 619.77,-3129.05 622.9,-3129.05 622.9,-3129.05 726.42,-3129.05 726.42,-3129.05 729.55,-3129.05 732.68,-3132.18 732.68,-3135.32 732.68,-3135.32 732.68,-3141.58 732.68,-3141.58 732.68,-3144.72 729.55,-3147.85 726.42,-3147.85"/>
 <text xml:space="preserve" text-anchor="start" x="624.64" y="-3134.85" font-family="Helvetica,sans-Serif" font-size="9.00">ResetPasswordPanel.tsx</text>
 </a>
@@ -2507,7 +2562,7 @@
 <!-- client/src/components/SettingsPanel.tsx -->
 <g id="node27" class="node">
 <title>client/src/components/SettingsPanel.tsx</title>
-<g id="a_node27"><a xlink:href="client/src/components/SettingsPanel.tsx" xlink:title="SettingsPanel.tsx">
+<g id="a_node27"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/components/SettingsPanel.tsx" target="_blank" rel="noopener noreferrer" xlink:title="SettingsPanel.tsx">
 <path fill="#bbfeff" stroke="black" d="M711.16,-3178.85C711.16,-3178.85 638.16,-3178.85 638.16,-3178.85 635.02,-3178.85 631.89,-3175.72 631.89,-3172.58 631.89,-3172.58 631.89,-3166.32 631.89,-3166.32 631.89,-3163.18 635.02,-3160.05 638.16,-3160.05 638.16,-3160.05 711.16,-3160.05 711.16,-3160.05 714.3,-3160.05 717.43,-3163.18 717.43,-3166.32 717.43,-3166.32 717.43,-3172.58 717.43,-3172.58 717.43,-3175.72 714.3,-3178.85 711.16,-3178.85"/>
 <text xml:space="preserve" text-anchor="start" x="639.89" y="-3165.85" font-family="Helvetica,sans-Serif" font-size="9.00">SettingsPanel.tsx</text>
 </a>
@@ -2564,7 +2619,7 @@
 <!-- client/src/uuid.ts -->
 <g id="node30" class="node">
 <title>client/src/uuid.ts</title>
-<g id="a_node30"><a xlink:href="client/src/uuid.ts" xlink:title="uuid.ts">
+<g id="a_node30"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/uuid.ts" target="_blank" rel="noopener noreferrer" xlink:title="uuid.ts">
 <path fill="#ddfeff" stroke="black" d="M547.61,-2889.85C547.61,-2889.85 506.14,-2889.85 506.14,-2889.85 503.01,-2889.85 499.87,-2886.72 499.87,-2883.58 499.87,-2883.58 499.87,-2877.32 499.87,-2877.32 499.87,-2874.18 503.01,-2871.05 506.14,-2871.05 506.14,-2871.05 547.61,-2871.05 547.61,-2871.05 550.74,-2871.05 553.87,-2874.18 553.87,-2877.32 553.87,-2877.32 553.87,-2883.58 553.87,-2883.58 553.87,-2886.72 550.74,-2889.85 547.61,-2889.85"/>
 <text xml:space="preserve" text-anchor="start" x="513.61" y="-2876.85" font-family="Helvetica,sans-Serif" font-size="9.00">uuid.ts</text>
 </a>
@@ -2579,7 +2634,7 @@
 <!-- client/src/constants.ts -->
 <g id="node31" class="node">
 <title>client/src/constants.ts</title>
-<g id="a_node31"><a xlink:href="client/src/constants.ts" xlink:title="constants.ts">
+<g id="a_node31"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/constants.ts" target="_blank" rel="noopener noreferrer" xlink:title="constants.ts">
 <path fill="#ddfeff" stroke="black" d="M700.41,-3006.85C700.41,-3006.85 648.92,-3006.85 648.92,-3006.85 645.78,-3006.85 642.65,-3003.72 642.65,-3000.58 642.65,-3000.58 642.65,-2994.32 642.65,-2994.32 642.65,-2991.18 645.78,-2988.05 648.92,-2988.05 648.92,-2988.05 700.41,-2988.05 700.41,-2988.05 703.54,-2988.05 706.67,-2991.18 706.67,-2994.32 706.67,-2994.32 706.67,-3000.58 706.67,-3000.58 706.67,-3003.72 703.54,-3006.85 700.41,-3006.85"/>
 <text xml:space="preserve" text-anchor="start" x="650.65" y="-2993.85" font-family="Helvetica,sans-Serif" font-size="9.00">constants.ts</text>
 </a>
@@ -2588,7 +2643,7 @@
 <!-- client/src/error&#45;ui.ts -->
 <g id="node34" class="node">
 <title>client/src/error&#45;ui.ts</title>
-<g id="a_node34"><a xlink:href="client/src/error-ui.ts" xlink:title="error&#45;ui.ts">
+<g id="a_node34"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/error-ui.ts" target="_blank" rel="noopener noreferrer" xlink:title="error&#45;ui.ts">
 <path fill="#ddfeff" stroke="black" d="M547.86,-3547.85C547.86,-3547.85 505.89,-3547.85 505.89,-3547.85 502.75,-3547.85 499.62,-3544.72 499.62,-3541.58 499.62,-3541.58 499.62,-3535.32 499.62,-3535.32 499.62,-3532.18 502.75,-3529.05 505.89,-3529.05 505.89,-3529.05 547.86,-3529.05 547.86,-3529.05 550.99,-3529.05 554.12,-3532.18 554.12,-3535.32 554.12,-3535.32 554.12,-3541.58 554.12,-3541.58 554.12,-3544.72 550.99,-3547.85 547.86,-3547.85"/>
 <text xml:space="preserve" text-anchor="start" x="507.62" y="-3534.85" font-family="Helvetica,sans-Serif" font-size="9.00">error&#45;ui.ts</text>
 </a>
@@ -2603,7 +2658,7 @@
 <!-- client/src/game&#45;over.tsx -->
 <g id="node35" class="node">
 <title>client/src/game&#45;over.tsx</title>
-<g id="a_node35"><a xlink:href="client/src/game-over.tsx" xlink:title="game&#45;over.tsx">
+<g id="a_node35"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/game-over.tsx" target="_blank" rel="noopener noreferrer" xlink:title="game&#45;over.tsx">
 <path fill="#bbfeff" stroke="black" d="M557.11,-3461.85C557.11,-3461.85 496.63,-3461.85 496.63,-3461.85 493.5,-3461.85 490.36,-3458.72 490.36,-3455.58 490.36,-3455.58 490.36,-3449.32 490.36,-3449.32 490.36,-3446.18 493.5,-3443.05 496.63,-3443.05 496.63,-3443.05 557.11,-3443.05 557.11,-3443.05 560.25,-3443.05 563.38,-3446.18 563.38,-3449.32 563.38,-3449.32 563.38,-3455.58 563.38,-3455.58 563.38,-3458.72 560.25,-3461.85 557.11,-3461.85"/>
 <text xml:space="preserve" text-anchor="start" x="498.36" y="-3448.85" font-family="Helvetica,sans-Serif" font-size="9.00">game&#45;over.tsx</text>
 </a>
@@ -2636,7 +2691,7 @@
 <!-- client/src/ux&#45;derivations.ts -->
 <g id="node36" class="node">
 <title>client/src/ux&#45;derivations.ts</title>
-<g id="a_node36"><a xlink:href="client/src/ux-derivations.ts" xlink:title="ux&#45;derivations.ts">
+<g id="a_node36"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/ux-derivations.ts" target="_blank" rel="noopener noreferrer" xlink:title="ux&#45;derivations.ts">
 <path fill="#ddfeff" stroke="black" d="M709.16,-3473.85C709.16,-3473.85 640.16,-3473.85 640.16,-3473.85 637.03,-3473.85 633.9,-3470.72 633.9,-3467.58 633.9,-3467.58 633.9,-3461.32 633.9,-3461.32 633.9,-3458.18 637.03,-3455.05 640.16,-3455.05 640.16,-3455.05 709.16,-3455.05 709.16,-3455.05 712.29,-3455.05 715.42,-3458.18 715.42,-3461.32 715.42,-3461.32 715.42,-3467.58 715.42,-3467.58 715.42,-3470.72 712.29,-3473.85 709.16,-3473.85"/>
 <text xml:space="preserve" text-anchor="start" x="641.9" y="-3460.85" font-family="Helvetica,sans-Serif" font-size="9.00">ux&#45;derivations.ts</text>
 </a>
@@ -2651,7 +2706,7 @@
 <!-- client/src/game.tsx -->
 <g id="node37" class="node">
 <title>client/src/game.tsx</title>
-<g id="a_node37"><a xlink:href="client/src/game.tsx" xlink:title="game.tsx">
+<g id="a_node37"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/game.tsx" target="_blank" rel="noopener noreferrer" xlink:title="game.tsx">
 <path fill="#bbfeff" stroke="black" d="M547.61,-3030.85C547.61,-3030.85 506.14,-3030.85 506.14,-3030.85 503.01,-3030.85 499.87,-3027.72 499.87,-3024.58 499.87,-3024.58 499.87,-3018.32 499.87,-3018.32 499.87,-3015.18 503.01,-3012.05 506.14,-3012.05 506.14,-3012.05 547.61,-3012.05 547.61,-3012.05 550.74,-3012.05 553.87,-3015.18 553.87,-3018.32 553.87,-3018.32 553.87,-3024.58 553.87,-3024.58 553.87,-3027.72 550.74,-3030.85 547.61,-3030.85"/>
 <text xml:space="preserve" text-anchor="start" x="508.61" y="-3017.85" font-family="Helvetica,sans-Serif" font-size="9.00">game.tsx</text>
 </a>
@@ -2726,7 +2781,7 @@
 <!-- client/src/presentation&#45;timing.ts -->
 <g id="node38" class="node">
 <title>client/src/presentation&#45;timing.ts</title>
-<g id="a_node38"><a xlink:href="client/src/presentation-timing.ts" xlink:title="presentation&#45;timing.ts">
+<g id="a_node38"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/presentation-timing.ts" target="_blank" rel="noopener noreferrer" xlink:title="presentation&#45;timing.ts">
 <path fill="#ddfeff" stroke="black" d="M719.41,-2878.85C719.41,-2878.85 629.91,-2878.85 629.91,-2878.85 626.77,-2878.85 623.64,-2875.72 623.64,-2872.58 623.64,-2872.58 623.64,-2866.32 623.64,-2866.32 623.64,-2863.18 626.77,-2860.05 629.91,-2860.05 629.91,-2860.05 719.41,-2860.05 719.41,-2860.05 722.55,-2860.05 725.68,-2863.18 725.68,-2866.32 725.68,-2866.32 725.68,-2872.58 725.68,-2872.58 725.68,-2875.72 722.55,-2878.85 719.41,-2878.85"/>
 <text xml:space="preserve" text-anchor="start" x="631.64" y="-2865.85" font-family="Helvetica,sans-Serif" font-size="9.00">presentation&#45;timing.ts</text>
 </a>
@@ -2741,7 +2796,7 @@
 <!-- engine/src/index.ts -->
 <g id="node39" class="node">
 <title>engine/src/index.ts</title>
-<g id="a_node39"><a xlink:href="engine/src/index.ts" xlink:title="index.ts">
+<g id="a_node39"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/engine/src/index.ts" target="_blank" rel="noopener noreferrer" xlink:title="index.ts">
 <path fill="#ddfeff" stroke="black" d="M695.39,-2419.85C695.39,-2419.85 653.93,-2419.85 653.93,-2419.85 650.79,-2419.85 647.66,-2416.72 647.66,-2413.58 647.66,-2413.58 647.66,-2407.32 647.66,-2407.32 647.66,-2404.18 650.79,-2401.05 653.93,-2401.05 653.93,-2401.05 695.39,-2401.05 695.39,-2401.05 698.53,-2401.05 701.66,-2404.18 701.66,-2407.32 701.66,-2407.32 701.66,-2413.58 701.66,-2413.58 701.66,-2416.72 698.53,-2419.85 695.39,-2419.85"/>
 <text xml:space="preserve" text-anchor="start" x="659.15" y="-2406.85" font-family="Helvetica,sans-Serif" font-size="9.00">index.ts</text>
 </a>
@@ -2756,7 +2811,7 @@
 <!-- engine/src/bot&#45;tiers.ts -->
 <g id="node59" class="node">
 <title>engine/src/bot&#45;tiers.ts</title>
-<g id="a_node59"><a xlink:href="engine/src/bot-tiers.ts" xlink:title="bot&#45;tiers.ts">
+<g id="a_node59"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/engine/src/bot-tiers.ts" target="_blank" rel="noopener noreferrer" xlink:title="bot&#45;tiers.ts">
 <path fill="#ddfeff" stroke="black" d="M960.73,-2327.85C960.73,-2327.85 915.25,-2327.85 915.25,-2327.85 912.11,-2327.85 908.98,-2324.72 908.98,-2321.58 908.98,-2321.58 908.98,-2315.32 908.98,-2315.32 908.98,-2312.18 912.11,-2309.05 915.25,-2309.05 915.25,-2309.05 960.73,-2309.05 960.73,-2309.05 963.86,-2309.05 966.99,-2312.18 966.99,-2315.32 966.99,-2315.32 966.99,-2321.58 966.99,-2321.58 966.99,-2324.72 963.86,-2327.85 960.73,-2327.85"/>
 <text xml:space="preserve" text-anchor="start" x="916.98" y="-2314.85" font-family="Helvetica,sans-Serif" font-size="9.00">bot&#45;tiers.ts</text>
 </a>
@@ -2771,7 +2826,7 @@
 <!-- engine/src/bot.ts -->
 <g id="node60" class="node">
 <title>engine/src/bot.ts</title>
-<g id="a_node60"><a xlink:href="engine/src/bot.ts" xlink:title="bot.ts">
+<g id="a_node60"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/engine/src/bot.ts" target="_blank" rel="noopener noreferrer" xlink:title="bot.ts">
 <path fill="#ddfeff" stroke="black" d="M832.18,-2374.85C832.18,-2374.85 790.71,-2374.85 790.71,-2374.85 787.58,-2374.85 784.45,-2371.72 784.45,-2368.58 784.45,-2368.58 784.45,-2362.32 784.45,-2362.32 784.45,-2359.18 787.58,-2356.05 790.71,-2356.05 790.71,-2356.05 832.18,-2356.05 832.18,-2356.05 835.31,-2356.05 838.45,-2359.18 838.45,-2362.32 838.45,-2362.32 838.45,-2368.58 838.45,-2368.58 838.45,-2371.72 835.31,-2374.85 832.18,-2374.85"/>
 <text xml:space="preserve" text-anchor="start" x="800.44" y="-2361.85" font-family="Helvetica,sans-Serif" font-size="9.00">bot.ts</text>
 </a>
@@ -2786,7 +2841,7 @@
 <!-- engine/src/mcts.ts -->
 <g id="node61" class="node">
 <title>engine/src/mcts.ts</title>
-<g id="a_node61"><a xlink:href="engine/src/mcts.ts" xlink:title="mcts.ts">
+<g id="a_node61"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/engine/src/mcts.ts" target="_blank" rel="noopener noreferrer" xlink:title="mcts.ts">
 <path fill="#ddfeff" stroke="black" d="M958.72,-2402.85C958.72,-2402.85 917.25,-2402.85 917.25,-2402.85 914.12,-2402.85 910.99,-2399.72 910.99,-2396.58 910.99,-2396.58 910.99,-2390.32 910.99,-2390.32 910.99,-2387.18 914.12,-2384.05 917.25,-2384.05 917.25,-2384.05 958.72,-2384.05 958.72,-2384.05 961.85,-2384.05 964.99,-2387.18 964.99,-2390.32 964.99,-2390.32 964.99,-2396.58 964.99,-2396.58 964.99,-2399.72 961.85,-2402.85 958.72,-2402.85"/>
 <text xml:space="preserve" text-anchor="start" x="923.74" y="-2389.85" font-family="Helvetica,sans-Serif" font-size="9.00">mcts.ts</text>
 </a>
@@ -2801,7 +2856,7 @@
 <!-- engine/src/observer&#45;knowledge.ts -->
 <g id="node62" class="node">
 <title>engine/src/observer&#45;knowledge.ts</title>
-<g id="a_node62"><a xlink:href="engine/src/observer-knowledge.ts" xlink:title="observer&#45;knowledge.ts">
+<g id="a_node62"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/engine/src/observer-knowledge.ts" target="_blank" rel="noopener noreferrer" xlink:title="observer&#45;knowledge.ts">
 <path fill="#ddfeff" stroke="black" d="M984.99,-2358.85C984.99,-2358.85 890.98,-2358.85 890.98,-2358.85 887.85,-2358.85 884.71,-2355.72 884.71,-2352.58 884.71,-2352.58 884.71,-2346.32 884.71,-2346.32 884.71,-2343.18 887.85,-2340.05 890.98,-2340.05 890.98,-2340.05 984.99,-2340.05 984.99,-2340.05 988.13,-2340.05 991.26,-2343.18 991.26,-2346.32 991.26,-2346.32 991.26,-2352.58 991.26,-2352.58 991.26,-2355.72 988.13,-2358.85 984.99,-2358.85"/>
 <text xml:space="preserve" text-anchor="start" x="892.71" y="-2345.85" font-family="Helvetica,sans-Serif" font-size="9.00">observer&#45;knowledge.ts</text>
 </a>
@@ -2816,7 +2871,7 @@
 <!-- engine/src/state.ts -->
 <g id="node63" class="node">
 <title>engine/src/state.ts</title>
-<g id="a_node63"><a xlink:href="engine/src/state.ts" xlink:title="state.ts">
+<g id="a_node63"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/engine/src/state.ts" target="_blank" rel="noopener noreferrer" xlink:title="state.ts">
 <path fill="#ddfeff" stroke="black" d="M1310.83,-2460.85C1310.83,-2460.85 1269.37,-2460.85 1269.37,-2460.85 1266.23,-2460.85 1263.1,-2457.72 1263.1,-2454.58 1263.1,-2454.58 1263.1,-2448.32 1263.1,-2448.32 1263.1,-2445.18 1266.23,-2442.05 1269.37,-2442.05 1269.37,-2442.05 1310.83,-2442.05 1310.83,-2442.05 1313.97,-2442.05 1317.1,-2445.18 1317.1,-2448.32 1317.1,-2448.32 1317.1,-2454.58 1317.1,-2454.58 1317.1,-2457.72 1313.97,-2460.85 1310.83,-2460.85"/>
 <text xml:space="preserve" text-anchor="start" x="1275.59" y="-2447.85" font-family="Helvetica,sans-Serif" font-size="9.00">state.ts</text>
 </a>
@@ -2831,7 +2886,7 @@
 <!-- engine/src/combat&#45;preview.ts -->
 <g id="node66" class="node">
 <title>engine/src/combat&#45;preview.ts</title>
-<g id="a_node66"><a xlink:href="engine/src/combat-preview.ts" xlink:title="combat&#45;preview.ts">
+<g id="a_node66"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/engine/src/combat-preview.ts" target="_blank" rel="noopener noreferrer" xlink:title="combat&#45;preview.ts">
 <path fill="#ddfeff" stroke="black" d="M849.69,-2446.85C849.69,-2446.85 773.2,-2446.85 773.2,-2446.85 770.07,-2446.85 766.94,-2443.72 766.94,-2440.58 766.94,-2440.58 766.94,-2434.32 766.94,-2434.32 766.94,-2431.18 770.07,-2428.05 773.2,-2428.05 773.2,-2428.05 849.69,-2428.05 849.69,-2428.05 852.83,-2428.05 855.96,-2431.18 855.96,-2434.32 855.96,-2434.32 855.96,-2440.58 855.96,-2440.58 855.96,-2443.72 852.83,-2446.85 849.69,-2446.85"/>
 <text xml:space="preserve" text-anchor="start" x="774.94" y="-2433.85" font-family="Helvetica,sans-Serif" font-size="9.00">combat&#45;preview.ts</text>
 </a>
@@ -2846,7 +2901,7 @@
 <!-- engine/src/events.ts -->
 <g id="node67" class="node">
 <title>engine/src/events.ts</title>
-<g id="a_node67"><a xlink:href="engine/src/events.ts" xlink:title="events.ts">
+<g id="a_node67"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/engine/src/events.ts" target="_blank" rel="noopener noreferrer" xlink:title="events.ts">
 <path fill="#ddfeff" stroke="black" d="M958.72,-2446.85C958.72,-2446.85 917.25,-2446.85 917.25,-2446.85 914.12,-2446.85 910.99,-2443.72 910.99,-2440.58 910.99,-2440.58 910.99,-2434.32 910.99,-2434.32 910.99,-2431.18 914.12,-2428.05 917.25,-2428.05 917.25,-2428.05 958.72,-2428.05 958.72,-2428.05 961.85,-2428.05 964.99,-2431.18 964.99,-2434.32 964.99,-2434.32 964.99,-2440.58 964.99,-2440.58 964.99,-2443.72 961.85,-2446.85 958.72,-2446.85"/>
 <text xml:space="preserve" text-anchor="start" x="919.98" y="-2433.85" font-family="Helvetica,sans-Serif" font-size="9.00">events.ts</text>
 </a>
@@ -2861,7 +2916,7 @@
 <!-- engine/src/turns.ts -->
 <g id="node68" class="node">
 <title>engine/src/turns.ts</title>
-<g id="a_node68"><a xlink:href="engine/src/turns.ts" xlink:title="turns.ts">
+<g id="a_node68"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/engine/src/turns.ts" target="_blank" rel="noopener noreferrer" xlink:title="turns.ts">
 <path fill="#ddfeff" stroke="black" d="M1077.02,-2469.85C1077.02,-2469.85 1035.55,-2469.85 1035.55,-2469.85 1032.42,-2469.85 1029.28,-2466.72 1029.28,-2463.58 1029.28,-2463.58 1029.28,-2457.32 1029.28,-2457.32 1029.28,-2454.18 1032.42,-2451.05 1035.55,-2451.05 1035.55,-2451.05 1077.02,-2451.05 1077.02,-2451.05 1080.15,-2451.05 1083.28,-2454.18 1083.28,-2457.32 1083.28,-2457.32 1083.28,-2463.58 1083.28,-2463.58 1083.28,-2466.72 1080.15,-2469.85 1077.02,-2469.85"/>
 <text xml:space="preserve" text-anchor="start" x="1041.53" y="-2456.85" font-family="Helvetica,sans-Serif" font-size="9.00">turns.ts</text>
 </a>
@@ -2876,7 +2931,7 @@
 <!-- engine/src/combat.ts -->
 <g id="node69" class="node">
 <title>engine/src/combat.ts</title>
-<g id="a_node69"><a xlink:href="engine/src/combat.ts" xlink:title="combat.ts">
+<g id="a_node69"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/engine/src/combat.ts" target="_blank" rel="noopener noreferrer" xlink:title="combat.ts">
 <path fill="#ddfeff" stroke="black" d="M1196.55,-2403.85C1196.55,-2403.85 1154.07,-2403.85 1154.07,-2403.85 1150.93,-2403.85 1147.8,-2400.72 1147.8,-2397.58 1147.8,-2397.58 1147.8,-2391.32 1147.8,-2391.32 1147.8,-2388.18 1150.93,-2385.05 1154.07,-2385.05 1154.07,-2385.05 1196.55,-2385.05 1196.55,-2385.05 1199.68,-2385.05 1202.82,-2388.18 1202.82,-2391.32 1202.82,-2391.32 1202.82,-2397.58 1202.82,-2397.58 1202.82,-2400.72 1199.68,-2403.85 1196.55,-2403.85"/>
 <text xml:space="preserve" text-anchor="start" x="1155.8" y="-2390.85" font-family="Helvetica,sans-Serif" font-size="9.00">combat.ts</text>
 </a>
@@ -2891,7 +2946,7 @@
 <!-- engine/src/deck.ts -->
 <g id="node70" class="node">
 <title>engine/src/deck.ts</title>
-<g id="a_node70"><a xlink:href="engine/src/deck.ts" xlink:title="deck.ts">
+<g id="a_node70"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/engine/src/deck.ts" target="_blank" rel="noopener noreferrer" xlink:title="deck.ts">
 <path fill="#ddfeff" stroke="black" d="M1413.12,-2517.85C1413.12,-2517.85 1371.65,-2517.85 1371.65,-2517.85 1368.52,-2517.85 1365.38,-2514.72 1365.38,-2511.58 1365.38,-2511.58 1365.38,-2505.32 1365.38,-2505.32 1365.38,-2502.18 1368.52,-2499.05 1371.65,-2499.05 1371.65,-2499.05 1413.12,-2499.05 1413.12,-2499.05 1416.25,-2499.05 1419.38,-2502.18 1419.38,-2505.32 1419.38,-2505.32 1419.38,-2511.58 1419.38,-2511.58 1419.38,-2514.72 1416.25,-2517.85 1413.12,-2517.85"/>
 <text xml:space="preserve" text-anchor="start" x="1378.13" y="-2504.85" font-family="Helvetica,sans-Serif" font-size="9.00">deck.ts</text>
 </a>
@@ -2906,7 +2961,7 @@
 <!-- engine/src/liveness.ts -->
 <g id="node71" class="node">
 <title>engine/src/liveness.ts</title>
-<g id="a_node71"><a xlink:href="engine/src/liveness.ts" xlink:title="liveness.ts">
+<g id="a_node71"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/engine/src/liveness.ts" target="_blank" rel="noopener noreferrer" xlink:title="liveness.ts">
 <path fill="#ddfeff" stroke="black" d="M1198.05,-2515.85C1198.05,-2515.85 1152.57,-2515.85 1152.57,-2515.85 1149.43,-2515.85 1146.3,-2512.72 1146.3,-2509.58 1146.3,-2509.58 1146.3,-2503.32 1146.3,-2503.32 1146.3,-2500.18 1149.43,-2497.05 1152.57,-2497.05 1152.57,-2497.05 1198.05,-2497.05 1198.05,-2497.05 1201.18,-2497.05 1204.32,-2500.18 1204.32,-2503.32 1204.32,-2503.32 1204.32,-2509.58 1204.32,-2509.58 1204.32,-2512.72 1201.18,-2515.85 1198.05,-2515.85"/>
 <text xml:space="preserve" text-anchor="start" x="1154.3" y="-2502.85" font-family="Helvetica,sans-Serif" font-size="9.00">liveness.ts</text>
 </a>
@@ -2921,7 +2976,7 @@
 <!-- engine/src/projection.ts -->
 <g id="node72" class="node">
 <title>engine/src/projection.ts</title>
-<g id="a_node72"><a xlink:href="engine/src/projection.ts" xlink:title="projection.ts">
+<g id="a_node72"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/engine/src/projection.ts" target="_blank" rel="noopener noreferrer" xlink:title="projection.ts">
 <path fill="#ddfeff" stroke="black" d="M837.44,-2532.85C837.44,-2532.85 785.45,-2532.85 785.45,-2532.85 782.32,-2532.85 779.19,-2529.72 779.19,-2526.58 779.19,-2526.58 779.19,-2520.32 779.19,-2520.32 779.19,-2517.18 782.32,-2514.05 785.45,-2514.05 785.45,-2514.05 837.44,-2514.05 837.44,-2514.05 840.58,-2514.05 843.71,-2517.18 843.71,-2520.32 843.71,-2520.32 843.71,-2526.58 843.71,-2526.58 843.71,-2529.72 840.58,-2532.85 837.44,-2532.85"/>
 <text xml:space="preserve" text-anchor="start" x="787.19" y="-2519.85" font-family="Helvetica,sans-Serif" font-size="9.00">projection.ts</text>
 </a>
@@ -2936,7 +2991,7 @@
 <!-- engine/src/quick&#45;deploy.ts -->
 <g id="node73" class="node">
 <title>engine/src/quick&#45;deploy.ts</title>
-<g id="a_node73"><a xlink:href="engine/src/quick-deploy.ts" xlink:title="quick&#45;deploy.ts">
+<g id="a_node73"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/engine/src/quick-deploy.ts" target="_blank" rel="noopener noreferrer" xlink:title="quick&#45;deploy.ts">
 <path fill="#ddfeff" stroke="black" d="M1207.06,-2471.85C1207.06,-2471.85 1143.56,-2471.85 1143.56,-2471.85 1140.43,-2471.85 1137.29,-2468.72 1137.29,-2465.58 1137.29,-2465.58 1137.29,-2459.32 1137.29,-2459.32 1137.29,-2456.18 1140.43,-2453.05 1143.56,-2453.05 1143.56,-2453.05 1207.06,-2453.05 1207.06,-2453.05 1210.19,-2453.05 1213.32,-2456.18 1213.32,-2459.32 1213.32,-2459.32 1213.32,-2465.58 1213.32,-2465.58 1213.32,-2468.72 1210.19,-2471.85 1207.06,-2471.85"/>
 <text xml:space="preserve" text-anchor="start" x="1145.29" y="-2458.85" font-family="Helvetica,sans-Serif" font-size="9.00">quick&#45;deploy.ts</text>
 </a>
@@ -2951,7 +3006,7 @@
 <!-- engine/src/replay.ts -->
 <g id="node74" class="node">
 <title>engine/src/replay.ts</title>
-<g id="a_node74"><a xlink:href="engine/src/replay.ts" xlink:title="replay.ts">
+<g id="a_node74"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/engine/src/replay.ts" target="_blank" rel="noopener noreferrer" xlink:title="replay.ts">
 <path fill="#ddfeff" stroke="black" d="M958.72,-2518.85C958.72,-2518.85 917.25,-2518.85 917.25,-2518.85 914.12,-2518.85 910.99,-2515.72 910.99,-2512.58 910.99,-2512.58 910.99,-2506.32 910.99,-2506.32 910.99,-2503.18 914.12,-2500.05 917.25,-2500.05 917.25,-2500.05 958.72,-2500.05 958.72,-2500.05 961.85,-2500.05 964.99,-2503.18 964.99,-2506.32 964.99,-2506.32 964.99,-2512.58 964.99,-2512.58 964.99,-2515.72 961.85,-2518.85 958.72,-2518.85"/>
 <text xml:space="preserve" text-anchor="start" x="920.98" y="-2505.85" font-family="Helvetica,sans-Serif" font-size="9.00">replay.ts</text>
 </a>
@@ -2966,7 +3021,7 @@
 <!-- engine/src/state&#45;machine.ts -->
 <g id="node75" class="node">
 <title>engine/src/state&#45;machine.ts</title>
-<g id="a_node75"><a xlink:href="engine/src/state-machine.ts" xlink:title="state&#45;machine.ts">
+<g id="a_node75"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/engine/src/state-machine.ts" target="_blank" rel="noopener noreferrer" xlink:title="state&#45;machine.ts">
 <path fill="#ddfeff" stroke="black" d="M1210.06,-2546.85C1210.06,-2546.85 1140.56,-2546.85 1140.56,-2546.85 1137.43,-2546.85 1134.29,-2543.72 1134.29,-2540.58 1134.29,-2540.58 1134.29,-2534.32 1134.29,-2534.32 1134.29,-2531.18 1137.43,-2528.05 1140.56,-2528.05 1140.56,-2528.05 1210.06,-2528.05 1210.06,-2528.05 1213.19,-2528.05 1216.32,-2531.18 1216.32,-2534.32 1216.32,-2534.32 1216.32,-2540.58 1216.32,-2540.58 1216.32,-2543.72 1213.19,-2546.85 1210.06,-2546.85"/>
 <text xml:space="preserve" text-anchor="start" x="1142.29" y="-2533.85" font-family="Helvetica,sans-Serif" font-size="9.00">state&#45;machine.ts</text>
 </a>
@@ -2981,7 +3036,7 @@
 <!-- client/src/index.ts -->
 <g id="node40" class="node">
 <title>client/src/index.ts</title>
-<g id="a_node40"><a xlink:href="client/src/index.ts" xlink:title="index.ts">
+<g id="a_node40"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/index.ts" target="_blank" rel="noopener noreferrer" xlink:title="index.ts">
 <path fill="#ddfeff" stroke="black" d="M149.25,-3519.85C149.25,-3519.85 107.79,-3519.85 107.79,-3519.85 104.65,-3519.85 101.52,-3516.72 101.52,-3513.58 101.52,-3513.58 101.52,-3507.32 101.52,-3507.32 101.52,-3504.18 104.65,-3501.05 107.79,-3501.05 107.79,-3501.05 149.25,-3501.05 149.25,-3501.05 152.39,-3501.05 155.52,-3504.18 155.52,-3507.32 155.52,-3507.32 155.52,-3513.58 155.52,-3513.58 155.52,-3516.72 152.39,-3519.85 149.25,-3519.85"/>
 <text xml:space="preserve" text-anchor="start" x="113.01" y="-3506.85" font-family="Helvetica,sans-Serif" font-size="9.00">index.ts</text>
 </a>
@@ -3044,7 +3099,7 @@
 <!-- client/src/lobby.tsx -->
 <g id="node41" class="node">
 <title>client/src/lobby.tsx</title>
-<g id="a_node41"><a xlink:href="client/src/lobby.tsx" xlink:title="lobby.tsx">
+<g id="a_node41"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/lobby.tsx" target="_blank" rel="noopener noreferrer" xlink:title="lobby.tsx">
 <path fill="#bbfeff" stroke="black" d="M444.58,-3255.85C444.58,-3255.85 403.11,-3255.85 403.11,-3255.85 399.98,-3255.85 396.84,-3252.72 396.84,-3249.58 396.84,-3249.58 396.84,-3243.32 396.84,-3243.32 396.84,-3240.18 399.98,-3237.05 403.11,-3237.05 403.11,-3237.05 444.58,-3237.05 444.58,-3237.05 447.71,-3237.05 450.84,-3240.18 450.84,-3243.32 450.84,-3243.32 450.84,-3249.58 450.84,-3249.58 450.84,-3252.72 447.71,-3255.85 444.58,-3255.85"/>
 <text xml:space="preserve" text-anchor="start" x="406.08" y="-3242.85" font-family="Helvetica,sans-Serif" font-size="9.00">lobby.tsx</text>
 </a>
@@ -3059,7 +3114,7 @@
 <!-- client/src/match&#45;history.ts -->
 <g id="node42" class="node">
 <title>client/src/match&#45;history.ts</title>
-<g id="a_node42"><a xlink:href="client/src/match-history.ts" xlink:title="match&#45;history.ts">
+<g id="a_node42"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/match-history.ts" target="_blank" rel="noopener noreferrer" xlink:title="match&#45;history.ts">
 <path fill="#ddfeff" stroke="black" d="M254.53,-3462.85C254.53,-3462.85 187.55,-3462.85 187.55,-3462.85 184.42,-3462.85 181.28,-3459.72 181.28,-3456.58 181.28,-3456.58 181.28,-3450.32 181.28,-3450.32 181.28,-3447.18 184.42,-3444.05 187.55,-3444.05 187.55,-3444.05 254.53,-3444.05 254.53,-3444.05 257.66,-3444.05 260.8,-3447.18 260.8,-3450.32 260.8,-3450.32 260.8,-3456.58 260.8,-3456.58 260.8,-3459.72 257.66,-3462.85 254.53,-3462.85"/>
 <text xml:space="preserve" text-anchor="start" x="189.28" y="-3449.85" font-family="Helvetica,sans-Serif" font-size="9.00">match&#45;history.ts</text>
 </a>
@@ -3200,7 +3255,7 @@
 <!-- client/src/lobby/CascadeVisualizer.tsx -->
 <g id="node48" class="node">
 <title>client/src/lobby/CascadeVisualizer.tsx</title>
-<g id="a_node48"><a xlink:href="client/src/lobby/CascadeVisualizer.tsx" xlink:title="CascadeVisualizer.tsx">
+<g id="a_node48"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/lobby/CascadeVisualizer.tsx" target="_blank" rel="noopener noreferrer" xlink:title="CascadeVisualizer.tsx">
 <path fill="#bbfeff" stroke="black" d="M572.87,-3363.85C572.87,-3363.85 480.87,-3363.85 480.87,-3363.85 477.74,-3363.85 474.6,-3360.72 474.6,-3357.58 474.6,-3357.58 474.6,-3351.32 474.6,-3351.32 474.6,-3348.18 477.74,-3345.05 480.87,-3345.05 480.87,-3345.05 572.87,-3345.05 572.87,-3345.05 576.01,-3345.05 579.14,-3348.18 579.14,-3351.32 579.14,-3351.32 579.14,-3357.58 579.14,-3357.58 579.14,-3360.72 576.01,-3363.85 572.87,-3363.85"/>
 <text xml:space="preserve" text-anchor="start" x="482.6" y="-3350.85" font-family="Helvetica,sans-Serif" font-size="9.00">CascadeVisualizer.tsx</text>
 </a>
@@ -3215,7 +3270,7 @@
 <!-- client/src/lobby/ProfileLink.tsx -->
 <g id="node49" class="node">
 <title>client/src/lobby/ProfileLink.tsx</title>
-<g id="a_node49"><a xlink:href="client/src/lobby/ProfileLink.tsx" xlink:title="ProfileLink.tsx">
+<g id="a_node49"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/lobby/ProfileLink.tsx" target="_blank" rel="noopener noreferrer" xlink:title="ProfileLink.tsx">
 <path fill="#bbfeff" stroke="black" d="M556.62,-3394.85C556.62,-3394.85 497.13,-3394.85 497.13,-3394.85 493.99,-3394.85 490.86,-3391.72 490.86,-3388.58 490.86,-3388.58 490.86,-3382.32 490.86,-3382.32 490.86,-3379.18 493.99,-3376.05 497.13,-3376.05 497.13,-3376.05 556.62,-3376.05 556.62,-3376.05 559.75,-3376.05 562.88,-3379.18 562.88,-3382.32 562.88,-3382.32 562.88,-3388.58 562.88,-3388.58 562.88,-3391.72 559.75,-3394.85 556.62,-3394.85"/>
 <text xml:space="preserve" text-anchor="start" x="498.86" y="-3381.85" font-family="Helvetica,sans-Serif" font-size="9.00">ProfileLink.tsx</text>
 </a>
@@ -3230,7 +3285,7 @@
 <!-- client/src/lobby/PublicProfileView.tsx -->
 <g id="node50" class="node">
 <title>client/src/lobby/PublicProfileView.tsx</title>
-<g id="a_node50"><a xlink:href="client/src/lobby/PublicProfileView.tsx" xlink:title="PublicProfileView.tsx">
+<g id="a_node50"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/lobby/PublicProfileView.tsx" target="_blank" rel="noopener noreferrer" xlink:title="PublicProfileView.tsx">
 <path fill="#bbfeff" stroke="black" d="M570.37,-3332.85C570.37,-3332.85 483.37,-3332.85 483.37,-3332.85 480.24,-3332.85 477.11,-3329.72 477.11,-3326.58 477.11,-3326.58 477.11,-3320.32 477.11,-3320.32 477.11,-3317.18 480.24,-3314.05 483.37,-3314.05 483.37,-3314.05 570.37,-3314.05 570.37,-3314.05 573.5,-3314.05 576.64,-3317.18 576.64,-3320.32 576.64,-3320.32 576.64,-3326.58 576.64,-3326.58 576.64,-3329.72 573.5,-3332.85 570.37,-3332.85"/>
 <text xml:space="preserve" text-anchor="start" x="485.11" y="-3319.85" font-family="Helvetica,sans-Serif" font-size="9.00">PublicProfileView.tsx</text>
 </a>
@@ -3245,7 +3300,7 @@
 <!-- client/src/waiting.tsx -->
 <g id="node51" class="node">
 <title>client/src/waiting.tsx</title>
-<g id="a_node51"><a xlink:href="client/src/waiting.tsx" xlink:title="waiting.tsx">
+<g id="a_node51"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/waiting.tsx" target="_blank" rel="noopener noreferrer" xlink:title="waiting.tsx">
 <path fill="#bbfeff" stroke="black" d="M549.61,-3298.85C549.61,-3298.85 504.13,-3298.85 504.13,-3298.85 501,-3298.85 497.86,-3295.72 497.86,-3292.58 497.86,-3292.58 497.86,-3286.32 497.86,-3286.32 497.86,-3283.18 501,-3280.05 504.13,-3280.05 504.13,-3280.05 549.61,-3280.05 549.61,-3280.05 552.75,-3280.05 555.88,-3283.18 555.88,-3286.32 555.88,-3286.32 555.88,-3292.58 555.88,-3292.58 555.88,-3295.72 552.75,-3298.85 549.61,-3298.85"/>
 <text xml:space="preserve" text-anchor="start" x="505.86" y="-3285.85" font-family="Helvetica,sans-Serif" font-size="9.00">waiting.tsx</text>
 </a>
@@ -3362,7 +3417,7 @@
 <!-- client/src/telemetry&#45;config.ts -->
 <g id="node47" class="node">
 <title>client/src/telemetry&#45;config.ts</title>
-<g id="a_node47"><a xlink:href="client/src/telemetry-config.ts" xlink:title="telemetry&#45;config.ts">
+<g id="a_node47"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/telemetry-config.ts" target="_blank" rel="noopener noreferrer" xlink:title="telemetry&#45;config.ts">
 <path fill="#ddfeff" stroke="black" d="M369.82,-3284.85C369.82,-3284.85 292.82,-3284.85 292.82,-3284.85 289.69,-3284.85 286.56,-3281.72 286.56,-3278.58 286.56,-3278.58 286.56,-3272.32 286.56,-3272.32 286.56,-3269.18 289.69,-3266.05 292.82,-3266.05 292.82,-3266.05 369.82,-3266.05 369.82,-3266.05 372.95,-3266.05 376.08,-3269.18 376.08,-3272.32 376.08,-3272.32 376.08,-3278.58 376.08,-3278.58 376.08,-3281.72 372.95,-3284.85 369.82,-3284.85"/>
 <text xml:space="preserve" text-anchor="start" x="294.56" y="-3271.85" font-family="Helvetica,sans-Serif" font-size="9.00">telemetry&#45;config.ts</text>
 </a>
@@ -3413,7 +3468,7 @@
 <!-- client/src/vite&#45;env.d.ts -->
 <g id="node56" class="node">
 <title>client/src/vite&#45;env.d.ts</title>
-<g id="a_node56"><a xlink:href="client/src/vite-env.d.ts" xlink:title="vite&#45;env.d.ts">
+<g id="a_node56"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/client/src/vite-env.d.ts" target="_blank" rel="noopener noreferrer" xlink:title="vite&#45;env.d.ts">
 <path fill="#ccffcc" stroke="black" d="M82.25,-3482.85C82.25,-3482.85 30.27,-3482.85 30.27,-3482.85 27.13,-3482.85 24,-3479.72 24,-3476.58 24,-3476.58 24,-3470.32 24,-3470.32 24,-3467.18 27.13,-3464.05 30.27,-3464.05 30.27,-3464.05 82.25,-3464.05 82.25,-3464.05 85.39,-3464.05 88.52,-3467.18 88.52,-3470.32 88.52,-3470.32 88.52,-3476.58 88.52,-3476.58 88.52,-3479.72 85.39,-3482.85 82.25,-3482.85"/>
 <text xml:space="preserve" text-anchor="start" x="32" y="-3469.85" font-family="Helvetica,sans-Serif" font-size="9.00">vite&#45;env.d.ts</text>
 </a>
@@ -3422,7 +3477,7 @@
 <!-- engine/src/assurance/combat&#45;proof&#45;domain.ts -->
 <g id="node57" class="node">
 <title>engine/src/assurance/combat&#45;proof&#45;domain.ts</title>
-<g id="a_node57"><a xlink:href="engine/src/assurance/combat-proof-domain.ts" xlink:title="combat&#45;proof&#45;domain.ts">
+<g id="a_node57"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/engine/src/assurance/combat-proof-domain.ts" target="_blank" rel="noopener noreferrer" xlink:title="combat&#45;proof&#45;domain.ts">
 <path fill="#ccffcc" stroke="black" d="M723.91,-2335.85C723.91,-2335.85 625.41,-2335.85 625.41,-2335.85 622.27,-2335.85 619.14,-2332.72 619.14,-2329.58 619.14,-2329.58 619.14,-2323.32 619.14,-2323.32 619.14,-2320.18 622.27,-2317.05 625.41,-2317.05 625.41,-2317.05 723.91,-2317.05 723.91,-2317.05 727.05,-2317.05 730.18,-2320.18 730.18,-2323.32 730.18,-2323.32 730.18,-2329.58 730.18,-2329.58 730.18,-2332.72 727.05,-2335.85 723.91,-2335.85"/>
 <text xml:space="preserve" text-anchor="start" x="627.14" y="-2322.85" font-family="Helvetica,sans-Serif" font-size="9.00">combat&#45;proof&#45;domain.ts</text>
 </a>
@@ -3431,7 +3486,7 @@
 <!-- engine/src/assurance/combat&#45;reference.ts -->
 <g id="node58" class="node">
 <title>engine/src/assurance/combat&#45;reference.ts</title>
-<g id="a_node58"><a xlink:href="engine/src/assurance/combat-reference.ts" xlink:title="combat&#45;reference.ts">
+<g id="a_node58"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/engine/src/assurance/combat-reference.ts" target="_blank" rel="noopener noreferrer" xlink:title="combat&#45;reference.ts">
 <path fill="#ccffcc" stroke="black" d="M716.41,-2366.85C716.41,-2366.85 632.91,-2366.85 632.91,-2366.85 629.78,-2366.85 626.64,-2363.72 626.64,-2360.58 626.64,-2360.58 626.64,-2354.32 626.64,-2354.32 626.64,-2351.18 629.78,-2348.05 632.91,-2348.05 632.91,-2348.05 716.41,-2348.05 716.41,-2348.05 719.54,-2348.05 722.68,-2351.18 722.68,-2354.32 722.68,-2354.32 722.68,-2360.58 722.68,-2360.58 722.68,-2363.72 719.54,-2366.85 716.41,-2366.85"/>
 <text xml:space="preserve" text-anchor="start" x="634.64" y="-2353.85" font-family="Helvetica,sans-Serif" font-size="9.00">combat&#45;reference.ts</text>
 </a>
@@ -3500,7 +3555,7 @@
 <!-- engine/src/calculation&#45;provenance.ts -->
 <g id="node64" class="node">
 <title>engine/src/calculation&#45;provenance.ts</title>
-<g id="a_node64"><a xlink:href="engine/src/calculation-provenance.ts" xlink:title="calculation&#45;provenance.ts">
+<g id="a_node64"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/engine/src/calculation-provenance.ts" target="_blank" rel="noopener noreferrer" xlink:title="calculation&#45;provenance.ts">
 <path fill="#ddfeff" stroke="black" d="M1342.86,-2350.85C1342.86,-2350.85 1237.34,-2350.85 1237.34,-2350.85 1234.2,-2350.85 1231.07,-2347.72 1231.07,-2344.58 1231.07,-2344.58 1231.07,-2338.32 1231.07,-2338.32 1231.07,-2335.18 1234.2,-2332.05 1237.34,-2332.05 1237.34,-2332.05 1342.86,-2332.05 1342.86,-2332.05 1345.99,-2332.05 1349.13,-2335.18 1349.13,-2338.32 1349.13,-2338.32 1349.13,-2344.58 1349.13,-2344.58 1349.13,-2347.72 1345.99,-2350.85 1342.86,-2350.85"/>
 <text xml:space="preserve" text-anchor="start" x="1239.07" y="-2337.85" font-family="Helvetica,sans-Serif" font-size="9.00">calculation&#45;provenance.ts</text>
 </a>
@@ -3515,7 +3570,7 @@
 <!-- engine/src/combat&#45;math.ts -->
 <g id="node65" class="node">
 <title>engine/src/combat&#45;math.ts</title>
-<g id="a_node65"><a xlink:href="engine/src/combat-math.ts" xlink:title="combat&#45;math.ts">
+<g id="a_node65"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/engine/src/combat-math.ts" target="_blank" rel="noopener noreferrer" xlink:title="combat&#45;math.ts">
 <path fill="#ddfeff" stroke="black" d="M1322.84,-2403.85C1322.84,-2403.85 1257.36,-2403.85 1257.36,-2403.85 1254.22,-2403.85 1251.09,-2400.72 1251.09,-2397.58 1251.09,-2397.58 1251.09,-2391.32 1251.09,-2391.32 1251.09,-2388.18 1254.22,-2385.05 1257.36,-2385.05 1257.36,-2385.05 1322.84,-2385.05 1322.84,-2385.05 1325.98,-2385.05 1329.11,-2388.18 1329.11,-2391.32 1329.11,-2391.32 1329.11,-2397.58 1329.11,-2397.58 1329.11,-2400.72 1325.98,-2403.85 1322.84,-2403.85"/>
 <text xml:space="preserve" text-anchor="start" x="1259.09" y="-2390.85" font-family="Helvetica,sans-Serif" font-size="9.00">combat&#45;math.ts</text>
 </a>
@@ -3620,7 +3675,7 @@
 <!-- server/src/abTests.ts -->
 <g id="node76" class="node">
 <title>server/src/abTests.ts</title>
-<g id="a_node76"><a xlink:href="server/src/abTests.ts" xlink:title="abTests.ts">
+<g id="a_node76"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/abTests.ts" target="_blank" rel="noopener noreferrer" xlink:title="abTests.ts">
 <path fill="#ddfeff" stroke="black" d="M549.36,-1432.85C549.36,-1432.85 504.38,-1432.85 504.38,-1432.85 501.25,-1432.85 498.11,-1429.72 498.11,-1426.58 498.11,-1426.58 498.11,-1420.32 498.11,-1420.32 498.11,-1417.18 501.25,-1414.05 504.38,-1414.05 504.38,-1414.05 549.36,-1414.05 549.36,-1414.05 552.5,-1414.05 555.63,-1417.18 555.63,-1420.32 555.63,-1420.32 555.63,-1426.58 555.63,-1426.58 555.63,-1429.72 552.5,-1432.85 549.36,-1432.85"/>
 <text xml:space="preserve" text-anchor="start" x="506.11" y="-1419.85" font-family="Helvetica,sans-Serif" font-size="9.00">abTests.ts</text>
 </a>
@@ -3629,7 +3684,7 @@
 <!-- server/src/achievements/detector.ts -->
 <g id="node77" class="node">
 <title>server/src/achievements/detector.ts</title>
-<g id="a_node77"><a xlink:href="server/src/achievements/detector.ts" xlink:title="detector.ts">
+<g id="a_node77"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/achievements/detector.ts" target="_blank" rel="noopener noreferrer" xlink:title="detector.ts">
 <path fill="#ccffcc" stroke="black" d="M834.19,-1072.85C834.19,-1072.85 788.7,-1072.85 788.7,-1072.85 785.57,-1072.85 782.44,-1069.72 782.44,-1066.58 782.44,-1066.58 782.44,-1060.32 782.44,-1060.32 782.44,-1057.18 785.57,-1054.05 788.7,-1054.05 788.7,-1054.05 834.19,-1054.05 834.19,-1054.05 837.32,-1054.05 840.46,-1057.18 840.46,-1060.32 840.46,-1060.32 840.46,-1066.58 840.46,-1066.58 840.46,-1069.72 837.32,-1072.85 834.19,-1072.85"/>
 <text xml:space="preserve" text-anchor="start" x="790.44" y="-1059.85" font-family="Helvetica,sans-Serif" font-size="9.00">detector.ts</text>
 </a>
@@ -3638,7 +3693,7 @@
 <!-- server/src/achievements/detectors.ts -->
 <g id="node78" class="node">
 <title>server/src/achievements/detectors.ts</title>
-<g id="a_node78"><a xlink:href="server/src/achievements/detectors.ts" xlink:title="detectors.ts">
+<g id="a_node78"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/achievements/detectors.ts" target="_blank" rel="noopener noreferrer" xlink:title="detectors.ts">
 <path fill="#ddfeff" stroke="black" d="M962.98,-1103.85C962.98,-1103.85 912.99,-1103.85 912.99,-1103.85 909.86,-1103.85 906.73,-1100.72 906.73,-1097.58 906.73,-1097.58 906.73,-1091.32 906.73,-1091.32 906.73,-1088.18 909.86,-1085.05 912.99,-1085.05 912.99,-1085.05 962.98,-1085.05 962.98,-1085.05 966.11,-1085.05 969.25,-1088.18 969.25,-1091.32 969.25,-1091.32 969.25,-1097.58 969.25,-1097.58 969.25,-1100.72 966.11,-1103.85 962.98,-1103.85"/>
 <text xml:space="preserve" text-anchor="start" x="914.73" y="-1090.85" font-family="Helvetica,sans-Serif" font-size="9.00">detectors.ts</text>
 </a>
@@ -3647,7 +3702,7 @@
 <!-- server/src/achievements/index.ts -->
 <g id="node79" class="node">
 <title>server/src/achievements/index.ts</title>
-<g id="a_node79"><a xlink:href="server/src/achievements/index.ts" xlink:title="index.ts">
+<g id="a_node79"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/achievements/index.ts" target="_blank" rel="noopener noreferrer" xlink:title="index.ts">
 <path fill="#ddfeff" stroke="black" d="M832.18,-1103.85C832.18,-1103.85 790.71,-1103.85 790.71,-1103.85 787.58,-1103.85 784.45,-1100.72 784.45,-1097.58 784.45,-1097.58 784.45,-1091.32 784.45,-1091.32 784.45,-1088.18 787.58,-1085.05 790.71,-1085.05 790.71,-1085.05 832.18,-1085.05 832.18,-1085.05 835.31,-1085.05 838.45,-1088.18 838.45,-1091.32 838.45,-1091.32 838.45,-1097.58 838.45,-1097.58 838.45,-1100.72 835.31,-1103.85 832.18,-1103.85"/>
 <text xml:space="preserve" text-anchor="start" x="795.94" y="-1090.85" font-family="Helvetica,sans-Serif" font-size="9.00">index.ts</text>
 </a>
@@ -3662,7 +3717,7 @@
 <!-- server/src/db/index.ts -->
 <g id="node80" class="node">
 <title>server/src/db/index.ts</title>
-<g id="a_node80"><a xlink:href="server/src/db/index.ts" xlink:title="index.ts">
+<g id="a_node80"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/db/index.ts" target="_blank" rel="noopener noreferrer" xlink:title="index.ts">
 <path fill="#ddfeff" stroke="black" d="M958.72,-1844.85C958.72,-1844.85 917.25,-1844.85 917.25,-1844.85 914.12,-1844.85 910.99,-1841.72 910.99,-1838.58 910.99,-1838.58 910.99,-1832.32 910.99,-1832.32 910.99,-1829.18 914.12,-1826.05 917.25,-1826.05 917.25,-1826.05 958.72,-1826.05 958.72,-1826.05 961.85,-1826.05 964.99,-1829.18 964.99,-1832.32 964.99,-1832.32 964.99,-1838.58 964.99,-1838.58 964.99,-1841.72 961.85,-1844.85 958.72,-1844.85"/>
 <text xml:space="preserve" text-anchor="start" x="922.48" y="-1831.85" font-family="Helvetica,sans-Serif" font-size="9.00">index.ts</text>
 </a>
@@ -3677,7 +3732,7 @@
 <!-- server/src/db/observability.ts -->
 <g id="node81" class="node">
 <title>server/src/db/observability.ts</title>
-<g id="a_node81"><a xlink:href="server/src/db/observability.ts" xlink:title="observability.ts">
+<g id="a_node81"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/db/observability.ts" target="_blank" rel="noopener noreferrer" xlink:title="observability.ts">
 <path fill="#ddfeff" stroke="black" d="M969.48,-1813.85C969.48,-1813.85 906.49,-1813.85 906.49,-1813.85 903.36,-1813.85 900.23,-1810.72 900.23,-1807.58 900.23,-1807.58 900.23,-1801.32 900.23,-1801.32 900.23,-1798.18 903.36,-1795.05 906.49,-1795.05 906.49,-1795.05 969.48,-1795.05 969.48,-1795.05 972.62,-1795.05 975.75,-1798.18 975.75,-1801.32 975.75,-1801.32 975.75,-1807.58 975.75,-1807.58 975.75,-1810.72 972.62,-1813.85 969.48,-1813.85"/>
 <text xml:space="preserve" text-anchor="start" x="908.23" y="-1800.85" font-family="Helvetica,sans-Serif" font-size="9.00">observability.ts</text>
 </a>
@@ -3692,7 +3747,7 @@
 <!-- server/src/db/schema.ts -->
 <g id="node82" class="node">
 <title>server/src/db/schema.ts</title>
-<g id="a_node82"><a xlink:href="server/src/db/schema.ts" xlink:title="schema.ts">
+<g id="a_node82"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/db/schema.ts" target="_blank" rel="noopener noreferrer" xlink:title="schema.ts">
 <path fill="#ddfeff" stroke="black" d="M1078.52,-1813.85C1078.52,-1813.85 1034.04,-1813.85 1034.04,-1813.85 1030.91,-1813.85 1027.78,-1810.72 1027.78,-1807.58 1027.78,-1807.58 1027.78,-1801.32 1027.78,-1801.32 1027.78,-1798.18 1030.91,-1795.05 1034.04,-1795.05 1034.04,-1795.05 1078.52,-1795.05 1078.52,-1795.05 1081.66,-1795.05 1084.79,-1798.18 1084.79,-1801.32 1084.79,-1801.32 1084.79,-1807.58 1084.79,-1807.58 1084.79,-1810.72 1081.66,-1813.85 1078.52,-1813.85"/>
 <text xml:space="preserve" text-anchor="start" x="1035.78" y="-1800.85" font-family="Helvetica,sans-Serif" font-size="9.00">schema.ts</text>
 </a>
@@ -3719,7 +3774,7 @@
 <!-- server/src/observability.ts -->
 <g id="node117" class="node">
 <title>server/src/observability.ts</title>
-<g id="a_node117"><a xlink:href="server/src/observability.ts" xlink:title="observability.ts">
+<g id="a_node117"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/observability.ts" target="_blank" rel="noopener noreferrer" xlink:title="observability.ts">
 <path fill="#ddfeff" stroke="black" d="M1087.78,-1990.85C1087.78,-1990.85 1024.79,-1990.85 1024.79,-1990.85 1021.66,-1990.85 1018.52,-1987.72 1018.52,-1984.58 1018.52,-1984.58 1018.52,-1978.32 1018.52,-1978.32 1018.52,-1975.18 1021.66,-1972.05 1024.79,-1972.05 1024.79,-1972.05 1087.78,-1972.05 1087.78,-1972.05 1090.91,-1972.05 1094.05,-1975.18 1094.05,-1978.32 1094.05,-1978.32 1094.05,-1984.58 1094.05,-1984.58 1094.05,-1987.72 1090.91,-1990.85 1087.78,-1990.85"/>
 <text xml:space="preserve" text-anchor="start" x="1026.52" y="-1977.85" font-family="Helvetica,sans-Serif" font-size="9.00">observability.ts</text>
 </a>
@@ -3734,7 +3789,7 @@
 <!-- server/src/achievements/service.ts -->
 <g id="node83" class="node">
 <title>server/src/achievements/service.ts</title>
-<g id="a_node83"><a xlink:href="server/src/achievements/service.ts" xlink:title="service.ts">
+<g id="a_node83"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/achievements/service.ts" target="_blank" rel="noopener noreferrer" xlink:title="service.ts">
 <path fill="#ddfeff" stroke="black" d="M832.19,-1134.85C832.19,-1134.85 790.71,-1134.85 790.71,-1134.85 787.58,-1134.85 784.44,-1131.72 784.44,-1128.58 784.44,-1128.58 784.44,-1122.32 784.44,-1122.32 784.44,-1119.18 787.58,-1116.05 790.71,-1116.05 790.71,-1116.05 832.19,-1116.05 832.19,-1116.05 835.32,-1116.05 838.45,-1119.18 838.45,-1122.32 838.45,-1122.32 838.45,-1128.58 838.45,-1128.58 838.45,-1131.72 835.32,-1134.85 832.19,-1134.85"/>
 <text xml:space="preserve" text-anchor="start" x="792.44" y="-1121.85" font-family="Helvetica,sans-Serif" font-size="9.00">service.ts</text>
 </a>
@@ -3767,7 +3822,7 @@
 <!-- server/src/analysis.ts -->
 <g id="node84" class="node">
 <title>server/src/analysis.ts</title>
-<g id="a_node84"><a xlink:href="server/src/analysis.ts" xlink:title="analysis.ts">
+<g id="a_node84"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/analysis.ts" target="_blank" rel="noopener noreferrer" xlink:title="analysis.ts">
 <path fill="#ddfeff" stroke="black" d="M834.19,-1360.85C834.19,-1360.85 788.71,-1360.85 788.71,-1360.85 785.57,-1360.85 782.44,-1357.72 782.44,-1354.58 782.44,-1354.58 782.44,-1348.32 782.44,-1348.32 782.44,-1345.18 785.57,-1342.05 788.71,-1342.05 788.71,-1342.05 834.19,-1342.05 834.19,-1342.05 837.32,-1342.05 840.46,-1345.18 840.46,-1348.32 840.46,-1348.32 840.46,-1354.58 840.46,-1354.58 840.46,-1357.72 837.32,-1360.85 834.19,-1360.85"/>
 <text xml:space="preserve" text-anchor="start" x="790.44" y="-1347.85" font-family="Helvetica,sans-Serif" font-size="9.00">analysis.ts</text>
 </a>
@@ -3794,7 +3849,7 @@
 <!-- server/src/app.ts -->
 <g id="node85" class="node">
 <title>server/src/app.ts</title>
-<g id="a_node85"><a xlink:href="server/src/app.ts" xlink:title="app.ts">
+<g id="a_node85"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/app.ts" target="_blank" rel="noopener noreferrer" xlink:title="app.ts">
 <path fill="#ddfeff" stroke="black" d="M352.05,-1741.85C352.05,-1741.85 310.59,-1741.85 310.59,-1741.85 307.45,-1741.85 304.32,-1738.72 304.32,-1735.58 304.32,-1735.58 304.32,-1729.32 304.32,-1729.32 304.32,-1726.18 307.45,-1723.05 310.59,-1723.05 310.59,-1723.05 352.05,-1723.05 352.05,-1723.05 355.19,-1723.05 358.32,-1726.18 358.32,-1729.32 358.32,-1729.32 358.32,-1735.58 358.32,-1735.58 358.32,-1738.72 355.19,-1741.85 352.05,-1741.85"/>
 <text xml:space="preserve" text-anchor="start" x="319.06" y="-1728.85" font-family="Helvetica,sans-Serif" font-size="9.00">app.ts</text>
 </a>
@@ -3815,7 +3870,7 @@
 <!-- server/src/db/ledger&#45;store.ts -->
 <g id="node86" class="node">
 <title>server/src/db/ledger&#45;store.ts</title>
-<g id="a_node86"><a xlink:href="server/src/db/ledger-store.ts" xlink:title="ledger&#45;store.ts">
+<g id="a_node86"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/db/ledger-store.ts" target="_blank" rel="noopener noreferrer" xlink:title="ledger&#45;store.ts">
 <path fill="#ddfeff" stroke="black" d="M841.94,-1844.85C841.94,-1844.85 780.95,-1844.85 780.95,-1844.85 777.82,-1844.85 774.69,-1841.72 774.69,-1838.58 774.69,-1838.58 774.69,-1832.32 774.69,-1832.32 774.69,-1829.18 777.82,-1826.05 780.95,-1826.05 780.95,-1826.05 841.94,-1826.05 841.94,-1826.05 845.08,-1826.05 848.21,-1829.18 848.21,-1832.32 848.21,-1832.32 848.21,-1838.58 848.21,-1838.58 848.21,-1841.72 845.08,-1844.85 841.94,-1844.85"/>
 <text xml:space="preserve" text-anchor="start" x="782.69" y="-1831.85" font-family="Helvetica,sans-Serif" font-size="9.00">ledger&#45;store.ts</text>
 </a>
@@ -3830,7 +3885,7 @@
 <!-- server/src/db/match&#45;repo.ts -->
 <g id="node87" class="node">
 <title>server/src/db/match&#45;repo.ts</title>
-<g id="a_node87"><a xlink:href="server/src/db/match-repo.ts" xlink:title="match&#45;repo.ts">
+<g id="a_node87"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/db/match-repo.ts" target="_blank" rel="noopener noreferrer" xlink:title="match&#45;repo.ts">
 <path fill="#ddfeff" stroke="black" d="M840.69,-1813.85C840.69,-1813.85 782.2,-1813.85 782.2,-1813.85 779.07,-1813.85 775.94,-1810.72 775.94,-1807.58 775.94,-1807.58 775.94,-1801.32 775.94,-1801.32 775.94,-1798.18 779.07,-1795.05 782.2,-1795.05 782.2,-1795.05 840.69,-1795.05 840.69,-1795.05 843.82,-1795.05 846.96,-1798.18 846.96,-1801.32 846.96,-1801.32 846.96,-1807.58 846.96,-1807.58 846.96,-1810.72 843.82,-1813.85 840.69,-1813.85"/>
 <text xml:space="preserve" text-anchor="start" x="783.94" y="-1800.85" font-family="Helvetica,sans-Serif" font-size="9.00">match&#45;repo.ts</text>
 </a>
@@ -3845,7 +3900,7 @@
 <!-- server/src/event&#45;bus.ts -->
 <g id="node88" class="node">
 <title>server/src/event&#45;bus.ts</title>
-<g id="a_node88"><a xlink:href="server/src/event-bus.ts" xlink:title="event&#45;bus.ts">
+<g id="a_node88"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/event-bus.ts" target="_blank" rel="noopener noreferrer" xlink:title="event&#45;bus.ts">
 <path fill="#ddfeff" stroke="black" d="M450.09,-808.85C450.09,-808.85 397.6,-808.85 397.6,-808.85 394.46,-808.85 391.33,-805.72 391.33,-802.58 391.33,-802.58 391.33,-796.32 391.33,-796.32 391.33,-793.18 394.46,-790.05 397.6,-790.05 397.6,-790.05 450.09,-790.05 450.09,-790.05 453.22,-790.05 456.36,-793.18 456.36,-796.32 456.36,-796.32 456.36,-802.58 456.36,-802.58 456.36,-805.72 453.22,-808.85 450.09,-808.85"/>
 <text xml:space="preserve" text-anchor="start" x="399.33" y="-795.85" font-family="Helvetica,sans-Serif" font-size="9.00">event&#45;bus.ts</text>
 </a>
@@ -3860,7 +3915,7 @@
 <!-- server/src/instrument.ts -->
 <g id="node89" class="node">
 <title>server/src/instrument.ts</title>
-<g id="a_node89"><a xlink:href="server/src/instrument.ts" xlink:title="instrument.ts">
+<g id="a_node89"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/instrument.ts" target="_blank" rel="noopener noreferrer" xlink:title="instrument.ts">
 <path fill="#ddfeff" stroke="black" d="M965.48,-893.85C965.48,-893.85 910.5,-893.85 910.5,-893.85 907.36,-893.85 904.23,-890.72 904.23,-887.58 904.23,-887.58 904.23,-881.32 904.23,-881.32 904.23,-878.18 907.36,-875.05 910.5,-875.05 910.5,-875.05 965.48,-875.05 965.48,-875.05 968.61,-875.05 971.75,-878.18 971.75,-881.32 971.75,-881.32 971.75,-887.58 971.75,-887.58 971.75,-890.72 968.61,-893.85 965.48,-893.85"/>
 <text xml:space="preserve" text-anchor="start" x="912.23" y="-880.85" font-family="Helvetica,sans-Serif" font-size="9.00">instrument.ts</text>
 </a>
@@ -3875,7 +3930,7 @@
 <!-- server/src/match.ts -->
 <g id="node90" class="node">
 <title>server/src/match.ts</title>
-<g id="a_node90"><a xlink:href="server/src/match.ts" xlink:title="match.ts">
+<g id="a_node90"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/match.ts" target="_blank" rel="noopener noreferrer" xlink:title="match.ts">
 <path fill="#ddfeff" stroke="black" d="M547.61,-851.85C547.61,-851.85 506.14,-851.85 506.14,-851.85 503.01,-851.85 499.87,-848.72 499.87,-845.58 499.87,-845.58 499.87,-839.32 499.87,-839.32 499.87,-836.18 503.01,-833.05 506.14,-833.05 506.14,-833.05 547.61,-833.05 547.61,-833.05 550.74,-833.05 553.87,-836.18 553.87,-839.32 553.87,-839.32 553.87,-845.58 553.87,-845.58 553.87,-848.72 550.74,-851.85 547.61,-851.85"/>
 <text xml:space="preserve" text-anchor="start" x="509.87" y="-838.85" font-family="Helvetica,sans-Serif" font-size="9.00">match.ts</text>
 </a>
@@ -3890,7 +3945,7 @@
 <!-- server/src/metrics.ts -->
 <g id="node91" class="node">
 <title>server/src/metrics.ts</title>
-<g id="a_node91"><a xlink:href="server/src/metrics.ts" xlink:title="metrics.ts">
+<g id="a_node91"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/metrics.ts" target="_blank" rel="noopener noreferrer" xlink:title="metrics.ts">
 <path fill="#ddfeff" stroke="black" d="M832.43,-2189.85C832.43,-2189.85 790.46,-2189.85 790.46,-2189.85 787.33,-2189.85 784.2,-2186.72 784.2,-2183.58 784.2,-2183.58 784.2,-2177.32 784.2,-2177.32 784.2,-2174.18 787.33,-2171.05 790.46,-2171.05 790.46,-2171.05 832.43,-2171.05 832.43,-2171.05 835.56,-2171.05 838.7,-2174.18 838.7,-2177.32 838.7,-2177.32 838.7,-2183.58 838.7,-2183.58 838.7,-2186.72 835.56,-2189.85 832.43,-2189.85"/>
 <text xml:space="preserve" text-anchor="start" x="792.2" y="-2176.85" font-family="Helvetica,sans-Serif" font-size="9.00">metrics.ts</text>
 </a>
@@ -3905,7 +3960,7 @@
 <!-- server/src/routes/auth.ts -->
 <g id="node92" class="node">
 <title>server/src/routes/auth.ts</title>
-<g id="a_node92"><a xlink:href="server/src/routes/auth.ts" xlink:title="auth.ts">
+<g id="a_node92"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/routes/auth.ts" target="_blank" rel="noopener noreferrer" xlink:title="auth.ts">
 <path fill="#ddfeff" stroke="black" d="M444.58,-1679.85C444.58,-1679.85 403.11,-1679.85 403.11,-1679.85 399.98,-1679.85 396.84,-1676.72 396.84,-1673.58 396.84,-1673.58 396.84,-1667.32 396.84,-1667.32 396.84,-1664.18 399.98,-1661.05 403.11,-1661.05 403.11,-1661.05 444.58,-1661.05 444.58,-1661.05 447.71,-1661.05 450.84,-1664.18 450.84,-1667.32 450.84,-1667.32 450.84,-1673.58 450.84,-1673.58 450.84,-1676.72 447.71,-1679.85 444.58,-1679.85"/>
 <text xml:space="preserve" text-anchor="start" x="410.33" y="-1666.85" font-family="Helvetica,sans-Serif" font-size="9.00">auth.ts</text>
 </a>
@@ -3920,7 +3975,7 @@
 <!-- server/src/routes/discovery.ts -->
 <g id="node93" class="node">
 <title>server/src/routes/discovery.ts</title>
-<g id="a_node93"><a xlink:href="server/src/routes/discovery.ts" xlink:title="discovery.ts">
+<g id="a_node93"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/routes/discovery.ts" target="_blank" rel="noopener noreferrer" xlink:title="discovery.ts">
 <path fill="#ddfeff" stroke="black" d="M449.33,-1834.85C449.33,-1834.85 398.35,-1834.85 398.35,-1834.85 395.22,-1834.85 392.09,-1831.72 392.09,-1828.58 392.09,-1828.58 392.09,-1822.32 392.09,-1822.32 392.09,-1819.18 395.22,-1816.05 398.35,-1816.05 398.35,-1816.05 449.33,-1816.05 449.33,-1816.05 452.47,-1816.05 455.6,-1819.18 455.6,-1822.32 455.6,-1822.32 455.6,-1828.58 455.6,-1828.58 455.6,-1831.72 452.47,-1834.85 449.33,-1834.85"/>
 <text xml:space="preserve" text-anchor="start" x="400.09" y="-1821.85" font-family="Helvetica,sans-Serif" font-size="9.00">discovery.ts</text>
 </a>
@@ -3935,7 +3990,7 @@
 <!-- server/src/routes/docs.ts -->
 <g id="node94" class="node">
 <title>server/src/routes/docs.ts</title>
-<g id="a_node94"><a xlink:href="server/src/routes/docs.ts" xlink:title="docs.ts">
+<g id="a_node94"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/routes/docs.ts" target="_blank" rel="noopener noreferrer" xlink:title="docs.ts">
 <path fill="#ddfeff" stroke="black" d="M444.58,-1617.85C444.58,-1617.85 403.11,-1617.85 403.11,-1617.85 399.98,-1617.85 396.84,-1614.72 396.84,-1611.58 396.84,-1611.58 396.84,-1605.32 396.84,-1605.32 396.84,-1602.18 399.98,-1599.05 403.11,-1599.05 403.11,-1599.05 444.58,-1599.05 444.58,-1599.05 447.71,-1599.05 450.84,-1602.18 450.84,-1605.32 450.84,-1605.32 450.84,-1611.58 450.84,-1611.58 450.84,-1614.72 447.71,-1617.85 444.58,-1617.85"/>
 <text xml:space="preserve" text-anchor="start" x="409.59" y="-1604.85" font-family="Helvetica,sans-Serif" font-size="9.00">docs.ts</text>
 </a>
@@ -3950,7 +4005,7 @@
 <!-- server/src/routes/health.ts -->
 <g id="node95" class="node">
 <title>server/src/routes/health.ts</title>
-<g id="a_node95"><a xlink:href="server/src/routes/health.ts" xlink:title="health.ts">
+<g id="a_node95"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/routes/health.ts" target="_blank" rel="noopener noreferrer" xlink:title="health.ts">
 <path fill="#ddfeff" stroke="black" d="M444.58,-1586.85C444.58,-1586.85 403.11,-1586.85 403.11,-1586.85 399.98,-1586.85 396.84,-1583.72 396.84,-1580.58 396.84,-1580.58 396.84,-1574.32 396.84,-1574.32 396.84,-1571.18 399.98,-1568.05 403.11,-1568.05 403.11,-1568.05 444.58,-1568.05 444.58,-1568.05 447.71,-1568.05 450.84,-1571.18 450.84,-1574.32 450.84,-1574.32 450.84,-1580.58 450.84,-1580.58 450.84,-1583.72 447.71,-1586.85 444.58,-1586.85"/>
 <text xml:space="preserve" text-anchor="start" x="406.83" y="-1573.85" font-family="Helvetica,sans-Serif" font-size="9.00">health.ts</text>
 </a>
@@ -3965,7 +4020,7 @@
 <!-- server/src/routes/internal.ts -->
 <g id="node96" class="node">
 <title>server/src/routes/internal.ts</title>
-<g id="a_node96"><a xlink:href="server/src/routes/internal.ts" xlink:title="internal.ts">
+<g id="a_node96"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/routes/internal.ts" target="_blank" rel="noopener noreferrer" xlink:title="internal.ts">
 <path fill="#ddfeff" stroke="black" d="M445.09,-1741.85C445.09,-1741.85 402.6,-1741.85 402.6,-1741.85 399.47,-1741.85 396.33,-1738.72 396.33,-1735.58 396.33,-1735.58 396.33,-1729.32 396.33,-1729.32 396.33,-1726.18 399.47,-1723.05 402.6,-1723.05 402.6,-1723.05 445.09,-1723.05 445.09,-1723.05 448.22,-1723.05 451.35,-1726.18 451.35,-1729.32 451.35,-1729.32 451.35,-1735.58 451.35,-1735.58 451.35,-1738.72 448.22,-1741.85 445.09,-1741.85"/>
 <text xml:space="preserve" text-anchor="start" x="404.33" y="-1728.85" font-family="Helvetica,sans-Serif" font-size="9.00">internal.ts</text>
 </a>
@@ -3980,7 +4035,7 @@
 <!-- server/src/routes/ladder.ts -->
 <g id="node97" class="node">
 <title>server/src/routes/ladder.ts</title>
-<g id="a_node97"><a xlink:href="server/src/routes/ladder.ts" xlink:title="ladder.ts">
+<g id="a_node97"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/routes/ladder.ts" target="_blank" rel="noopener noreferrer" xlink:title="ladder.ts">
 <path fill="#ddfeff" stroke="black" d="M444.58,-1710.85C444.58,-1710.85 403.11,-1710.85 403.11,-1710.85 399.98,-1710.85 396.84,-1707.72 396.84,-1704.58 396.84,-1704.58 396.84,-1698.32 396.84,-1698.32 396.84,-1695.18 399.98,-1692.05 403.11,-1692.05 403.11,-1692.05 444.58,-1692.05 444.58,-1692.05 447.71,-1692.05 450.84,-1695.18 450.84,-1698.32 450.84,-1698.32 450.84,-1704.58 450.84,-1704.58 450.84,-1707.72 447.71,-1710.85 444.58,-1710.85"/>
 <text xml:space="preserve" text-anchor="start" x="406.58" y="-1697.85" font-family="Helvetica,sans-Serif" font-size="9.00">ladder.ts</text>
 </a>
@@ -3995,7 +4050,7 @@
 <!-- server/src/routes/matches.ts -->
 <g id="node98" class="node">
 <title>server/src/routes/matches.ts</title>
-<g id="a_node98"><a xlink:href="server/src/routes/matches.ts" xlink:title="matches.ts">
+<g id="a_node98"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/routes/matches.ts" target="_blank" rel="noopener noreferrer" xlink:title="matches.ts">
 <path fill="#ddfeff" stroke="black" d="M447.33,-1648.85C447.33,-1648.85 400.35,-1648.85 400.35,-1648.85 397.22,-1648.85 394.09,-1645.72 394.09,-1642.58 394.09,-1642.58 394.09,-1636.32 394.09,-1636.32 394.09,-1633.18 397.22,-1630.05 400.35,-1630.05 400.35,-1630.05 447.33,-1630.05 447.33,-1630.05 450.47,-1630.05 453.6,-1633.18 453.6,-1636.32 453.6,-1636.32 453.6,-1642.58 453.6,-1642.58 453.6,-1645.72 450.47,-1648.85 447.33,-1648.85"/>
 <text xml:space="preserve" text-anchor="start" x="402.09" y="-1635.85" font-family="Helvetica,sans-Serif" font-size="9.00">matches.ts</text>
 </a>
@@ -4010,7 +4065,7 @@
 <!-- server/src/routes/matchmaking.ts -->
 <g id="node99" class="node">
 <title>server/src/routes/matchmaking.ts</title>
-<g id="a_node99"><a xlink:href="server/src/routes/matchmaking.ts" xlink:title="matchmaking.ts">
+<g id="a_node99"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/routes/matchmaking.ts" target="_blank" rel="noopener noreferrer" xlink:title="matchmaking.ts">
 <path fill="#ddfeff" stroke="black" d="M560.12,-1710.85C560.12,-1710.85 493.63,-1710.85 493.63,-1710.85 490.49,-1710.85 487.36,-1707.72 487.36,-1704.58 487.36,-1704.58 487.36,-1698.32 487.36,-1698.32 487.36,-1695.18 490.49,-1692.05 493.63,-1692.05 493.63,-1692.05 560.12,-1692.05 560.12,-1692.05 563.25,-1692.05 566.38,-1695.18 566.38,-1698.32 566.38,-1698.32 566.38,-1704.58 566.38,-1704.58 566.38,-1707.72 563.25,-1710.85 560.12,-1710.85"/>
 <text xml:space="preserve" text-anchor="start" x="495.36" y="-1697.85" font-family="Helvetica,sans-Serif" font-size="9.00">matchmaking.ts</text>
 </a>
@@ -4025,7 +4080,7 @@
 <!-- server/src/routes/profiles.ts -->
 <g id="node100" class="node">
 <title>server/src/routes/profiles.ts</title>
-<g id="a_node100"><a xlink:href="server/src/routes/profiles.ts" xlink:title="profiles.ts">
+<g id="a_node100"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/routes/profiles.ts" target="_blank" rel="noopener noreferrer" xlink:title="profiles.ts">
 <path fill="#ddfeff" stroke="black" d="M444.83,-1555.85C444.83,-1555.85 402.85,-1555.85 402.85,-1555.85 399.72,-1555.85 396.59,-1552.72 396.59,-1549.58 396.59,-1549.58 396.59,-1543.32 396.59,-1543.32 396.59,-1540.18 399.72,-1537.05 402.85,-1537.05 402.85,-1537.05 444.83,-1537.05 444.83,-1537.05 447.97,-1537.05 451.1,-1540.18 451.1,-1543.32 451.1,-1543.32 451.1,-1549.58 451.1,-1549.58 451.1,-1552.72 447.97,-1555.85 444.83,-1555.85"/>
 <text xml:space="preserve" text-anchor="start" x="404.59" y="-1542.85" font-family="Helvetica,sans-Serif" font-size="9.00">profiles.ts</text>
 </a>
@@ -4040,7 +4095,7 @@
 <!-- server/src/routes/social.ts -->
 <g id="node101" class="node">
 <title>server/src/routes/social.ts</title>
-<g id="a_node101"><a xlink:href="server/src/routes/social.ts" xlink:title="social.ts">
+<g id="a_node101"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/routes/social.ts" target="_blank" rel="noopener noreferrer" xlink:title="social.ts">
 <path fill="#ddfeff" stroke="black" d="M444.58,-1803.85C444.58,-1803.85 403.11,-1803.85 403.11,-1803.85 399.98,-1803.85 396.84,-1800.72 396.84,-1797.58 396.84,-1797.58 396.84,-1791.32 396.84,-1791.32 396.84,-1788.18 399.98,-1785.05 403.11,-1785.05 403.11,-1785.05 444.58,-1785.05 444.58,-1785.05 447.71,-1785.05 450.84,-1788.18 450.84,-1791.32 450.84,-1791.32 450.84,-1797.58 450.84,-1797.58 450.84,-1800.72 447.71,-1803.85 444.58,-1803.85"/>
 <text xml:space="preserve" text-anchor="start" x="407.59" y="-1790.85" font-family="Helvetica,sans-Serif" font-size="9.00">social.ts</text>
 </a>
@@ -4055,7 +4110,7 @@
 <!-- server/src/routes/spectator.ts -->
 <g id="node102" class="node">
 <title>server/src/routes/spectator.ts</title>
-<g id="a_node102"><a xlink:href="server/src/routes/spectator.ts" xlink:title="spectator.ts">
+<g id="a_node102"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/routes/spectator.ts" target="_blank" rel="noopener noreferrer" xlink:title="spectator.ts">
 <path fill="#ddfeff" stroke="black" d="M448.84,-1865.85C448.84,-1865.85 398.85,-1865.85 398.85,-1865.85 395.72,-1865.85 392.58,-1862.72 392.58,-1859.58 392.58,-1859.58 392.58,-1853.32 392.58,-1853.32 392.58,-1850.18 395.72,-1847.05 398.85,-1847.05 398.85,-1847.05 448.84,-1847.05 448.84,-1847.05 451.97,-1847.05 455.1,-1850.18 455.1,-1853.32 455.1,-1853.32 455.1,-1859.58 455.1,-1859.58 455.1,-1862.72 451.97,-1865.85 448.84,-1865.85"/>
 <text xml:space="preserve" text-anchor="start" x="400.58" y="-1852.85" font-family="Helvetica,sans-Serif" font-size="9.00">spectator.ts</text>
 </a>
@@ -4070,7 +4125,7 @@
 <!-- server/src/routes/stats.ts -->
 <g id="node103" class="node">
 <title>server/src/routes/stats.ts</title>
-<g id="a_node103"><a xlink:href="server/src/routes/stats.ts" xlink:title="stats.ts">
+<g id="a_node103"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/routes/stats.ts" target="_blank" rel="noopener noreferrer" xlink:title="stats.ts">
 <path fill="#ddfeff" stroke="black" d="M444.58,-1896.85C444.58,-1896.85 403.11,-1896.85 403.11,-1896.85 399.98,-1896.85 396.84,-1893.72 396.84,-1890.58 396.84,-1890.58 396.84,-1884.32 396.84,-1884.32 396.84,-1881.18 399.98,-1878.05 403.11,-1878.05 403.11,-1878.05 444.58,-1878.05 444.58,-1878.05 447.71,-1878.05 450.84,-1881.18 450.84,-1884.32 450.84,-1884.32 450.84,-1890.58 450.84,-1890.58 450.84,-1893.72 447.71,-1896.85 444.58,-1896.85"/>
 <text xml:space="preserve" text-anchor="start" x="409.59" y="-1883.85" font-family="Helvetica,sans-Serif" font-size="9.00">stats.ts</text>
 </a>
@@ -4085,7 +4140,7 @@
 <!-- server/src/routes/store.ts -->
 <g id="node104" class="node">
 <title>server/src/routes/store.ts</title>
-<g id="a_node104"><a xlink:href="server/src/routes/store.ts" xlink:title="store.ts">
+<g id="a_node104"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/routes/store.ts" target="_blank" rel="noopener noreferrer" xlink:title="store.ts">
 <path fill="#ddfeff" stroke="black" d="M444.58,-1772.85C444.58,-1772.85 403.11,-1772.85 403.11,-1772.85 399.98,-1772.85 396.84,-1769.72 396.84,-1766.58 396.84,-1766.58 396.84,-1760.32 396.84,-1760.32 396.84,-1757.18 399.98,-1754.05 403.11,-1754.05 403.11,-1754.05 444.58,-1754.05 444.58,-1754.05 447.71,-1754.05 450.84,-1757.18 450.84,-1760.32 450.84,-1760.32 450.84,-1766.58 450.84,-1766.58 450.84,-1769.72 447.71,-1772.85 444.58,-1772.85"/>
 <text xml:space="preserve" text-anchor="start" x="409.09" y="-1759.85" font-family="Helvetica,sans-Serif" font-size="9.00">store.ts</text>
 </a>
@@ -4100,7 +4155,7 @@
 <!-- server/src/tracing.ts -->
 <g id="node105" class="node">
 <title>server/src/tracing.ts</title>
-<g id="a_node105"><a xlink:href="server/src/tracing.ts" xlink:title="tracing.ts">
+<g id="a_node105"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/tracing.ts" target="_blank" rel="noopener noreferrer" xlink:title="tracing.ts">
 <path fill="#ddfeff" stroke="black" d="M695.39,-2033.85C695.39,-2033.85 653.93,-2033.85 653.93,-2033.85 650.79,-2033.85 647.66,-2030.72 647.66,-2027.58 647.66,-2027.58 647.66,-2021.32 647.66,-2021.32 647.66,-2018.18 650.79,-2015.05 653.93,-2015.05 653.93,-2015.05 695.39,-2015.05 695.39,-2015.05 698.53,-2015.05 701.66,-2018.18 701.66,-2021.32 701.66,-2021.32 701.66,-2027.58 701.66,-2027.58 701.66,-2030.72 698.53,-2033.85 695.39,-2033.85"/>
 <text xml:space="preserve" text-anchor="start" x="656.4" y="-2020.85" font-family="Helvetica,sans-Serif" font-size="9.00">tracing.ts</text>
 </a>
@@ -4115,7 +4170,7 @@
 <!-- server/src/utils/openapi.ts -->
 <g id="node106" class="node">
 <title>server/src/utils/openapi.ts</title>
-<g id="a_node106"><a xlink:href="server/src/utils/openapi.ts" xlink:title="openapi.ts">
+<g id="a_node106"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/utils/openapi.ts" target="_blank" rel="noopener noreferrer" xlink:title="openapi.ts">
 <path fill="#ddfeff" stroke="black" d="M697.16,-1648.85C697.16,-1648.85 652.16,-1648.85 652.16,-1648.85 649.03,-1648.85 645.89,-1645.72 645.89,-1642.58 645.89,-1642.58 645.89,-1636.32 645.89,-1636.32 645.89,-1633.18 649.03,-1630.05 652.16,-1630.05 652.16,-1630.05 697.16,-1630.05 697.16,-1630.05 700.29,-1630.05 703.43,-1633.18 703.43,-1636.32 703.43,-1636.32 703.43,-1642.58 703.43,-1642.58 703.43,-1645.72 700.29,-1648.85 697.16,-1648.85"/>
 <text xml:space="preserve" text-anchor="start" x="653.89" y="-1635.85" font-family="Helvetica,sans-Serif" font-size="9.00">openapi.ts</text>
 </a>
@@ -4130,7 +4185,7 @@
 <!-- server/src/ws&#45;handler.ts -->
 <g id="node107" class="node">
 <title>server/src/ws&#45;handler.ts</title>
-<g id="a_node107"><a xlink:href="server/src/ws-handler.ts" xlink:title="ws&#45;handler.ts">
+<g id="a_node107"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/ws-handler.ts" target="_blank" rel="noopener noreferrer" xlink:title="ws&#45;handler.ts">
 <path fill="#ddfeff" stroke="black" d="M452.34,-2121.85C452.34,-2121.85 395.35,-2121.85 395.35,-2121.85 392.22,-2121.85 389.08,-2118.72 389.08,-2115.58 389.08,-2115.58 389.08,-2109.32 389.08,-2109.32 389.08,-2106.18 392.22,-2103.05 395.35,-2103.05 395.35,-2103.05 452.34,-2103.05 452.34,-2103.05 455.47,-2103.05 458.6,-2106.18 458.6,-2109.32 458.6,-2109.32 458.6,-2115.58 458.6,-2115.58 458.6,-2118.72 455.47,-2121.85 452.34,-2121.85"/>
 <text xml:space="preserve" text-anchor="start" x="397.08" y="-2108.85" font-family="Helvetica,sans-Serif" font-size="9.00">ws&#45;handler.ts</text>
 </a>
@@ -4193,7 +4248,7 @@
 <!-- server/src/telemetry.ts -->
 <g id="node115" class="node">
 <title>server/src/telemetry.ts</title>
-<g id="a_node115"><a xlink:href="server/src/telemetry.ts" xlink:title="telemetry.ts">
+<g id="a_node115"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/telemetry.ts" target="_blank" rel="noopener noreferrer" xlink:title="telemetry.ts">
 <path fill="#ddfeff" stroke="black" d="M836.44,-867.85C836.44,-867.85 786.46,-867.85 786.46,-867.85 783.33,-867.85 780.19,-864.72 780.19,-861.58 780.19,-861.58 780.19,-855.32 780.19,-855.32 780.19,-852.18 783.33,-849.05 786.46,-849.05 786.46,-849.05 836.44,-849.05 836.44,-849.05 839.57,-849.05 842.7,-852.18 842.7,-855.32 842.7,-855.32 842.7,-861.58 842.7,-861.58 842.7,-864.72 839.57,-867.85 836.44,-867.85"/>
 <text xml:space="preserve" text-anchor="start" x="788.19" y="-854.85" font-family="Helvetica,sans-Serif" font-size="9.00">telemetry.ts</text>
 </a>
@@ -4220,7 +4275,7 @@
 <!-- server/src/loadEnv.ts -->
 <g id="node113" class="node">
 <title>server/src/loadEnv.ts</title>
-<g id="a_node113"><a xlink:href="server/src/loadEnv.ts" xlink:title="loadEnv.ts">
+<g id="a_node113"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/loadEnv.ts" target="_blank" rel="noopener noreferrer" xlink:title="loadEnv.ts">
 <path fill="#ddfeff" stroke="black" d="M1079.03,-2021.85C1079.03,-2021.85 1033.54,-2021.85 1033.54,-2021.85 1030.41,-2021.85 1027.27,-2018.72 1027.27,-2015.58 1027.27,-2015.58 1027.27,-2009.32 1027.27,-2009.32 1027.27,-2006.18 1030.41,-2003.05 1033.54,-2003.05 1033.54,-2003.05 1079.03,-2003.05 1079.03,-2003.05 1082.16,-2003.05 1085.3,-2006.18 1085.3,-2009.32 1085.3,-2009.32 1085.3,-2015.58 1085.3,-2015.58 1085.3,-2018.72 1082.16,-2021.85 1079.03,-2021.85"/>
 <text xml:space="preserve" text-anchor="start" x="1035.27" y="-2008.85" font-family="Helvetica,sans-Serif" font-size="9.00">loadEnv.ts</text>
 </a>
@@ -4235,7 +4290,7 @@
 <!-- server/src/otel&#45;config.ts -->
 <g id="node124" class="node">
 <title>server/src/otel&#45;config.ts</title>
-<g id="a_node124"><a xlink:href="server/src/otel-config.ts" xlink:title="otel&#45;config.ts">
+<g id="a_node124"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/otel-config.ts" target="_blank" rel="noopener noreferrer" xlink:title="otel&#45;config.ts">
 <path fill="#ddfeff" stroke="black" d="M1083.53,-931.85C1083.53,-931.85 1029.04,-931.85 1029.04,-931.85 1025.91,-931.85 1022.77,-928.72 1022.77,-925.58 1022.77,-925.58 1022.77,-919.32 1022.77,-919.32 1022.77,-916.18 1025.91,-913.05 1029.04,-913.05 1029.04,-913.05 1083.53,-913.05 1083.53,-913.05 1086.66,-913.05 1089.8,-916.18 1089.8,-919.32 1089.8,-919.32 1089.8,-925.58 1089.8,-925.58 1089.8,-928.72 1086.66,-931.85 1083.53,-931.85"/>
 <text xml:space="preserve" text-anchor="start" x="1030.77" y="-918.85" font-family="Helvetica,sans-Serif" font-size="9.00">otel&#45;config.ts</text>
 </a>
@@ -4298,7 +4353,7 @@
 <!-- server/src/config.ts -->
 <g id="node108" class="node">
 <title>server/src/config.ts</title>
-<g id="a_node108"><a xlink:href="server/src/config.ts" xlink:title="config.ts">
+<g id="a_node108"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/config.ts" target="_blank" rel="noopener noreferrer" xlink:title="config.ts">
 <path fill="#ddfeff" stroke="black" d="M958.72,-2016.85C958.72,-2016.85 917.25,-2016.85 917.25,-2016.85 914.12,-2016.85 910.99,-2013.72 910.99,-2010.58 910.99,-2010.58 910.99,-2004.32 910.99,-2004.32 910.99,-2001.18 914.12,-1998.05 917.25,-1998.05 917.25,-1998.05 958.72,-1998.05 958.72,-1998.05 961.85,-1998.05 964.99,-2001.18 964.99,-2004.32 964.99,-2004.32 964.99,-2010.58 964.99,-2010.58 964.99,-2013.72 961.85,-2016.85 958.72,-2016.85"/>
 <text xml:space="preserve" text-anchor="start" x="921.23" y="-2003.85" font-family="Helvetica,sans-Serif" font-size="9.00">config.ts</text>
 </a>
@@ -4313,7 +4368,7 @@
 <!-- server/src/connection&#45;tracker.ts -->
 <g id="node109" class="node">
 <title>server/src/connection&#45;tracker.ts</title>
-<g id="a_node109"><a xlink:href="server/src/connection-tracker.ts" xlink:title="connection&#45;tracker.ts">
+<g id="a_node109"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/connection-tracker.ts" target="_blank" rel="noopener noreferrer" xlink:title="connection&#45;tracker.ts">
 <path fill="#ddfeff" stroke="black" d="M718.16,-767.85C718.16,-767.85 631.16,-767.85 631.16,-767.85 628.03,-767.85 624.89,-764.72 624.89,-761.58 624.89,-761.58 624.89,-755.32 624.89,-755.32 624.89,-752.18 628.03,-749.05 631.16,-749.05 631.16,-749.05 718.16,-749.05 718.16,-749.05 721.29,-749.05 724.43,-752.18 724.43,-755.32 724.43,-755.32 724.43,-761.58 724.43,-761.58 724.43,-764.72 721.29,-767.85 718.16,-767.85"/>
 <text xml:space="preserve" text-anchor="start" x="632.89" y="-754.85" font-family="Helvetica,sans-Serif" font-size="9.00">connection&#45;tracker.ts</text>
 </a>
@@ -4328,7 +4383,7 @@
 <!-- server/src/cosmetics.ts -->
 <g id="node111" class="node">
 <title>server/src/cosmetics.ts</title>
-<g id="a_node111"><a xlink:href="server/src/cosmetics.ts" xlink:title="cosmetics.ts">
+<g id="a_node111"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/cosmetics.ts" target="_blank" rel="noopener noreferrer" xlink:title="cosmetics.ts">
 <path fill="#ddfeff" stroke="black" d="M837.94,-1476.85C837.94,-1476.85 784.96,-1476.85 784.96,-1476.85 781.83,-1476.85 778.69,-1473.72 778.69,-1470.58 778.69,-1470.58 778.69,-1464.32 778.69,-1464.32 778.69,-1461.18 781.83,-1458.05 784.96,-1458.05 784.96,-1458.05 837.94,-1458.05 837.94,-1458.05 841.07,-1458.05 844.2,-1461.18 844.2,-1464.32 844.2,-1464.32 844.2,-1470.58 844.2,-1470.58 844.2,-1473.72 841.07,-1476.85 837.94,-1476.85"/>
 <text xml:space="preserve" text-anchor="start" x="786.69" y="-1463.85" font-family="Helvetica,sans-Serif" font-size="9.00">cosmetics.ts</text>
 </a>
@@ -4343,7 +4398,7 @@
 <!-- server/src/ladder.ts -->
 <g id="node126" class="node">
 <title>server/src/ladder.ts</title>
-<g id="a_node126"><a xlink:href="server/src/ladder.ts" xlink:title="ladder.ts">
+<g id="a_node126"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/ladder.ts" target="_blank" rel="noopener noreferrer" xlink:title="ladder.ts">
 <path fill="#ddfeff" stroke="black" d="M695.39,-1223.85C695.39,-1223.85 653.93,-1223.85 653.93,-1223.85 650.79,-1223.85 647.66,-1220.72 647.66,-1217.58 647.66,-1217.58 647.66,-1211.32 647.66,-1211.32 647.66,-1208.18 650.79,-1205.05 653.93,-1205.05 653.93,-1205.05 695.39,-1205.05 695.39,-1205.05 698.53,-1205.05 701.66,-1208.18 701.66,-1211.32 701.66,-1211.32 701.66,-1217.58 701.66,-1217.58 701.66,-1220.72 698.53,-1223.85 695.39,-1223.85"/>
 <text xml:space="preserve" text-anchor="start" x="657.4" y="-1210.85" font-family="Helvetica,sans-Serif" font-size="9.00">ladder.ts</text>
 </a>
@@ -4358,7 +4413,7 @@
 <!-- server/src/match&#45;actor.ts -->
 <g id="node129" class="node">
 <title>server/src/match&#45;actor.ts</title>
-<g id="a_node129"><a xlink:href="server/src/match-actor.ts" xlink:title="match&#45;actor.ts">
+<g id="a_node129"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/match-actor.ts" target="_blank" rel="noopener noreferrer" xlink:title="match&#45;actor.ts">
 <path fill="#ddfeff" stroke="black" d="M704.9,-883.85C704.9,-883.85 644.42,-883.85 644.42,-883.85 641.29,-883.85 638.15,-880.72 638.15,-877.58 638.15,-877.58 638.15,-871.32 638.15,-871.32 638.15,-868.18 641.29,-865.05 644.42,-865.05 644.42,-865.05 704.9,-865.05 704.9,-865.05 708.03,-865.05 711.17,-868.18 711.17,-871.32 711.17,-871.32 711.17,-877.58 711.17,-877.58 711.17,-880.72 708.03,-883.85 704.9,-883.85"/>
 <text xml:space="preserve" text-anchor="start" x="646.15" y="-870.85" font-family="Helvetica,sans-Serif" font-size="9.00">match&#45;actor.ts</text>
 </a>
@@ -4373,7 +4428,7 @@
 <!-- server/src/match&#45;types.ts -->
 <g id="node130" class="node">
 <title>server/src/match&#45;types.ts</title>
-<g id="a_node130"><a xlink:href="server/src/match-types.ts" xlink:title="match&#45;types.ts">
+<g id="a_node130"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/match-types.ts" target="_blank" rel="noopener noreferrer" xlink:title="match&#45;types.ts">
 <path fill="#ddfeff" stroke="black" d="M842.44,-968.85C842.44,-968.85 780.46,-968.85 780.46,-968.85 777.32,-968.85 774.19,-965.72 774.19,-962.58 774.19,-962.58 774.19,-956.32 774.19,-956.32 774.19,-953.18 777.32,-950.05 780.46,-950.05 780.46,-950.05 842.44,-950.05 842.44,-950.05 845.57,-950.05 848.71,-953.18 848.71,-956.32 848.71,-956.32 848.71,-962.58 848.71,-962.58 848.71,-965.72 845.57,-968.85 842.44,-968.85"/>
 <text xml:space="preserve" text-anchor="start" x="782.19" y="-955.85" font-family="Helvetica,sans-Serif" font-size="9.00">match&#45;types.ts</text>
 </a>
@@ -4388,7 +4443,7 @@
 <!-- shared/src/hash.ts -->
 <g id="node132" class="node">
 <title>shared/src/hash.ts</title>
-<g id="a_node132"><a xlink:href="shared/src/hash.ts" xlink:title="hash.ts">
+<g id="a_node132"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/shared/src/hash.ts" target="_blank" rel="noopener noreferrer" xlink:title="hash.ts">
 <path fill="#ddfeff" stroke="black" d="M1196.04,-671.85C1196.04,-671.85 1154.58,-671.85 1154.58,-671.85 1151.44,-671.85 1148.31,-668.72 1148.31,-665.58 1148.31,-665.58 1148.31,-659.32 1148.31,-659.32 1148.31,-656.18 1151.44,-653.05 1154.58,-653.05 1154.58,-653.05 1196.04,-653.05 1196.04,-653.05 1199.18,-653.05 1202.31,-656.18 1202.31,-659.32 1202.31,-659.32 1202.31,-665.58 1202.31,-665.58 1202.31,-668.72 1199.18,-671.85 1196.04,-671.85"/>
 <text xml:space="preserve" text-anchor="start" x="1160.8" y="-658.85" font-family="Helvetica,sans-Serif" font-size="9.00">hash.ts</text>
 </a>
@@ -4403,7 +4458,7 @@
 <!-- server/src/match&#45;integrity.ts -->
 <g id="node133" class="node">
 <title>server/src/match&#45;integrity.ts</title>
-<g id="a_node133"><a xlink:href="server/src/match-integrity.ts" xlink:title="match&#45;integrity.ts">
+<g id="a_node133"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/match-integrity.ts" target="_blank" rel="noopener noreferrer" xlink:title="match&#45;integrity.ts">
 <path fill="#ddfeff" stroke="black" d="M710.65,-839.85C710.65,-839.85 638.67,-839.85 638.67,-839.85 635.53,-839.85 632.4,-836.72 632.4,-833.58 632.4,-833.58 632.4,-827.32 632.4,-827.32 632.4,-824.18 635.53,-821.05 638.67,-821.05 638.67,-821.05 710.65,-821.05 710.65,-821.05 713.79,-821.05 716.92,-824.18 716.92,-827.32 716.92,-827.32 716.92,-833.58 716.92,-833.58 716.92,-836.72 713.79,-839.85 710.65,-839.85"/>
 <text xml:space="preserve" text-anchor="start" x="640.4" y="-826.85" font-family="Helvetica,sans-Serif" font-size="9.00">match&#45;integrity.ts</text>
 </a>
@@ -4418,7 +4473,7 @@
 <!-- server/src/utils/spectator&#45;delay.ts -->
 <g id="node134" class="node">
 <title>server/src/utils/spectator&#45;delay.ts</title>
-<g id="a_node134"><a xlink:href="server/src/utils/spectator-delay.ts" xlink:title="spectator&#45;delay.ts">
+<g id="a_node134"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/utils/spectator-delay.ts" target="_blank" rel="noopener noreferrer" xlink:title="spectator&#45;delay.ts">
 <path fill="#ddfeff" stroke="black" d="M711.91,-1524.85C711.91,-1524.85 637.41,-1524.85 637.41,-1524.85 634.28,-1524.85 631.14,-1521.72 631.14,-1518.58 631.14,-1518.58 631.14,-1512.32 631.14,-1512.32 631.14,-1509.18 634.28,-1506.05 637.41,-1506.05 637.41,-1506.05 711.91,-1506.05 711.91,-1506.05 715.04,-1506.05 718.18,-1509.18 718.18,-1512.32 718.18,-1512.32 718.18,-1518.58 718.18,-1518.58 718.18,-1521.72 715.04,-1524.85 711.91,-1524.85"/>
 <text xml:space="preserve" text-anchor="start" x="639.14" y="-1511.85" font-family="Helvetica,sans-Serif" font-size="9.00">spectator&#45;delay.ts</text>
 </a>
@@ -4433,7 +4488,7 @@
 <!-- server/src/utils/viewer&#45;projection.ts -->
 <g id="node135" class="node">
 <title>server/src/utils/viewer&#45;projection.ts</title>
-<g id="a_node135"><a xlink:href="server/src/utils/viewer-projection.ts" xlink:title="viewer&#45;projection.ts">
+<g id="a_node135"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/utils/viewer-projection.ts" target="_blank" rel="noopener noreferrer" xlink:title="viewer&#45;projection.ts">
 <path fill="#ddfeff" stroke="black" d="M715.16,-1586.85C715.16,-1586.85 634.16,-1586.85 634.16,-1586.85 631.03,-1586.85 627.9,-1583.72 627.9,-1580.58 627.9,-1580.58 627.9,-1574.32 627.9,-1574.32 627.9,-1571.18 631.03,-1568.05 634.16,-1568.05 634.16,-1568.05 715.16,-1568.05 715.16,-1568.05 718.29,-1568.05 721.42,-1571.18 721.42,-1574.32 721.42,-1574.32 721.42,-1580.58 721.42,-1580.58 721.42,-1583.72 718.29,-1586.85 715.16,-1586.85"/>
 <text xml:space="preserve" text-anchor="start" x="635.9" y="-1573.85" font-family="Helvetica,sans-Serif" font-size="9.00">viewer&#45;projection.ts</text>
 </a>
@@ -4490,7 +4545,7 @@
 <!-- server/src/content&#45;filter.ts -->
 <g id="node110" class="node">
 <title>server/src/content&#45;filter.ts</title>
-<g id="a_node110"><a xlink:href="server/src/content-filter.ts" xlink:title="content&#45;filter.ts">
+<g id="a_node110"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/content-filter.ts" target="_blank" rel="noopener noreferrer" xlink:title="content&#45;filter.ts">
 <path fill="#ddfeff" stroke="black" d="M705.91,-1757.85C705.91,-1757.85 643.42,-1757.85 643.42,-1757.85 640.28,-1757.85 637.15,-1754.72 637.15,-1751.58 637.15,-1751.58 637.15,-1745.32 637.15,-1745.32 637.15,-1742.18 640.28,-1739.05 643.42,-1739.05 643.42,-1739.05 705.91,-1739.05 705.91,-1739.05 709.04,-1739.05 712.17,-1742.18 712.17,-1745.32 712.17,-1745.32 712.17,-1751.58 712.17,-1751.58 712.17,-1754.72 709.04,-1757.85 705.91,-1757.85"/>
 <text xml:space="preserve" text-anchor="start" x="645.15" y="-1744.85" font-family="Helvetica,sans-Serif" font-size="9.00">content&#45;filter.ts</text>
 </a>
@@ -4505,7 +4560,7 @@
 <!-- server/src/db/user&#45;repo.ts -->
 <g id="node118" class="node">
 <title>server/src/db/user&#45;repo.ts</title>
-<g id="a_node118"><a xlink:href="server/src/db/user-repo.ts" xlink:title="user&#45;repo.ts">
+<g id="a_node118"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/db/user-repo.ts" target="_blank" rel="noopener noreferrer" xlink:title="user&#45;repo.ts">
 <path fill="#ddfeff" stroke="black" d="M837.19,-1875.85C837.19,-1875.85 785.7,-1875.85 785.7,-1875.85 782.57,-1875.85 779.44,-1872.72 779.44,-1869.58 779.44,-1869.58 779.44,-1863.32 779.44,-1863.32 779.44,-1860.18 782.57,-1857.05 785.7,-1857.05 785.7,-1857.05 837.19,-1857.05 837.19,-1857.05 840.32,-1857.05 843.46,-1860.18 843.46,-1863.32 843.46,-1863.32 843.46,-1869.58 843.46,-1869.58 843.46,-1872.72 840.32,-1875.85 837.19,-1875.85"/>
 <text xml:space="preserve" text-anchor="start" x="787.44" y="-1862.85" font-family="Helvetica,sans-Serif" font-size="9.00">user&#45;repo.ts</text>
 </a>
@@ -4520,7 +4575,7 @@
 <!-- server/src/demo&#45;mode.ts -->
 <g id="node119" class="node">
 <title>server/src/demo&#45;mode.ts</title>
-<g id="a_node119"><a xlink:href="server/src/demo-mode.ts" xlink:title="demo&#45;mode.ts">
+<g id="a_node119"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/demo-mode.ts" target="_blank" rel="noopener noreferrer" xlink:title="demo&#45;mode.ts">
 <path fill="#ddfeff" stroke="black" d="M557.37,-993.85C557.37,-993.85 496.38,-993.85 496.38,-993.85 493.24,-993.85 490.11,-990.72 490.11,-987.58 490.11,-987.58 490.11,-981.32 490.11,-981.32 490.11,-978.18 493.24,-975.05 496.38,-975.05 496.38,-975.05 557.37,-975.05 557.37,-975.05 560.5,-975.05 563.63,-978.18 563.63,-981.32 563.63,-981.32 563.63,-987.58 563.63,-987.58 563.63,-990.72 560.5,-993.85 557.37,-993.85"/>
 <text xml:space="preserve" text-anchor="start" x="498.11" y="-980.85" font-family="Helvetica,sans-Serif" font-size="9.00">demo&#45;mode.ts</text>
 </a>
@@ -4535,7 +4590,7 @@
 <!-- server/src/gamertag.ts -->
 <g id="node121" class="node">
 <title>server/src/gamertag.ts</title>
-<g id="a_node121"><a xlink:href="server/src/gamertag.ts" xlink:title="gamertag.ts">
+<g id="a_node121"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/gamertag.ts" target="_blank" rel="noopener noreferrer" xlink:title="gamertag.ts">
 <path fill="#ddfeff" stroke="black" d="M552.37,-1037.85C552.37,-1037.85 501.38,-1037.85 501.38,-1037.85 498.24,-1037.85 495.11,-1034.72 495.11,-1031.58 495.11,-1031.58 495.11,-1025.32 495.11,-1025.32 495.11,-1022.18 498.24,-1019.05 501.38,-1019.05 501.38,-1019.05 552.37,-1019.05 552.37,-1019.05 555.5,-1019.05 558.63,-1022.18 558.63,-1025.32 558.63,-1025.32 558.63,-1031.58 558.63,-1031.58 558.63,-1034.72 555.5,-1037.85 552.37,-1037.85"/>
 <text xml:space="preserve" text-anchor="start" x="503.11" y="-1024.85" font-family="Helvetica,sans-Serif" font-size="9.00">gamertag.ts</text>
 </a>
@@ -4550,7 +4605,7 @@
 <!-- server/src/services/moderation&#45;service.ts -->
 <g id="node139" class="node">
 <title>server/src/services/moderation&#45;service.ts</title>
-<g id="a_node139"><a xlink:href="server/src/services/moderation-service.ts" xlink:title="moderation&#45;service.ts">
+<g id="a_node139"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/services/moderation-service.ts" target="_blank" rel="noopener noreferrer" xlink:title="moderation&#45;service.ts">
 <path fill="#ddfeff" stroke="black" d="M571.62,-1281.85C571.62,-1281.85 482.12,-1281.85 482.12,-1281.85 478.99,-1281.85 475.86,-1278.72 475.86,-1275.58 475.86,-1275.58 475.86,-1269.32 475.86,-1269.32 475.86,-1266.18 478.99,-1263.05 482.12,-1263.05 482.12,-1263.05 571.62,-1263.05 571.62,-1263.05 574.75,-1263.05 577.89,-1266.18 577.89,-1269.32 577.89,-1269.32 577.89,-1275.58 577.89,-1275.58 577.89,-1278.72 574.75,-1281.85 571.62,-1281.85"/>
 <text xml:space="preserve" text-anchor="start" x="483.86" y="-1268.85" font-family="Helvetica,sans-Serif" font-size="9.00">moderation&#45;service.ts</text>
 </a>
@@ -4565,7 +4620,7 @@
 <!-- server/src/utils/mailer.ts -->
 <g id="node140" class="node">
 <title>server/src/utils/mailer.ts</title>
-<g id="a_node140"><a xlink:href="server/src/utils/mailer.ts" xlink:title="mailer.ts">
+<g id="a_node140"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/utils/mailer.ts" target="_blank" rel="noopener noreferrer" xlink:title="mailer.ts">
 <path fill="#ddfeff" stroke="black" d="M695.39,-1617.85C695.39,-1617.85 653.93,-1617.85 653.93,-1617.85 650.79,-1617.85 647.66,-1614.72 647.66,-1611.58 647.66,-1611.58 647.66,-1605.32 647.66,-1605.32 647.66,-1602.18 650.79,-1599.05 653.93,-1599.05 653.93,-1599.05 695.39,-1599.05 695.39,-1599.05 698.53,-1599.05 701.66,-1602.18 701.66,-1605.32 701.66,-1605.32 701.66,-1611.58 701.66,-1611.58 701.66,-1614.72 698.53,-1617.85 695.39,-1617.85"/>
 <text xml:space="preserve" text-anchor="start" x="657.66" y="-1604.85" font-family="Helvetica,sans-Serif" font-size="9.00">mailer.ts</text>
 </a>
@@ -4610,7 +4665,7 @@
 <!-- server/src/http&#45;aspect.ts -->
 <g id="node122" class="node">
 <title>server/src/http&#45;aspect.ts</title>
-<g id="a_node122"><a xlink:href="server/src/http-aspect.ts" xlink:title="http&#45;aspect.ts">
+<g id="a_node122"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/http-aspect.ts" target="_blank" rel="noopener noreferrer" xlink:title="http&#45;aspect.ts">
 <path fill="#ddfeff" stroke="black" d="M555.62,-1949.85C555.62,-1949.85 498.13,-1949.85 498.13,-1949.85 494.99,-1949.85 491.86,-1946.72 491.86,-1943.58 491.86,-1943.58 491.86,-1937.32 491.86,-1937.32 491.86,-1934.18 494.99,-1931.05 498.13,-1931.05 498.13,-1931.05 555.62,-1931.05 555.62,-1931.05 558.75,-1931.05 561.89,-1934.18 561.89,-1937.32 561.89,-1937.32 561.89,-1943.58 561.89,-1943.58 561.89,-1946.72 558.75,-1949.85 555.62,-1949.85"/>
 <text xml:space="preserve" text-anchor="start" x="499.86" y="-1936.85" font-family="Helvetica,sans-Serif" font-size="9.00">http&#45;aspect.ts</text>
 </a>
@@ -4685,7 +4740,7 @@
 <!-- server/src/middleware/internal&#45;auth.ts -->
 <g id="node137" class="node">
 <title>server/src/middleware/internal&#45;auth.ts</title>
-<g id="a_node137"><a xlink:href="server/src/middleware/internal-auth.ts" xlink:title="internal&#45;auth.ts">
+<g id="a_node137"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/middleware/internal-auth.ts" target="_blank" rel="noopener noreferrer" xlink:title="internal&#45;auth.ts">
 <path fill="#ddfeff" stroke="black" d="M558.37,-1494.85C558.37,-1494.85 495.37,-1494.85 495.37,-1494.85 492.24,-1494.85 489.11,-1491.72 489.11,-1488.58 489.11,-1488.58 489.11,-1482.32 489.11,-1482.32 489.11,-1479.18 492.24,-1476.05 495.37,-1476.05 495.37,-1476.05 558.37,-1476.05 558.37,-1476.05 561.5,-1476.05 564.64,-1479.18 564.64,-1482.32 564.64,-1482.32 564.64,-1488.58 564.64,-1488.58 564.64,-1491.72 561.5,-1494.85 558.37,-1494.85"/>
 <text xml:space="preserve" text-anchor="start" x="497.11" y="-1481.85" font-family="Helvetica,sans-Serif" font-size="9.00">internal&#45;auth.ts</text>
 </a>
@@ -4754,7 +4809,7 @@
 <!-- server/src/season.ts -->
 <g id="node128" class="node">
 <title>server/src/season.ts</title>
-<g id="a_node128"><a xlink:href="server/src/season.ts" xlink:title="season.ts">
+<g id="a_node128"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/season.ts" target="_blank" rel="noopener noreferrer" xlink:title="season.ts">
 <path fill="#ddfeff" stroke="black" d="M832.44,-1404.85C832.44,-1404.85 790.45,-1404.85 790.45,-1404.85 787.32,-1404.85 784.19,-1401.72 784.19,-1398.58 784.19,-1398.58 784.19,-1392.32 784.19,-1392.32 784.19,-1389.18 787.32,-1386.05 790.45,-1386.05 790.45,-1386.05 832.44,-1386.05 832.44,-1386.05 835.58,-1386.05 838.71,-1389.18 838.71,-1392.32 838.71,-1392.32 838.71,-1398.58 838.71,-1398.58 838.71,-1401.72 835.58,-1404.85 832.44,-1404.85"/>
 <text xml:space="preserve" text-anchor="start" x="792.19" y="-1391.85" font-family="Helvetica,sans-Serif" font-size="9.00">season.ts</text>
 </a>
@@ -4823,7 +4878,7 @@
 <!-- server/src/utils/redaction.ts -->
 <g id="node141" class="node">
 <title>server/src/utils/redaction.ts</title>
-<g id="a_node141"><a xlink:href="server/src/utils/redaction.ts" xlink:title="redaction.ts">
+<g id="a_node141"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/utils/redaction.ts" target="_blank" rel="noopener noreferrer" xlink:title="redaction.ts">
 <path fill="#ddfeff" stroke="black" d="M699.66,-1555.85C699.66,-1555.85 649.66,-1555.85 649.66,-1555.85 646.53,-1555.85 643.4,-1552.72 643.4,-1549.58 643.4,-1549.58 643.4,-1543.32 643.4,-1543.32 643.4,-1540.18 646.53,-1537.05 649.66,-1537.05 649.66,-1537.05 699.66,-1537.05 699.66,-1537.05 702.79,-1537.05 705.92,-1540.18 705.92,-1543.32 705.92,-1543.32 705.92,-1549.58 705.92,-1549.58 705.92,-1552.72 702.79,-1555.85 699.66,-1555.85"/>
 <text xml:space="preserve" text-anchor="start" x="651.4" y="-1542.85" font-family="Helvetica,sans-Serif" font-size="9.00">redaction.ts</text>
 </a>
@@ -4868,7 +4923,7 @@
 <!-- server/src/ratings.ts -->
 <g id="node127" class="node">
 <title>server/src/ratings.ts</title>
-<g id="a_node127"><a xlink:href="server/src/ratings.ts" xlink:title="ratings.ts">
+<g id="a_node127"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/ratings.ts" target="_blank" rel="noopener noreferrer" xlink:title="ratings.ts">
 <path fill="#ddfeff" stroke="black" d="M832.18,-1273.85C832.18,-1273.85 790.71,-1273.85 790.71,-1273.85 787.58,-1273.85 784.45,-1270.72 784.45,-1267.58 784.45,-1267.58 784.45,-1261.32 784.45,-1261.32 784.45,-1258.18 787.58,-1255.05 790.71,-1255.05 790.71,-1255.05 832.18,-1255.05 832.18,-1255.05 835.31,-1255.05 838.45,-1258.18 838.45,-1261.32 838.45,-1261.32 838.45,-1267.58 838.45,-1267.58 838.45,-1270.72 835.31,-1273.85 832.18,-1273.85"/>
 <text xml:space="preserve" text-anchor="start" x="793.19" y="-1260.85" font-family="Helvetica,sans-Serif" font-size="9.00">ratings.ts</text>
 </a>
@@ -5093,7 +5148,7 @@
 <!-- server/src/matchmaking&#45;queue.ts -->
 <g id="node136" class="node">
 <title>server/src/matchmaking&#45;queue.ts</title>
-<g id="a_node136"><a xlink:href="server/src/matchmaking-queue.ts" xlink:title="matchmaking&#45;queue.ts">
+<g id="a_node136"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/matchmaking-queue.ts" target="_blank" rel="noopener noreferrer" xlink:title="matchmaking&#45;queue.ts">
 <path fill="#ddfeff" stroke="black" d="M574.13,-2175.85C574.13,-2175.85 479.62,-2175.85 479.62,-2175.85 476.48,-2175.85 473.35,-2172.72 473.35,-2169.58 473.35,-2169.58 473.35,-2163.32 473.35,-2163.32 473.35,-2160.18 476.48,-2157.05 479.62,-2157.05 479.62,-2157.05 574.13,-2157.05 574.13,-2157.05 577.26,-2157.05 580.39,-2160.18 580.39,-2163.32 580.39,-2163.32 580.39,-2169.58 580.39,-2169.58 580.39,-2172.72 577.26,-2175.85 574.13,-2175.85"/>
 <text xml:space="preserve" text-anchor="start" x="481.35" y="-2162.85" font-family="Helvetica,sans-Serif" font-size="9.00">matchmaking&#45;queue.ts</text>
 </a>
@@ -5138,7 +5193,7 @@
 <!-- server/src/db/check&#45;migrations.ts -->
 <g id="node112" class="node">
 <title>server/src/db/check&#45;migrations.ts</title>
-<g id="a_node112"><a xlink:href="server/src/db/check-migrations.ts" xlink:title="check&#45;migrations.ts">
+<g id="a_node112"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/db/check-migrations.ts" target="_blank" rel="noopener noreferrer" xlink:title="check&#45;migrations.ts">
 <path fill="#ddfeff" stroke="black" d="M851.94,-1906.85C851.94,-1906.85 770.95,-1906.85 770.95,-1906.85 767.82,-1906.85 764.69,-1903.72 764.69,-1900.58 764.69,-1900.58 764.69,-1894.32 764.69,-1894.32 764.69,-1891.18 767.82,-1888.05 770.95,-1888.05 770.95,-1888.05 851.94,-1888.05 851.94,-1888.05 855.08,-1888.05 858.21,-1891.18 858.21,-1894.32 858.21,-1894.32 858.21,-1900.58 858.21,-1900.58 858.21,-1903.72 855.08,-1906.85 851.94,-1906.85"/>
 <text xml:space="preserve" text-anchor="start" x="772.69" y="-1893.85" font-family="Helvetica,sans-Serif" font-size="9.00">check&#45;migrations.ts</text>
 </a>
@@ -5153,7 +5208,7 @@
 <!-- server/src/db/migrations.ts -->
 <g id="node114" class="node">
 <title>server/src/db/migrations.ts</title>
-<g id="a_node114"><a xlink:href="server/src/db/migrations.ts" xlink:title="migrations.ts">
+<g id="a_node114"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/db/migrations.ts" target="_blank" rel="noopener noreferrer" xlink:title="migrations.ts">
 <path fill="#ddfeff" stroke="black" d="M965.23,-1937.85C965.23,-1937.85 910.75,-1937.85 910.75,-1937.85 907.61,-1937.85 904.48,-1934.72 904.48,-1931.58 904.48,-1931.58 904.48,-1925.32 904.48,-1925.32 904.48,-1922.18 907.61,-1919.05 910.75,-1919.05 910.75,-1919.05 965.23,-1919.05 965.23,-1919.05 968.36,-1919.05 971.5,-1922.18 971.5,-1925.32 971.5,-1925.32 971.5,-1931.58 971.5,-1931.58 971.5,-1934.72 968.36,-1937.85 965.23,-1937.85"/>
 <text xml:space="preserve" text-anchor="start" x="912.48" y="-1924.85" font-family="Helvetica,sans-Serif" font-size="9.00">migrations.ts</text>
 </a>
@@ -5192,7 +5247,7 @@
 <!-- server/src/db/migrate.ts -->
 <g id="node116" class="node">
 <title>server/src/db/migrate.ts</title>
-<g id="a_node116"><a xlink:href="server/src/db/migrate.ts" xlink:title="migrate.ts">
+<g id="a_node116"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/db/migrate.ts" target="_blank" rel="noopener noreferrer" xlink:title="migrate.ts">
 <path fill="#ddfeff" stroke="black" d="M832.94,-1937.85C832.94,-1937.85 789.96,-1937.85 789.96,-1937.85 786.83,-1937.85 783.69,-1934.72 783.69,-1931.58 783.69,-1931.58 783.69,-1925.32 783.69,-1925.32 783.69,-1922.18 786.83,-1919.05 789.96,-1919.05 789.96,-1919.05 832.94,-1919.05 832.94,-1919.05 836.07,-1919.05 839.2,-1922.18 839.2,-1925.32 839.2,-1925.32 839.2,-1931.58 839.2,-1931.58 839.2,-1934.72 836.07,-1937.85 832.94,-1937.85"/>
 <text xml:space="preserve" text-anchor="start" x="791.69" y="-1924.85" font-family="Helvetica,sans-Serif" font-size="9.00">migrate.ts</text>
 </a>
@@ -5237,7 +5292,7 @@
 <!-- server/src/elo.ts -->
 <g id="node120" class="node">
 <title>server/src/elo.ts</title>
-<g id="a_node120"><a xlink:href="server/src/elo.ts" xlink:title="elo.ts">
+<g id="a_node120"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/elo.ts" target="_blank" rel="noopener noreferrer" xlink:title="elo.ts">
 <path fill="#ddfeff" stroke="black" d="M958.72,-1251.85C958.72,-1251.85 917.25,-1251.85 917.25,-1251.85 914.12,-1251.85 910.99,-1248.72 910.99,-1245.58 910.99,-1245.58 910.99,-1239.32 910.99,-1239.32 910.99,-1236.18 914.12,-1233.05 917.25,-1233.05 917.25,-1233.05 958.72,-1233.05 958.72,-1233.05 961.85,-1233.05 964.99,-1236.18 964.99,-1239.32 964.99,-1239.32 964.99,-1245.58 964.99,-1245.58 964.99,-1248.72 961.85,-1251.85 958.72,-1251.85"/>
 <text xml:space="preserve" text-anchor="start" x="927.23" y="-1238.85" font-family="Helvetica,sans-Serif" font-size="9.00">elo.ts</text>
 </a>
@@ -5276,7 +5331,7 @@
 <!-- server/src/index.ts -->
 <g id="node123" class="node">
 <title>server/src/index.ts</title>
-<g id="a_node123"><a xlink:href="server/src/index.ts" xlink:title="index.ts">
+<g id="a_node123"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/index.ts" target="_blank" rel="noopener noreferrer" xlink:title="index.ts">
 <path fill="#ddfeff" stroke="black" d="M241.77,-1956.85C241.77,-1956.85 200.31,-1956.85 200.31,-1956.85 197.17,-1956.85 194.04,-1953.72 194.04,-1950.58 194.04,-1950.58 194.04,-1944.32 194.04,-1944.32 194.04,-1941.18 197.17,-1938.05 200.31,-1938.05 200.31,-1938.05 241.77,-1938.05 241.77,-1938.05 244.91,-1938.05 248.04,-1941.18 248.04,-1944.32 248.04,-1944.32 248.04,-1950.58 248.04,-1950.58 248.04,-1953.72 244.91,-1956.85 241.77,-1956.85"/>
 <text xml:space="preserve" text-anchor="start" x="205.53" y="-1943.85" font-family="Helvetica,sans-Serif" font-size="9.00">index.ts</text>
 </a>
@@ -5321,7 +5376,7 @@
 <!-- server/src/ladder&#45;simulation.ts -->
 <g id="node125" class="node">
 <title>server/src/ladder&#45;simulation.ts</title>
-<g id="a_node125"><a xlink:href="server/src/ladder-simulation.ts" xlink:title="ladder&#45;simulation.ts">
+<g id="a_node125"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/ladder-simulation.ts" target="_blank" rel="noopener noreferrer" xlink:title="ladder&#45;simulation.ts">
 <path fill="#ddfeff" stroke="black" d="M852.2,-1229.85C852.2,-1229.85 770.7,-1229.85 770.7,-1229.85 767.56,-1229.85 764.43,-1226.72 764.43,-1223.58 764.43,-1223.58 764.43,-1217.32 764.43,-1217.32 764.43,-1214.18 767.56,-1211.05 770.7,-1211.05 770.7,-1211.05 852.2,-1211.05 852.2,-1211.05 855.33,-1211.05 858.46,-1214.18 858.46,-1217.32 858.46,-1217.32 858.46,-1223.58 858.46,-1223.58 858.46,-1226.72 855.33,-1229.85 852.2,-1229.85"/>
 <text xml:space="preserve" text-anchor="start" x="772.43" y="-1216.85" font-family="Helvetica,sans-Serif" font-size="9.00">ladder&#45;simulation.ts</text>
 </a>
@@ -5456,7 +5511,7 @@
 <!-- server/src/observability/panoramic.ts -->
 <g id="node131" class="node">
 <title>server/src/observability/panoramic.ts</title>
-<g id="a_node131"><a xlink:href="server/src/observability/panoramic.ts" xlink:title="panoramic.ts">
+<g id="a_node131"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/observability/panoramic.ts" target="_blank" rel="noopener noreferrer" xlink:title="panoramic.ts">
 <path fill="#ddfeff" stroke="black" d="M838.94,-915.85C838.94,-915.85 783.95,-915.85 783.95,-915.85 780.82,-915.85 777.69,-912.72 777.69,-909.58 777.69,-909.58 777.69,-903.32 777.69,-903.32 777.69,-900.18 780.82,-897.05 783.95,-897.05 783.95,-897.05 838.94,-897.05 838.94,-897.05 842.08,-897.05 845.21,-900.18 845.21,-903.32 845.21,-903.32 845.21,-909.58 845.21,-909.58 845.21,-912.72 842.08,-915.85 838.94,-915.85"/>
 <text xml:space="preserve" text-anchor="start" x="785.69" y="-902.85" font-family="Helvetica,sans-Serif" font-size="9.00">panoramic.ts</text>
 </a>
@@ -5513,7 +5568,7 @@
 <!-- server/src/utils/projection.ts -->
 <g id="node142" class="node">
 <title>server/src/utils/projection.ts</title>
-<g id="a_node142"><a xlink:href="server/src/utils/projection.ts" xlink:title="projection.ts">
+<g id="a_node142"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/utils/projection.ts" target="_blank" rel="noopener noreferrer" xlink:title="projection.ts">
 <path fill="#ddfeff" stroke="black" d="M837.44,-1617.85C837.44,-1617.85 785.45,-1617.85 785.45,-1617.85 782.32,-1617.85 779.19,-1614.72 779.19,-1611.58 779.19,-1611.58 779.19,-1605.32 779.19,-1605.32 779.19,-1602.18 782.32,-1599.05 785.45,-1599.05 785.45,-1599.05 837.44,-1599.05 837.44,-1599.05 840.58,-1599.05 843.71,-1602.18 843.71,-1605.32 843.71,-1605.32 843.71,-1611.58 843.71,-1611.58 843.71,-1614.72 840.58,-1617.85 837.44,-1617.85"/>
 <text xml:space="preserve" text-anchor="start" x="787.19" y="-1604.85" font-family="Helvetica,sans-Serif" font-size="9.00">projection.ts</text>
 </a>
@@ -5534,7 +5589,7 @@
 <!-- server/src/ops/reset&#45;admin&#45;password.ts -->
 <g id="node138" class="node">
 <title>server/src/ops/reset&#45;admin&#45;password.ts</title>
-<g id="a_node138"><a xlink:href="server/src/ops/reset-admin-password.ts" xlink:title="reset&#45;admin&#45;password.ts">
+<g id="a_node138"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/server/src/ops/reset-admin-password.ts" target="_blank" rel="noopener noreferrer" xlink:title="reset&#45;admin&#45;password.ts">
 <path fill="#ddfeff" stroke="black" d="M862.45,-1307.85C862.45,-1307.85 760.45,-1307.85 760.45,-1307.85 757.31,-1307.85 754.18,-1304.72 754.18,-1301.58 754.18,-1301.58 754.18,-1295.32 754.18,-1295.32 754.18,-1292.18 757.31,-1289.05 760.45,-1289.05 760.45,-1289.05 862.45,-1289.05 862.45,-1289.05 865.58,-1289.05 868.71,-1292.18 868.71,-1295.32 868.71,-1295.32 868.71,-1301.58 868.71,-1301.58 868.71,-1304.72 865.58,-1307.85 862.45,-1307.85"/>
 <text xml:space="preserve" text-anchor="start" x="762.18" y="-1294.85" font-family="Helvetica,sans-Serif" font-size="9.00">reset&#45;admin&#45;password.ts</text>
 </a>
@@ -5609,7 +5664,7 @@
 <!-- shared/src/run&#45;evidence.ts -->
 <g id="node153" class="node">
 <title>shared/src/run&#45;evidence.ts</title>
-<g id="a_node153"><a xlink:href="shared/src/run-evidence.ts" xlink:title="run&#45;evidence.ts">
+<g id="a_node153"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/shared/src/run-evidence.ts" target="_blank" rel="noopener noreferrer" xlink:title="run&#45;evidence.ts">
 <path fill="#ddfeff" stroke="black" d="M1514.65,-759.85C1514.65,-759.85 1449.65,-759.85 1449.65,-759.85 1446.52,-759.85 1443.38,-756.72 1443.38,-753.58 1443.38,-753.58 1443.38,-747.32 1443.38,-747.32 1443.38,-744.18 1446.52,-741.05 1449.65,-741.05 1449.65,-741.05 1514.65,-741.05 1514.65,-741.05 1517.78,-741.05 1520.91,-744.18 1520.91,-747.32 1520.91,-747.32 1520.91,-753.58 1520.91,-753.58 1520.91,-756.72 1517.78,-759.85 1514.65,-759.85"/>
 <text xml:space="preserve" text-anchor="start" x="1451.38" y="-746.85" font-family="Helvetica,sans-Serif" font-size="9.00">run&#45;evidence.ts</text>
 </a>
@@ -5624,7 +5679,7 @@
 <!-- shared/src/types.ts -->
 <g id="node154" class="node">
 <title>shared/src/types.ts</title>
-<g id="a_node154"><a xlink:href="shared/src/types.ts" xlink:title="types.ts">
+<g id="a_node154"><a xlink:href="https://github.com/phalanxduel/phalanxduel/blob/main/shared/src/types.ts" target="_blank" rel="noopener noreferrer" xlink:title="types.ts">
 <path fill="#ccffcc" stroke="black" d="M1196.04,-920.85C1196.04,-920.85 1154.58,-920.85 1154.58,-920.85 1151.44,-920.85 1148.31,-917.72 1148.31,-914.58 1148.31,-914.58 1148.31,-908.32 1148.31,-908.32 1148.31,-905.18 1151.44,-902.05 1154.58,-902.05 1154.58,-902.05 1196.04,-902.05 1196.04,-902.05 1199.18,-902.05 1202.31,-905.18 1202.31,-908.32 1202.31,-908.32 1202.31,-914.58 1202.31,-914.58 1202.31,-917.72 1199.18,-920.85 1196.04,-920.85"/>
 <text xml:space="preserve" text-anchor="start" x="1159.8" y="-907.85" font-family="Helvetica,sans-Serif" font-size="9.00">types.ts</text>
 </a>
@@ -5873,10 +5928,16 @@
     let endpointReport = {"lanIp":"<HOST_LAN_IP>","results":[{"endpoint":{"id":"client-tls","name":"Game Client (TLS)","role":"client","domain":"play.lan.phalanxduel.com","port":443,"protocol":"https","path":"/","description":"Primary player battle arena UI (Nginx TLS -> Vite)"},"dns":{"resolvedIps":["<HOST_LAN_IP>"],"matchesLanIp":true,"status":"MATCH"},"listener":{"active":true,"bindAddress":"*","lanExposed":true},"reachability":{"lanReachable":true,"lanLatencyMs":1.2,"domainReachable":true,"domainLatencyMs":1.5,"httpStatus":200,"httpLatencyMs":2.1},"verdict":"READY"},{"endpoint":{"id":"client-http","name":"Game Client (HTTP)","role":"client","domain":"play.lan.phalanxduel.com","port":80,"protocol":"http","path":"/","description":"Player battle arena fallback HTTP ingress"},"dns":{"resolvedIps":["<HOST_LAN_IP>"],"matchesLanIp":true,"status":"MATCH"},"listener":{"active":true,"bindAddress":"*","lanExposed":true},"reachability":{"lanReachable":true,"lanLatencyMs":1.2,"domainReachable":true,"domainLatencyMs":1.5,"httpStatus":200,"httpLatencyMs":2.1},"verdict":"READY"},{"endpoint":{"id":"server-direct","name":"Game Server (Direct)","role":"server","domain":"api.lan.phalanxduel.com","port":3001,"protocol":"http","path":"/health","description":"Fastify authoritative game engine REST API & WebSocket (/ws)"},"dns":{"resolvedIps":["<HOST_LAN_IP>"],"matchesLanIp":true,"status":"MATCH"},"listener":{"active":true,"bindAddress":"*","lanExposed":true},"reachability":{"lanReachable":true,"lanLatencyMs":1.2,"domainReachable":true,"domainLatencyMs":1.5,"httpStatus":200,"httpLatencyMs":2.1},"verdict":"READY"},{"endpoint":{"id":"demo-landing","name":"Demo Presentation","role":"demo","domain":"lan.phalanxduel.com","port":443,"protocol":"https","path":"/","description":"Tournament demo presentation & landing site (Nginx)"},"dns":{"resolvedIps":["<HOST_LAN_IP>"],"matchesLanIp":true,"status":"MATCH"},"listener":{"active":true,"bindAddress":"*","lanExposed":true},"reachability":{"lanReachable":true,"lanLatencyMs":1.2,"domainReachable":true,"domainLatencyMs":1.5,"httpStatus":200,"httpLatencyMs":2.1},"verdict":"READY"},{"endpoint":{"id":"demo-cockpit","name":"Demo Cockpit Bridge","role":"demo","domain":"lan.phalanxduel.com","port":3333,"protocol":"http","path":"/health","description":"Demo cockpit HTTP media & playback bridge","isOptional":true},"dns":{"resolvedIps":["<HOST_LAN_IP>"],"matchesLanIp":true,"status":"MATCH"},"listener":{"active":true,"bindAddress":"127.0.0.1","lanExposed":false},"reachability":{"lanReachable":true,"lanLatencyMs":1.2,"domainReachable":true,"domainLatencyMs":1.5,"httpStatus":200,"httpLatencyMs":2.1},"verdict":"READY"},{"endpoint":{"id":"admin-console","name":"Admin Console","role":"admin","domain":"admin.lan.phalanxduel.com","port":443,"protocol":"https","path":"/","description":"Tournament bracket & match arbitration console","isOptional":true},"dns":{"resolvedIps":["<HOST_LAN_IP>"],"matchesLanIp":true,"status":"MATCH"},"listener":{"active":true,"bindAddress":"*","lanExposed":true},"reachability":{"lanReachable":true,"lanLatencyMs":1.2,"domainReachable":true,"domainLatencyMs":1.5,"httpStatus":200,"httpLatencyMs":2.1},"verdict":"READY"},{"endpoint":{"id":"client-vite","name":"Vite Dev Server","role":"client","domain":"127.0.0.1","port":5173,"protocol":"http","path":"/","description":"Local frontend dev server (upstream for Nginx /play)"},"dns":{"resolvedIps":["<HOST_LAN_IP>"],"matchesLanIp":true,"status":"MATCH"},"listener":{"active":true,"bindAddress":"127.0.0.1","lanExposed":false},"reachability":{"lanReachable":true,"lanLatencyMs":1.2,"domainReachable":true,"domainLatencyMs":1.5,"httpStatus":200,"httpLatencyMs":2.1},"verdict":"READY"},{"endpoint":{"id":"postgres","name":"PostgreSQL Database","role":"database","domain":"127.0.0.1","port":5432,"protocol":"tcp","description":"Postgres match persistence and replay store"},"dns":{"resolvedIps":["<HOST_LAN_IP>"],"matchesLanIp":true,"status":"MATCH"},"listener":{"active":true,"bindAddress":"127.0.0.1","lanExposed":false},"reachability":{"lanReachable":true,"lanLatencyMs":1.2,"domainReachable":true,"domainLatencyMs":1.5,"httpStatus":200,"httpLatencyMs":2.1},"verdict":"READY"},{"endpoint":{"id":"otel-collector","name":"OTel Collector","role":"observability","domain":"127.0.0.1","port":4318,"protocol":"http","path":"/v1/traces","description":"OpenTelemetry collector for tournament match telemetry","isOptional":true},"dns":{"resolvedIps":["<HOST_LAN_IP>"],"matchesLanIp":true,"status":"MATCH"},"listener":{"active":true,"bindAddress":"127.0.0.1","lanExposed":false},"reachability":{"lanReachable":true,"lanLatencyMs":1.2,"domainReachable":true,"domainLatencyMs":1.5,"httpStatus":200,"httpLatencyMs":2.1},"verdict":"READY"},{"endpoint":{"id":"openobserve","name":"OpenObserve (o2)","role":"observability","domain":"o2.lan.phalanxduel.com","port":5080,"protocol":"http","path":"/","description":"Longitudinal logs, metrics & RUM analytics backend","isOptional":true},"dns":{"resolvedIps":["<HOST_LAN_IP>"],"matchesLanIp":true,"status":"MATCH"},"listener":{"active":true,"bindAddress":"127.0.0.1","lanExposed":false},"reachability":{"lanReachable":true,"lanLatencyMs":1.2,"domainReachable":true,"domainLatencyMs":1.5,"httpStatus":200,"httpLatencyMs":2.1},"verdict":"READY"},{"endpoint":{"id":"jaeger","name":"Jaeger UI","role":"observability","domain":"jaeger.lan.phalanxduel.com","port":16686,"protocol":"http","path":"/","description":"Distributed match tracing dashboard","isOptional":true},"dns":{"resolvedIps":["<HOST_LAN_IP>"],"matchesLanIp":true,"status":"MATCH"},"listener":{"active":true,"bindAddress":"127.0.0.1","lanExposed":false},"reachability":{"lanReachable":true,"lanLatencyMs":1.2,"domainReachable":true,"domainLatencyMs":1.5,"httpStatus":200,"httpLatencyMs":2.1},"verdict":"READY"}],"allReady":true,"criticalMissing":[]};
 
     function switchTab(tabId) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-selected', 'false');
+      });
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
       const activeBtn = Array.from(document.querySelectorAll('.tab-btn')).find(b => b.getAttribute('onclick').includes(tabId));
-      if (activeBtn) activeBtn.classList.add('active');
+      if (activeBtn) {
+        activeBtn.classList.add('active');
+        activeBtn.setAttribute('aria-selected', 'true');
+      }
       const activePane = document.getElementById(tabId);
       if (activePane) activePane.classList.add('active');
     }
@@ -5952,21 +6013,30 @@
     // Initialize models list
     renderModelsList();
 
-    // Auto-fetch live status if server is running
-    fetch('/api/status')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (data && data.results) {
-          endpointReport = data;
-          renderAccessibilityMatrix();
-          if (data.lanIp) {
-            document.getElementById('lanIpText').textContent = 'LAN: ' + data.lanIp;
-            document.getElementById('lanStatusPill').className =
-              'status-pill ' + (data.allReady ? '' : 'warning');
+    // Auto-fetch live status only on local/LAN tournament hosts (never on public phalanxduel.com)
+    const isLocalHost = /^(localhost|127.0.0.1|10.|192.168.|172.(1[6-9]|2d|3[01]).)|.localhost$/.test(
+      window.location.hostname
+    );
+    if (isLocalHost) {
+      const pill = document.getElementById('lanStatusPill');
+      const refreshBtn = document.getElementById('refreshProbesBtn');
+      if (pill) pill.style.display = 'inline-flex';
+      if (refreshBtn) refreshBtn.style.display = 'inline-flex';
+      fetch('/api/status')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (data && data.results) {
+            endpointReport = data;
+            renderAccessibilityMatrix();
+            if (data.lanIp) {
+              document.getElementById('lanIpText').textContent = 'LAN: ' + data.lanIp;
+              document.getElementById('lanStatusPill').className =
+                'status-pill ' + (data.allReady ? '' : 'warning');
+            }
           }
-        }
-      })
-      .catch(() => {});
+        })
+        .catch(() => {});
+    }
   </script>
 </body>
 </html>

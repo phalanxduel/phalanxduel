@@ -107,11 +107,26 @@ function parseApiRoutes(txt: string): Array<{ method: string; path: string; tag:
   return routes;
 }
 
+function rewriteSvgRepoLinks(svg: string): string {
+  const repoBlobBase = 'https://github.com/phalanxduel/phalanxduel/blob/main/';
+  return svg.replace(
+    /\b(xlink:)?href="((?:client|server|shared|engine|docs|scripts|packages)\/[^"]+)"/g,
+    (_, prefix = '', relPath: string) =>
+      `${prefix}href="${repoBlobBase}${relPath}" target="_blank" rel="noopener noreferrer"`,
+  );
+}
+
 export async function generateLibraryHtml(): Promise<string> {
   const schemaMd = readSafe(path.join(DOCS_DIR, 'database/SCHEMA.md'));
-  const schemaErdSvg = readSafe(path.join(DOCS_DIR, 'database/schema-erd.svg'));
-  const infraSvg = readSafe(path.join(DOCS_DIR, 'system/infrastructure-topology.svg'));
-  const depGraphSvg = readSafe(path.join(DOCS_DIR, 'system/dependency-graph.svg'));
+  const schemaErdSvg = rewriteSvgRepoLinks(
+    readSafe(path.join(DOCS_DIR, 'database/schema-erd.svg')),
+  );
+  const infraSvg = rewriteSvgRepoLinks(
+    readSafe(path.join(DOCS_DIR, 'system/infrastructure-topology.svg')),
+  );
+  const depGraphSvg = rewriteSvgRepoLinks(
+    readSafe(path.join(DOCS_DIR, 'system/dependency-graph.svg')),
+  );
   const apiRoutesTxt = readSafe(path.join(DOCS_DIR, 'reference/api-routes.txt'));
 
   const tables = parseSchemaMarkdown(schemaMd);
@@ -151,7 +166,40 @@ export async function generateLibraryHtml(): Promise<string> {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Phalanx Duel — Documentation & Architecture Library</title>
+  <title>Phalanx Duel | Documentation &amp; Architecture Library</title>
+  <meta name="description" content="Interactive documentation and visual architecture library for Phalanx Duel, including the database ERD, infrastructure topology, package DAG, and Fastify API directory.">
+  <link rel="canonical" href="https://phalanxduel.com/library/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Phalanx Duel | Documentation &amp; Architecture Library">
+  <meta property="og:description" content="Interactive documentation and visual architecture library for Phalanx Duel, including the database ERD, infrastructure topology, package DAG, and Fastify API directory.">
+  <meta property="og:url" content="https://phalanxduel.com/library/">
+  <meta property="og:image" content="https://phalanxduel.com/assets/img/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Phalanx Duel | Documentation &amp; Architecture Library">
+  <meta name="twitter:description" content="Interactive documentation and visual architecture library for Phalanx Duel, including the database ERD, infrastructure topology, package DAG, and Fastify API directory.">
+  <meta name="twitter:image" content="https://phalanxduel.com/assets/img/og-image.png">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Phalanx Duel Documentation & Architecture Library",
+    "url": "https://phalanxduel.com/library/",
+    "description": "Interactive documentation and visual architecture library for Phalanx Duel, including the database ERD, infrastructure topology, package DAG, and Fastify API directory.",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "Phalanx | Open Tactical Card System",
+      "url": "https://phalanxduel.com/"
+    },
+    "author": {
+      "@type": "Person",
+      "name": "Mike Hall",
+      "url": "https://www.just3ws.com/"
+    }
+  }
+  </script>
+  <script data-goatcounter="https://stats.phalanxduel.com/count" async src="https://gc.zgo.at/count.js"></script>
   <style>
     :root {
       --bg: #0d1117;
@@ -399,35 +447,57 @@ export async function generateLibraryHtml(): Promise<string> {
       gap: 6px;
     }
     .action-btn:hover { opacity: 0.9; }
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--accent);
+      color: #0d1117;
+      padding: 8px 14px;
+      font-weight: 700;
+      z-index: 1000;
+      text-decoration: none;
+      border-radius: 0 0 6px 0;
+    }
+    .skip-link:focus { left: 0; }
+    .brand-link { text-decoration: none; color: inherit; }
+    @media (max-width: 900px) {
+      body { height: auto; min-height: 100vh; overflow: auto; }
+      header { flex-wrap: wrap; padding: 12px 16px; }
+    }
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header>
     <div class="brand">
-      <div class="brand-logo">PHALANX<span>DUEL</span> <span style="font-weight:400;font-size:14px;color:var(--text-muted)">Architecture & Reference Library</span></div>
-      <div id="lanStatusPill" class="status-pill ${endpointReport.allReady ? '' : 'warning'}">
+      <a class="brand-link" href="https://phalanxduel.com/">
+        <h1 class="brand-logo">PHALANX<span>DUEL</span> <span style="font-weight:400;font-size:14px;color:var(--text-muted)">Architecture &amp; Reference Library</span></h1>
+      </a>
+      <div id="lanStatusPill" class="status-pill ${endpointReport.allReady ? '' : 'warning'}" style="display:none">
         <span class="status-dot"></span>
         <span id="lanIpText">LAN: ${endpointReport.lanIp}</span>
       </div>
     </div>
-    <div style="display:flex;align-items:center;gap:12px">
+    <div style="display:flex;align-items:center;flex-wrap:wrap;gap:12px">
+      <a class="action-btn" href="https://phalanxduel.com/" style="text-decoration:none;background:var(--bg-card);color:var(--text-heading);border:1px solid var(--border)">← Phalanx Duel</a>
       <a class="action-btn" href="https://phalanxduel.com/library/architecture/" style="text-decoration:none;background:var(--bg-card);color:var(--text-heading);border:1px solid var(--border)">🗺️ Interactive C4 Map</a>
       <a class="action-btn" href="https://phalanxduel.com/learn/tutorials/" style="text-decoration:none;background:var(--bg-card);color:var(--text-heading);border:1px solid var(--border)">🎬 33 Video Tutorials</a>
-      <button class="action-btn" onclick="refreshProbes()">↻ Refresh Live Status</button>
+      <button id="refreshProbesBtn" class="action-btn" style="display:none" onclick="refreshProbes()">↻ Refresh Live Status</button>
     </div>
   </header>
 
-  <nav class="tabs">
-    <button class="tab-btn active" onclick="switchTab('tab-erd')">🗄️ Database Models & ERD</button>
-    <button class="tab-btn" onclick="switchTab('tab-infra')">🌐 System Topology</button>
-    <button class="tab-btn" onclick="switchTab('tab-routes')">⚡ Fastify API Directory</button>
-    <button class="tab-btn" onclick="switchTab('tab-deps')">📦 Package DAG</button>
-    <button class="tab-btn" onclick="switchTab('tab-accessibility')">🛰️ Tournament Ports Matrix</button>
-    <button class="tab-btn" onclick="switchTab('tab-players')">🎮 For Players</button>
-    <button class="tab-btn" onclick="switchTab('tab-investors')">🚀 Platform & Investor Overview</button>
+  <nav class="tabs" aria-label="Library sections" role="tablist">
+    <button class="tab-btn active" role="tab" aria-selected="true" onclick="switchTab('tab-erd')">🗄️ Database Models &amp; ERD</button>
+    <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('tab-infra')">🌐 System Topology</button>
+    <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('tab-routes')">⚡ Fastify API Directory</button>
+    <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('tab-deps')">📦 Package DAG</button>
+    <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('tab-accessibility')">🛰️ Tournament Ports Matrix</button>
+    <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('tab-players')">🎮 For Players</button>
+    <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('tab-investors')">🚀 Platform &amp; Investor Overview</button>
   </nav>
 
-  <main>
+  <main id="main">
     <!-- TAB 1: Database Models & ERD -->
     <div id="tab-erd" class="tab-pane active">
       <div class="viewer-container">
@@ -639,10 +709,16 @@ export async function generateLibraryHtml(): Promise<string> {
     let endpointReport = ${endpointsJson};
 
     function switchTab(tabId) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-selected', 'false');
+      });
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
       const activeBtn = Array.from(document.querySelectorAll('.tab-btn')).find(b => b.getAttribute('onclick').includes(tabId));
-      if (activeBtn) activeBtn.classList.add('active');
+      if (activeBtn) {
+        activeBtn.classList.add('active');
+        activeBtn.setAttribute('aria-selected', 'true');
+      }
       const activePane = document.getElementById(tabId);
       if (activePane) activePane.classList.add('active');
     }
@@ -718,21 +794,30 @@ export async function generateLibraryHtml(): Promise<string> {
     // Initialize models list
     renderModelsList();
 
-    // Auto-fetch live status if server is running
-    fetch('/api/status')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (data && data.results) {
-          endpointReport = data;
-          renderAccessibilityMatrix();
-          if (data.lanIp) {
-            document.getElementById('lanIpText').textContent = 'LAN: ' + data.lanIp;
-            document.getElementById('lanStatusPill').className =
-              'status-pill ' + (data.allReady ? '' : 'warning');
+    // Auto-fetch live status only on local/LAN tournament hosts (never on public phalanxduel.com)
+    const isLocalHost = /^(localhost|127\.0\.0\.1|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)|\.localhost$/.test(
+      window.location.hostname
+    );
+    if (isLocalHost) {
+      const pill = document.getElementById('lanStatusPill');
+      const refreshBtn = document.getElementById('refreshProbesBtn');
+      if (pill) pill.style.display = 'inline-flex';
+      if (refreshBtn) refreshBtn.style.display = 'inline-flex';
+      fetch('/api/status')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (data && data.results) {
+            endpointReport = data;
+            renderAccessibilityMatrix();
+            if (data.lanIp) {
+              document.getElementById('lanIpText').textContent = 'LAN: ' + data.lanIp;
+              document.getElementById('lanStatusPill').className =
+                'status-pill ' + (data.allReady ? '' : 'warning');
+            }
           }
-        }
-      })
-      .catch(() => {});
+        })
+        .catch(() => {});
+    }
   </script>
 </body>
 </html>
