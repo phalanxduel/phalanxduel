@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Panoramic-View-Labs/panoramic-go/pkg/panoramic"
 	"github.com/gorilla/websocket"
+	"github.com/panoramicviewlabs/panoramic-go/pkg/panoramic"
 )
 
 func TestWSClientRejoinsAndReplaysPendingAction(t *testing.T) {

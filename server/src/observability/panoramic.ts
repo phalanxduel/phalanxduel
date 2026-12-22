@@ -9,7 +9,7 @@ import {
   safeLabel as pvlSafeLabel,
   type PanoramicBoundaryRole,
   type PanoramicEventV1,
-} from '@panoramic-view/core';
+} from '@panoramicviewlabs/core';
 import type { PhalanxEvent, TransactionLogEntry } from '@phalanxduel/shared';
 
 export type PanoramicStatus = 'up' | 'down';
