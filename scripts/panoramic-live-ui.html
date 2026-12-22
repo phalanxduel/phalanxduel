@@ -1,0 +1,1071 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Phalanx Duel · Live Panoramic View Map</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0a0d13;
+        --surface: #121722;
+        --surface-2: #171e2d;
+        --border: #27324a;
+        --ink: #ecf1fa;
+        --muted: #8b9bb8;
+        --blue: #5aa7ff;
+        --cyan: #57d6e6;
+        --green: #38d399;
+        --amber: #f5b942;
+        --red: #ff6b6b;
+        --purple: #b48cff;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        --sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(circle at top left, rgba(90, 167, 255, 0.14), transparent 34rem),
+          radial-gradient(circle at top right, rgba(255, 107, 107, 0.08), transparent 28rem),
+          var(--bg);
+        color: var(--ink);
+        font: 14px/1.45 var(--sans);
+      }
+      .shell {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 1rem 1.25rem 2rem;
+      }
+      header.topbar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.9rem 1.1rem;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: linear-gradient(135deg, rgba(90, 167, 255, 0.12), rgba(18, 23, 34, 0.95) 60%);
+      }
+      .brand-kicker {
+        font: 700 11px/1 var(--mono);
+        letter-spacing: 0.16em;
+        color: var(--cyan);
+        text-transform: uppercase;
+      }
+      header.topbar h1 {
+        margin: 0.25rem 0 0;
+        font-size: 1.35rem;
+        letter-spacing: -0.02em;
+      }
+      .topbar-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.35rem 0.7rem;
+        border-radius: 999px;
+        font: 700 12px/1 var(--mono);
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+      }
+      .pill.intended {
+        color: var(--green);
+        border-color: rgba(56, 211, 153, 0.5);
+        background: rgba(56, 211, 153, 0.12);
+      }
+      .pill.interrupted {
+        color: var(--red);
+        border-color: rgba(255, 107, 107, 0.55);
+        background: rgba(255, 107, 107, 0.14);
+      }
+      .pill.orphan {
+        color: var(--amber);
+        border-color: rgba(245, 185, 66, 0.55);
+        background: rgba(245, 185, 66, 0.14);
+      }
+      .pill.idle {
+        color: var(--muted);
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: currentColor;
+        box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        color: var(--ink);
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 0.4rem 0.65rem;
+      }
+      button {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      button:hover {
+        border-color: var(--blue);
+        background: rgba(90, 167, 255, 0.18);
+      }
+      button.active {
+        border-color: var(--cyan);
+        background: rgba(87, 214, 230, 0.18);
+        color: var(--cyan);
+      }
+      a.nav-link {
+        color: var(--blue);
+        text-decoration: none;
+        font: 600 12px/1 var(--mono);
+        padding: 0.42rem 0.65rem;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface-2);
+      }
+      a.nav-link:hover {
+        border-color: var(--blue);
+      }
+      .kpi-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 0.65rem;
+        margin-top: 0.85rem;
+      }
+      .kpi {
+        padding: 0.7rem 0.85rem;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--surface);
+      }
+      .kpi-label {
+        font: 600 11px/1.2 var(--mono);
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+      .kpi-value {
+        font: 700 1.45rem/1.2 var(--mono);
+        margin-top: 0.25rem;
+      }
+      .kpi-sub {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 0.15rem;
+      }
+      .good {
+        color: var(--green);
+      }
+      .bad {
+        color: var(--red);
+      }
+      .warn {
+        color: var(--amber);
+      }
+      .panel {
+        margin-top: 0.85rem;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--surface);
+        overflow: hidden;
+      }
+      .panel-header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.65rem 0.9rem;
+        border-bottom: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.02);
+      }
+      .panel-title {
+        font: 700 12px/1 var(--mono);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--cyan);
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+        font: 12px/1 var(--mono);
+        color: var(--muted);
+      }
+      .legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+      .swatch {
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+        display: inline-block;
+      }
+      .map-wrap {
+        padding: 0.65rem;
+        overflow-x: auto;
+      }
+      svg#pv-map {
+        width: 100%;
+        min-width: 880px;
+        height: auto;
+        display: block;
+      }
+      .wf-node {
+        cursor: pointer;
+        transition: opacity 0.15s ease;
+      }
+      .wf-node:hover rect {
+        stroke-width: 2.2;
+      }
+      .pulse-ring {
+        animation: pulse 1.2s ease-out infinite;
+      }
+      @keyframes pulse {
+        0% {
+          opacity: 0.9;
+        }
+        100% {
+          opacity: 0.2;
+        }
+      }
+      .query-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        padding: 0.7rem 0.9rem;
+        border-bottom: 1px solid var(--border);
+        background: var(--surface-2);
+        align-items: center;
+      }
+      .query-bar input[type='search'] {
+        flex: 1 1 240px;
+        font-family: var(--mono);
+        font-size: 12.5px;
+      }
+      .split {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.95fr);
+        min-height: 360px;
+      }
+      @media (max-width: 980px) {
+        .split {
+          grid-template-columns: 1fr;
+        }
+      }
+      .pair-list {
+        max-height: 460px;
+        overflow-y: auto;
+        border-right: 1px solid var(--border);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12.5px;
+      }
+      th {
+        position: sticky;
+        top: 0;
+        text-align: left;
+        padding: 0.5rem 0.65rem;
+        background: var(--surface-2);
+        border-bottom: 1px solid var(--border);
+        font: 700 11px/1 var(--mono);
+        color: var(--muted);
+        text-transform: uppercase;
+      }
+      td {
+        padding: 0.48rem 0.65rem;
+        border-bottom: 1px solid rgba(39, 50, 74, 0.6);
+        vertical-align: middle;
+      }
+      tr.pair-row {
+        cursor: pointer;
+      }
+      tr.pair-row:hover {
+        background: rgba(90, 167, 255, 0.08);
+      }
+      tr.pair-row.selected {
+        background: rgba(87, 214, 230, 0.14);
+      }
+      .mono {
+        font-family: var(--mono);
+      }
+      .badge {
+        display: inline-block;
+        padding: 0.18rem 0.45rem;
+        border-radius: 5px;
+        font: 700 11px/1.2 var(--mono);
+      }
+      .b-completed {
+        background: rgba(56, 211, 153, 0.14);
+        color: var(--green);
+        border: 1px solid rgba(56, 211, 153, 0.35);
+      }
+      .b-interrupted,
+      .b-exception_only {
+        background: rgba(255, 107, 107, 0.16);
+        color: var(--red);
+        border: 1px solid rgba(255, 107, 107, 0.45);
+      }
+      .b-open {
+        background: rgba(245, 185, 66, 0.15);
+        color: var(--amber);
+        border: 1px solid rgba(245, 185, 66, 0.4);
+      }
+      .inspector {
+        padding: 0.85rem 1rem;
+        max-height: 460px;
+        overflow-y: auto;
+      }
+      .inspector h3 {
+        margin: 0 0 0.5rem;
+        font: 700 13px/1.2 var(--mono);
+        color: var(--cyan);
+      }
+      .spine {
+        display: grid;
+        gap: 0.45rem;
+        margin-bottom: 0.85rem;
+      }
+      .spine-row {
+        display: grid;
+        grid-template-columns: 125px minmax(0, 1fr);
+        gap: 0.5rem;
+        padding: 0.35rem 0.55rem;
+        border-radius: 6px;
+        background: var(--surface-2);
+        font-size: 12px;
+      }
+      .spine-key {
+        color: var(--muted);
+        font-family: var(--mono);
+      }
+      .spine-val {
+        font-family: var(--mono);
+        word-break: break-all;
+      }
+      .spine-val a {
+        color: var(--blue);
+      }
+      .stage-card {
+        padding: 0.6rem 0.75rem;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        margin-bottom: 0.55rem;
+        background: rgba(255, 255, 255, 0.02);
+      }
+      .stage-card.ingress {
+        border-left: 3px solid var(--blue);
+      }
+      .stage-card.egress {
+        border-left: 3px solid var(--green);
+      }
+      .stage-card.exception {
+        border-left: 3px solid var(--red);
+        background: rgba(255, 107, 107, 0.08);
+      }
+      .stage-card.checkpoint {
+        border-left: 3px solid var(--purple);
+      }
+      .stage-title {
+        font: 700 11px/1 var(--mono);
+        text-transform: uppercase;
+        margin-bottom: 0.25rem;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .empty {
+        padding: 2rem 1rem;
+        text-align: center;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <div>
+          <div class="brand-kicker">Panoramic View · Live Process-Pair Reality Map</div>
+          <h1>Phalanx Duel — Ingress · Egress · Exceptional Intersections</h1>
+        </div>
+        <div class="topbar-actions">
+          <span id="verdict-pill" class="pill idle"><span class="dot"></span>CONNECTING</span>
+          <button
+            id="btn-live-mark"
+            type="button"
+            title="Scope view to events from right now forward"
+          >
+            Mark Recording Start
+          </button>
+          <button
+            id="btn-show-all"
+            type="button"
+            title="Show all recent records from panoramic.jsonl"
+          >
+            All Recent
+          </button>
+          <button id="btn-pause" type="button">Pause</button>
+          <a
+            class="nav-link"
+            href="https://play.phalanxduel.localhost/?telemetry=on"
+            target="_blank"
+            rel="noopener"
+          >
+            Play Game ↗
+          </a>
+          <a class="nav-link" href="https://jaeger.localhost/search" target="_blank" rel="noopener">
+            Jaeger ↗
+          </a>
+          <a class="nav-link" href="./" target="_blank" rel="noopener">Cockpit ↗</a>
+        </div>
+      </header>
+
+      <section class="kpi-row" aria-live="polite">
+        <div class="kpi">
+          <div class="kpi-label">Ingress → Egress Closed</div>
+          <div id="kpi-completed" class="kpi-value good">0</div>
+          <div class="kpi-sub">Intended pairs completed</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Exceptional Intersections</div>
+          <div id="kpi-interrupted" class="kpi-value bad">0</div>
+          <div class="kpi-sub">Disrupted / rejected pairs</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Open Ingresses</div>
+          <div id="kpi-open" class="kpi-value warn">0</div>
+          <div id="kpi-orphans" class="kpi-sub">0 orphaned (&gt;5s)</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Hash-Chain Reality</div>
+          <div id="kpi-hash" class="kpi-value good">VERIFIED</div>
+          <div id="kpi-hash-sub" class="kpi-sub">0 links checked</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Observed Matches</div>
+          <div id="kpi-matches" class="kpi-value">0</div>
+          <div id="kpi-updated" class="kpi-sub">polling 1s</div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <span class="panel-title"
+            >Process-Pair Topology Map (click any lane or intersection to filter)</span
+          >
+          <div class="legend">
+            <span><i class="swatch" style="background: var(--blue)"></i>Ingress</span>
+            <span><i class="swatch" style="background: var(--green)"></i>Intended Egress</span>
+            <span><i class="swatch" style="background: var(--amber)"></i>Open / In-Flight</span>
+            <span
+              ><i class="swatch" style="background: var(--red)"></i>Exceptional Intersection</span
+            >
+          </div>
+        </div>
+        <div class="map-wrap">
+          <svg
+            id="pv-map"
+            viewBox="0 0 1120 430"
+            role="img"
+            aria-label="Live Panoramic View process-pair map"
+          ></svg>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="query-bar">
+          <select id="filter-domain" aria-label="Filter by strata domain">
+            <option value="all">All Strata (Identity + Gameplay)</option>
+            <option value="identity">Identity &amp; Auth Concerns (Phases 1–4)</option>
+            <option value="gameplay">Gameplay &amp; Engine Pipeline</option>
+          </select>
+          <select id="filter-match" aria-label="Filter by match">
+            <option value="all">All Matches</option>
+          </select>
+          <select id="filter-workflow" aria-label="Filter by workflow">
+            <option value="all">All Workflows</option>
+            <optgroup label="Identity & Auth Concerns">
+              <option value="auth.enroll">auth.enroll</option>
+              <option value="auth.authenticate">auth.authenticate</option>
+              <option value="auth.recover">auth.recover</option>
+              <option value="auth.session_bind">auth.session_bind</option>
+              <option value="auth.promote">auth.promote (P2)</option>
+              <option value="auth.device_link">auth.device_link (P3)</option>
+            </optgroup>
+            <optgroup label="Gameplay & Engine">
+              <option value="ws.session">ws.session</option>
+              <option value="match.bootstrap">match.bootstrap</option>
+              <option value="turn.action">turn.action</option>
+              <option value="combat.resolution">combat.resolution</option>
+              <option value="match.recovery">match.recovery</option>
+              <option value="match.spectate">match.spectate</option>
+            </optgroup>
+          </select>
+          <select id="filter-state" aria-label="Filter by pair outcome">
+            <option value="all">All Outcomes</option>
+            <option value="completed">Completed (Ingress → Egress)</option>
+            <option value="interrupted">Interrupted (Exception)</option>
+            <option value="open">Open Ingress</option>
+          </select>
+          <input
+            id="filter-q"
+            type="search"
+            placeholder="Query pair_id, match_id, ws_session_id, trace_id, action, error_code, hash…"
+          />
+          <button id="btn-clear-filters" type="button">Reset Filters</button>
+          <button id="btn-copy-api" type="button">Copy Query JSON URL</button>
+        </div>
+
+        <div class="split">
+          <div class="pair-list">
+            <table>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Pair ID</th>
+                  <th>Workflow</th>
+                  <th>Process / Action</th>
+                  <th>Outcome</th>
+                  <th>ms</th>
+                </tr>
+              </thead>
+              <tbody id="pair-tbody"></tbody>
+            </table>
+          </div>
+
+          <aside id="inspector" class="inspector">
+            <h3>Identity Spine Inspector</h3>
+            <p class="muted">
+              Play a turn in <code>play.phalanxduel.localhost</code> or click any Ingress → Egress
+              pair on the left to inspect its full cross-strata identity trail, state hashes, and
+              Jaeger trace link.
+            </p>
+          </aside>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      (function () {
+        const apiBase = window.location.pathname.replace(/\/panoramic\/?$/, '') + '/api/panoramic';
+        const urlParams = new URLSearchParams(window.location.search);
+        const startAll = urlParams.get('mode') === 'all';
+        const state = {
+          since: urlParams.get('since') ?? (startAll ? '' : new Date().toISOString()),
+          domain: urlParams.get('domain') || 'all',
+          match: urlParams.get('match') || 'all',
+          workflow: urlParams.get('workflow') || 'all',
+          outcome: urlParams.get('state') || 'all',
+          intersection: urlParams.get('intersection') || 'all',
+          q: urlParams.get('q') || '',
+          paused: false,
+          selectedPairId: null,
+          snapshot: null,
+        };
+
+        const el = {
+          verdict: document.getElementById('verdict-pill'),
+          completed: document.getElementById('kpi-completed'),
+          interrupted: document.getElementById('kpi-interrupted'),
+          open: document.getElementById('kpi-open'),
+          orphans: document.getElementById('kpi-orphans'),
+          hash: document.getElementById('kpi-hash'),
+          hashSub: document.getElementById('kpi-hash-sub'),
+          matches: document.getElementById('kpi-matches'),
+          updated: document.getElementById('kpi-updated'),
+          svg: document.getElementById('pv-map'),
+          tbody: document.getElementById('pair-tbody'),
+          inspector: document.getElementById('inspector'),
+          domainSel: document.getElementById('filter-domain'),
+          matchSel: document.getElementById('filter-match'),
+          workflowSel: document.getElementById('filter-workflow'),
+          stateSel: document.getElementById('filter-state'),
+          searchInput: document.getElementById('filter-q'),
+          btnMark: document.getElementById('btn-live-mark'),
+          btnAll: document.getElementById('btn-show-all'),
+          btnPause: document.getElementById('btn-pause'),
+          btnClear: document.getElementById('btn-clear-filters'),
+          btnCopyApi: document.getElementById('btn-copy-api'),
+        };
+
+        if (state.since) {
+          el.btnMark.classList.add('active');
+        } else {
+          el.btnAll.classList.add('active');
+        }
+        el.domainSel.value = state.domain;
+        el.workflowSel.value = state.workflow;
+        el.stateSel.value = state.outcome;
+        el.searchInput.value = state.q;
+
+        function esc(value) {
+          return String(value ?? '')
+            .replaceAll('&', '&amp;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;')
+            .replaceAll('"', '&quot;');
+        }
+
+        function shortTime(iso) {
+          if (!iso) return '--:--:--';
+          const d = new Date(iso);
+          if (Number.isNaN(d.getTime())) return iso;
+          return d.toLocaleTimeString([], { hour12: false });
+        }
+
+        function shortHash(h) {
+          return h ? String(h).slice(0, 12) : '—';
+        }
+
+        function buildQueryUrl() {
+          const params = new URLSearchParams();
+          if (state.since) params.set('since', state.since);
+          if (state.domain !== 'all') params.set('domain', state.domain);
+          if (state.match !== 'all') params.set('match', state.match);
+          if (state.workflow !== 'all') params.set('workflow', state.workflow);
+          if (state.outcome !== 'all') params.set('state', state.outcome);
+          if (state.intersection !== 'all') params.set('intersection', state.intersection);
+          if (state.q.trim()) params.set('q', state.q.trim());
+          return `${apiBase}?${params.toString()}`;
+        }
+
+        function renderVerdict(summary) {
+          const map = {
+            INTENDED: ['intended', 'DOING AS INTENDED'],
+            INTERRUPTED: ['interrupted', 'EXCEPTION INTERSECTION'],
+            OPEN_ORPHAN: ['orphan', 'UNCLOSED INGRESS'],
+            HASH_CHAIN_BROKEN: ['interrupted', 'HASH CHAIN DRIFT'],
+            IDLE: ['idle', 'AWAITING LIVE PLAY'],
+          };
+          const [cls, text] = map[summary.verdict] || ['idle', summary.verdict];
+          el.verdict.className = `pill ${cls}`;
+          el.verdict.innerHTML = `<span class="dot"></span>${esc(text)}`;
+        }
+
+        function renderMap(snapshot) {
+          const workflows = snapshot.workflows || [];
+          const intersections = snapshot.intersections || [];
+          const rowH = 54;
+          const topPad = 24;
+          const svgHeight = Math.max(390, topPad + workflows.length * rowH + 100);
+          el.svg.setAttribute('viewBox', `0 0 1120 ${svgHeight}`);
+
+          const parts = [];
+          parts.push(`
+            <defs>
+              <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M0,1 L10,5 L0,9 z" fill="#38d399" />
+              </marker>
+              <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M0,1 L10,5 L0,9 z" fill="#5aa7ff" />
+              </marker>
+              <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M0,1 L10,5 L0,9 z" fill="#ff6b6b" />
+              </marker>
+            </defs>
+          `);
+
+          // Column headers
+          parts.push(
+            `<text x="16" y="15" fill="#8b9bb8" font-family="monospace" font-size="11" font-weight="700">WORKFLOW</text>`,
+          );
+          parts.push(
+            `<text x="236" y="15" fill="#5aa7ff" font-family="monospace" font-size="11" font-weight="700">INGRESS IDENTITY</text>`,
+          );
+          parts.push(
+            `<text x="505" y="15" fill="#8b9bb8" font-family="monospace" font-size="11" font-weight="700">PROCESS PAIR FLOW</text>`,
+          );
+          parts.push(
+            `<text x="690" y="15" fill="#38d399" font-family="monospace" font-size="11" font-weight="700">INTENDED EGRESS</text>`,
+          );
+          parts.push(
+            `<text x="905" y="15" fill="#ff6b6b" font-family="monospace" font-size="11" font-weight="700">EXCEPTIONAL INTERSECTIONS</text>`,
+          );
+
+          const wfYById = new Map();
+
+          workflows.forEach((wf, idx) => {
+            const y = topPad + idx * rowH;
+            const cy = y + 20;
+            wfYById.set(wf.id, cy);
+            const selected = state.workflow === wf.id;
+            const activeStroke = wf.hot ? '#57d6e6' : selected ? '#5aa7ff' : '#27324a';
+            const edgeColor = wf.completed > 0 ? '#38d399' : '#33425f';
+            const edgeMarker = wf.completed > 0 ? 'url(#arr-green)' : 'url(#arr-blue)';
+
+            parts.push(`<g class="wf-node" data-wf="${esc(wf.id)}">`);
+            // Row label
+            parts.push(
+              `<text x="16" y="${cy - 3}" fill="#ecf1fa" font-size="12.5" font-weight="700">${esc(wf.title)}</text>`,
+            );
+            const phaseTag =
+              wf.phase && wf.phase !== 'live' ? ` · ${wf.phase.split('·')[0].trim()}` : '';
+            parts.push(
+              `<text x="16" y="${cy + 12}" fill="#8b9bb8" font-family="monospace" font-size="10">${esc(wf.id + phaseTag)}</text>`,
+            );
+
+            // Ingress box
+            parts.push(
+              `<rect x="236" y="${y + 2}" width="204" height="36" rx="8" fill="${wf.total > 0 ? '#11223b' : '#121722'}" stroke="${wf.total > 0 ? '#5aa7ff' : activeStroke}" stroke-width="${wf.hot ? 2.2 : 1.2}" />`,
+            );
+            parts.push(
+              `<text x="248" y="${cy - 2}" fill="#ecf1fa" font-size="12" font-weight="600">${esc(wf.ingressLabel)}</text>`,
+            );
+            parts.push(
+              `<text x="248" y="${cy + 12}" fill="#8b9bb8" font-family="monospace" font-size="10">${esc(wf.ingressNode)}</text>`,
+            );
+            parts.push(
+              `<text x="430" y="${cy + 4}" text-anchor="end" fill="#5aa7ff" font-family="monospace" font-size="12" font-weight="700">${wf.total}</text>`,
+            );
+
+            // Process arrow Ingress -> Egress
+            parts.push(
+              `<line x1="440" y1="${cy}" x2="686" y2="${cy}" stroke="${edgeColor}" stroke-width="${wf.hot ? 3 : 2}" marker-end="${edgeMarker}" />`,
+            );
+            const flowLabel =
+              wf.total > 0
+                ? `${wf.completed} ok · ${wf.open} open${wf.p95_ms ? ` · p95 ${wf.p95_ms}ms` : ''}`
+                : 'idle';
+            parts.push(
+              `<rect x="470" y="${cy - 11}" width="186" height="22" rx="11" fill="#0f1522" stroke="#27324a" />`,
+            );
+            parts.push(
+              `<text x="563" y="${cy + 4}" text-anchor="middle" fill="${wf.completed > 0 ? '#ecf1fa' : '#8b9bb8'}" font-family="monospace" font-size="10.5">${esc(flowLabel)}</text>`,
+            );
+
+            // Egress box
+            parts.push(
+              `<rect x="690" y="${y + 2}" width="195" height="36" rx="8" fill="${wf.completed > 0 ? '#0e2823' : '#121722'}" stroke="${wf.completed > 0 ? '#38d399' : activeStroke}" stroke-width="${wf.hot ? 2.2 : 1.2}" />`,
+            );
+            parts.push(
+              `<text x="702" y="${cy - 2}" fill="#ecf1fa" font-size="12" font-weight="600">${esc(wf.egressLabel)}</text>`,
+            );
+            parts.push(
+              `<text x="702" y="${cy + 12}" fill="#8b9bb8" font-family="monospace" font-size="10">${esc(wf.egressNode)}</text>`,
+            );
+            parts.push(
+              `<text x="875" y="${cy + 4}" text-anchor="end" fill="#38d399" font-family="monospace" font-size="12" font-weight="700">${wf.completed}</text>`,
+            );
+            parts.push(`</g>`);
+          });
+
+          // Right rail: Observed Exceptional Intersections (or clean placeholder)
+          if (intersections.length === 0) {
+            parts.push(
+              `<rect x="905" y="${topPad + 2}" width="200" height="84" rx="10" fill="#121722" stroke="#27324a" stroke-dasharray="4 4" />`,
+            );
+            parts.push(
+              `<text x="1005" y="${topPad + 38}" text-anchor="middle" fill="#38d399" font-family="monospace" font-size="11.5" font-weight="700">0 INTERSECTIONS</text>`,
+            );
+            parts.push(
+              `<text x="1005" y="${topPad + 58}" text-anchor="middle" fill="#8b9bb8" font-size="11">No disrupted pairs observed</text>`,
+            );
+          } else {
+            intersections.slice(0, Math.max(6, workflows.length)).forEach((inter, idx) => {
+              const iy = topPad + idx * rowH;
+              const icy = iy + 20;
+              const isSel = state.intersection === inter.intersection_id;
+
+              // Draw red disruption arc from each affected workflow's ingress midpoint
+              (inter.workflow_ids || []).forEach((wfId) => {
+                const srcY = wfYById.get(wfId);
+                if (srcY !== undefined) {
+                  parts.push(
+                    `<path d="M 555 ${srcY + 11} C 640 ${srcY + 30}, 860 ${icy}, 903 ${icy}" fill="none" stroke="#ff6b6b" stroke-width="${inter.hot ? 2.4 : 1.4}" stroke-dasharray="5 3" opacity="0.85" marker-end="url(#arr-red)" />`,
+                  );
+                }
+              });
+
+              parts.push(`<g class="wf-node" data-inter="${esc(inter.intersection_id)}">`);
+              parts.push(
+                `<rect x="905" y="${iy + 2}" width="200" height="36" rx="8" fill="#2b1318" stroke="${isSel ? '#f5b942' : '#ff6b6b'}" stroke-width="${inter.hot || isSel ? 2.2 : 1.3}" />`,
+              );
+              parts.push(
+                `<text x="916" y="${icy - 2}" fill="#ff9e9e" font-family="monospace" font-size="10.5" font-weight="700">${esc(inter.intersection_id.replace('intersection.', ''))}</text>`,
+              );
+              parts.push(
+                `<text x="916" y="${icy + 12}" fill="#f5b942" font-family="monospace" font-size="10">${esc((inter.error_codes || []).join(', ').slice(0, 22))}</text>`,
+              );
+              parts.push(
+                `<text x="1095" y="${icy + 4}" text-anchor="end" fill="#ff6b6b" font-family="monospace" font-size="12" font-weight="700">${inter.count}</text>`,
+              );
+              parts.push(`</g>`);
+            });
+          }
+
+          el.svg.innerHTML = parts.join('');
+          el.svg.querySelectorAll('[data-wf]').forEach((node) => {
+            node.addEventListener('click', () => {
+              const wf = node.getAttribute('data-wf');
+              state.workflow = state.workflow === wf ? 'all' : wf;
+              state.intersection = 'all';
+              el.workflowSel.value = state.workflow;
+              refresh();
+            });
+          });
+          el.svg.querySelectorAll('[data-inter]').forEach((node) => {
+            node.addEventListener('click', () => {
+              const iid = node.getAttribute('data-inter');
+              state.intersection = state.intersection === iid ? 'all' : iid;
+              state.workflow = 'all';
+              el.workflowSel.value = 'all';
+              refresh();
+            });
+          });
+        }
+
+        function renderMatchesDropdown(matches) {
+          const current = state.match;
+          const opts = ['<option value="all">All Matches (' + matches.length + ')</option>'];
+          for (const m of matches) {
+            const label =
+              m.match_id === 'session' || m.match_id === 'auth'
+                ? `${m.match_id} (${m.pair_count} pairs)`
+                : `${m.match_id.slice(0, 8)} · ${m.last_phase || 'live'} · ${m.completed}✓ ${m.interrupted}✕${m.hash_chain.valid ? '' : ' [HASH!]'}`;
+            opts.push(
+              `<option value="${esc(m.match_id)}"${m.match_id === current ? ' selected' : ''}>${esc(label)}</option>`,
+            );
+          }
+          el.matchSel.innerHTML = opts.join('');
+        }
+
+        function renderPairs(pairs) {
+          if (!pairs.length) {
+            el.tbody.innerHTML =
+              '<tr><td colspan="6" class="empty">No process pairs match the active filter yet. Start or play a match at <code>play.phalanxduel.localhost</code> — pairs appear within 1 second.</td></tr>';
+            return;
+          }
+          el.tbody.innerHTML = pairs
+            .map((p) => {
+              const selected = p.pair_id === state.selectedPairId ? ' selected' : '';
+              const desc = p.exception
+                ? `${p.auth_method || p.action_type || p.workflow_id} · ${p.exception.error_code}`
+                : p.phase_before && p.phase_after
+                  ? `${p.action_type || 'turn'} (${p.phase_before} → ${p.phase_after})`
+                  : `${p.auth_method ? `[${p.auth_method}] ` : ''}${p.egress?.label || p.ingress?.label || p.workflow_id}`;
+              const badgeText =
+                p.state === 'completed'
+                  ? 'INGRESS→EGRESS'
+                  : p.state === 'open'
+                    ? 'OPEN INGRESS'
+                    : `✕ ${p.exception?.error_code || 'INTERRUPTED'}`;
+              return `
+                <tr class="pair-row${selected}" data-pair="${esc(p.pair_id)}">
+                  <td class="mono muted">${esc(shortTime(p.updated_at))}</td>
+                  <td class="mono">${esc(p.pair_id)}</td>
+                  <td class="mono">${esc(p.workflow_id)}</td>
+                  <td>${esc(desc)}</td>
+                  <td><span class="badge b-${esc(p.state)}">${esc(badgeText)}</span></td>
+                  <td class="mono muted">${p.duration_ms ? esc(p.duration_ms) : '—'}</td>
+                </tr>
+              `;
+            })
+            .join('');
+
+          el.tbody.querySelectorAll('tr[data-pair]').forEach((row) => {
+            row.addEventListener('click', () => {
+              state.selectedPairId = row.getAttribute('data-pair');
+              const pair = (state.snapshot?.pairs || []).find(
+                (item) => item.pair_id === state.selectedPairId,
+              );
+              renderPairs(state.snapshot?.pairs || []);
+              if (pair) renderInspector(pair);
+            });
+          });
+        }
+
+        function renderInspector(pair) {
+          if (!pair) return;
+          const jaegerTrace = pair.otel_trace_id
+            ? `<a href="https://jaeger.localhost/trace/${esc(pair.otel_trace_id)}" target="_blank" rel="noopener">${esc(pair.otel_trace_id)} ↗</a>`
+            : `<span class="muted">${esc(pair.trace_id || '—')} (match-scoped)</span>`;
+
+          const stages = [];
+          if (pair.ingress) {
+            stages.push(`
+              <div class="stage-card ingress">
+                <div class="stage-title" style="color: var(--blue)">1 · INGRESS · ${esc(pair.ingress.node_id)}</div>
+                <div>${esc(pair.ingress.label)}</div>
+                <div class="mono muted" style="font-size:11px">${esc(pair.ingress.source)} · ${esc(pair.ingress.timestamp)}</div>
+              </div>
+            `);
+          }
+          if (pair.checkpoints && pair.checkpoints.length) {
+            stages.push(`
+              <div class="stage-card checkpoint">
+                <div class="stage-title" style="color: var(--purple)">ENGINE CHECKPOINTS (${pair.checkpoints.length})</div>
+                <div class="mono" style="font-size:11.5px">${pair.checkpoints.map((c) => esc(c.kind)).join(' → ')}</div>
+              </div>
+            `);
+          }
+          if (pair.egress) {
+            stages.push(`
+              <div class="stage-card egress">
+                <div class="stage-title" style="color: var(--green)">2 · EGRESS · ${esc(pair.egress.node_id)}</div>
+                <div>${esc(pair.egress.label)}</div>
+                <div class="mono muted" style="font-size:11px">${esc(pair.egress.source)} · ${esc(pair.egress.timestamp)}</div>
+              </div>
+            `);
+          }
+          if (pair.exception) {
+            stages.push(`
+              <div class="stage-card exception">
+                <div class="stage-title" style="color: var(--red)">✕ EXCEPTIONAL INTERSECTION · ${esc(pair.exception.intersection_id)}</div>
+                <div><strong>${esc(pair.exception.error_code)}</strong> — ${esc(pair.exception.label)}</div>
+                <div class="mono muted" style="font-size:11px">${esc(pair.exception.node_id)} · ${esc(pair.exception.source)} · ${esc(pair.exception.timestamp)}</div>
+              </div>
+            `);
+          }
+
+          el.inspector.innerHTML = `
+            <h3>Identity Spine · ${esc(pair.pair_id)}</h3>
+            <div class="spine">
+              <div class="spine-row"><span class="spine-key">workflow_id</span><span class="spine-val">${esc(pair.workflow_id)}</span></div>
+              <div class="spine-row"><span class="spine-key">auth_method</span><span class="spine-val">${esc(pair.auth_method || '—')}</span></div>
+              <div class="spine-row"><span class="spine-key">key_fingerprint</span><span class="spine-val">${esc(pair.key_fingerprint || '—')}</span></div>
+              <div class="spine-row"><span class="spine-key">match_id</span><span class="spine-val">${esc(pair.match_id)}</span></div>
+              <div class="spine-row"><span class="spine-key">ws_session_id</span><span class="spine-val">${esc(pair.ws_session_id || '—')}</span></div>
+              <div class="spine-row"><span class="spine-key">otel_trace_id</span><span class="spine-val">${jaegerTrace}</span></div>
+              <div class="spine-row"><span class="spine-key">sequence / msg</span><span class="spine-val">seq=${esc(pair.sequence_number ?? '—')} · msg=${esc(pair.msg_id || '—')}</span></div>
+              <div class="spine-row"><span class="spine-key">state_hash</span><span class="spine-val">${esc(shortHash(pair.state_hash_before))} → ${esc(shortHash(pair.state_hash_after))}</span></div>
+              <div class="spine-row"><span class="spine-key">turn_hash</span><span class="spine-val">${esc(shortHash(pair.turn_hash))}</span></div>
+            </div>
+            ${stages.join('')}
+          `;
+        }
+
+        async function refresh() {
+          try {
+            const res = await fetch(buildQueryUrl(), { cache: 'no-store' });
+            const data = await res.json();
+            state.snapshot = data;
+
+            const s = data.summary;
+            renderVerdict(s);
+            el.completed.textContent = String(s.completed_pairs);
+            el.interrupted.textContent = String(s.interrupted_pairs + s.standalone_exceptions);
+            el.open.textContent = String(s.open_ingresses);
+            el.orphans.textContent = `${s.orphaned_ingresses} orphaned (>5s)`;
+            el.hash.textContent = s.hash_chain_valid ? 'VERIFIED' : `${s.hash_chain_breaks} BREAKS`;
+            el.hash.className = `kpi-value ${s.hash_chain_valid ? 'good' : 'bad'}`;
+            el.hashSub.textContent = `${s.hash_chain_links} sequential links checked`;
+            el.matches.textContent = String(
+              (data.matches || []).filter((m) => m.match_id !== 'session' && m.match_id !== 'auth')
+                .length,
+            );
+            el.updated.textContent = `updated ${shortTime(data.generated_at)}`;
+
+            renderMatchesDropdown(data.matches || []);
+            renderMap(data);
+            renderPairs(data.pairs || []);
+
+            const activePair =
+              (data.pairs || []).find((p) => p.pair_id === state.selectedPairId) ||
+              (data.pairs || [])[0];
+            if (activePair) {
+              state.selectedPairId = activePair.pair_id;
+              renderInspector(activePair);
+            }
+          } catch (error) {
+            el.verdict.className = 'pill interrupted';
+            el.verdict.innerHTML = '<span class="dot"></span>BRIDGE OFFLINE';
+            el.updated.textContent = String(error);
+          }
+        }
+
+        el.domainSel.addEventListener('change', () => {
+          state.domain = el.domainSel.value;
+          state.workflow = 'all';
+          el.workflowSel.value = 'all';
+          refresh();
+        });
+        el.matchSel.addEventListener('change', () => {
+          state.match = el.matchSel.value;
+          refresh();
+        });
+        el.workflowSel.addEventListener('change', () => {
+          state.workflow = el.workflowSel.value;
+          state.intersection = 'all';
+          refresh();
+        });
+        el.stateSel.addEventListener('change', () => {
+          state.outcome = el.stateSel.value;
+          refresh();
+        });
+        el.searchInput.addEventListener('input', () => {
+          state.q = el.searchInput.value;
+          refresh();
+        });
+        el.btnMark.addEventListener('click', () => {
+          state.since = new Date().toISOString();
+          state.selectedPairId = null;
+          if (state.since) {
+            el.btnMark.classList.add('active');
+          } else {
+            el.btnAll.classList.add('active');
+          }
+          el.domainSel.value = state.domain;
+          el.workflowSel.value = state.workflow;
+          el.stateSel.value = state.outcome;
+          el.searchInput.value = state.q;
+          el.btnAll.classList.remove('active');
+          refresh();
+        });
+        el.btnAll.addEventListener('click', () => {
+          state.since = '';
+          el.btnAll.classList.add('active');
+          el.btnMark.classList.remove('active');
+          refresh();
+        });
+        el.btnPause.addEventListener('click', () => {
+          state.paused = !state.paused;
+          el.btnPause.textContent = state.paused ? 'Resume' : 'Pause';
+          el.btnPause.classList.toggle('active', state.paused);
+          if (!state.paused) refresh();
+        });
+        el.btnClear.addEventListener('click', () => {
+          state.domain = 'all';
+          state.match = 'all';
+          state.workflow = 'all';
+          state.outcome = 'all';
+          state.intersection = 'all';
+          state.q = '';
+          el.domainSel.value = 'all';
+          el.matchSel.value = 'all';
+          el.workflowSel.value = 'all';
+          el.stateSel.value = 'all';
+          el.searchInput.value = '';
+          refresh();
+        });
+        el.btnCopyApi.addEventListener('click', () => {
+          const fullUrl = new URL(buildQueryUrl(), window.location.origin).toString();
+          navigator.clipboard?.writeText(fullUrl).catch(() => {});
+          el.btnCopyApi.textContent = 'Copied!';
+          setTimeout(() => {
+            el.btnCopyApi.textContent = 'Copy Query JSON URL';
+          }, 1200);
+        });
+
+        refresh();
+        window.setInterval(() => {
+          if (!state.paused) refresh();
+        }, 1000);
+      })();
+    </script>
+  </body>
+</html>

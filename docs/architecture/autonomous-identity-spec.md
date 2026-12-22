@@ -7,6 +7,7 @@ audience: developer
 related:
   - ./security-strategy.md
   - ./site-flow.md
+  - ../observability/panoramic-identity-coverage-plan.md
   - ../../server/src/db/schema.ts
   - ../../server/src/routes/auth.ts
   - ../../client/src/components/AuthPanel.tsx

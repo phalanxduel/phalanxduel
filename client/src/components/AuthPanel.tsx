@@ -3,12 +3,116 @@ import { formatGamertag } from '@phalanxduel/shared';
 import { setUser, setOperativeId, getState, type AuthUser } from '../state';
 import { setToken, getToken } from '../auth';
 import { getConnection } from '../app-connection';
+import {
+  getOrCreateLocalIdentity,
+  importIdentityFromString,
+  loadLocalIdentity,
+  requestAndSignChallenge,
+} from '../identity-key';
 
 interface AuthPanelProps {
   onClose: () => void;
 }
 
-type AuthView = 'login' | 'register' | 'recover' | 'recovery-codes';
+type AuthView = 'login' | 'register' | 'recover' | 'recovery-codes' | 'key-auth';
+
+interface KeyAuthViewProps {
+  gamertag: string;
+  importSeedInput: string;
+  loading: boolean;
+  onGamertagChange: (val: string) => void;
+  onSeedChange: (val: string) => void;
+  onAction: (mode: 'login' | 'register' | 'promote') => void;
+}
+
+function KeyAuthView({
+  gamertag,
+  importSeedInput,
+  loading,
+  onGamertagChange,
+  onSeedChange,
+  onAction,
+}: KeyAuthViewProps) {
+  const localKey = loadLocalIdentity();
+  return (
+    <div class="auth-key-flow" data-testid="auth-key-panel">
+      <p class="auth-recovery-hint">
+        Passwordless Ed25519 identity works on plain HTTP LAN and promotes directly to Main with
+        cryptographic proof.
+        {localKey ? ` Local key fingerprint: ${localKey.keyFingerprint}` : ''}
+      </p>
+      <div class="form-group">
+        <label for="auth-key-gamertag">OPERATIVE_ID (for new key or LAN promotion)</label>
+        <input
+          id="auth-key-gamertag"
+          type="text"
+          data-testid="auth-key-gamertag-input"
+          placeholder="3-20 characters"
+          value={gamertag}
+          onInput={(e) => {
+            onGamertagChange(e.currentTarget.value);
+          }}
+        />
+      </div>
+      <div class="form-group">
+        <label for="auth-import-seed">Import / Promote LAN Seed (optional phx_id_…)</label>
+        <input
+          id="auth-import-seed"
+          type="password"
+          data-testid="auth-import-seed-input"
+          placeholder="phx_id_... (leave blank to use this browser's key)"
+          value={importSeedInput}
+          onInput={(e) => {
+            onSeedChange(e.currentTarget.value);
+          }}
+        />
+      </div>
+      <div class="auth-recovery-actions">
+        <button
+          type="button"
+          class="btn btn-primary"
+          data-testid="auth-key-login-btn"
+          disabled={loading}
+          onClick={() => {
+            onAction('login');
+          }}
+        >
+          {loading ? 'SIGNING...' : 'SIGN_IN_WITH_KEY'}
+        </button>
+        <button
+          type="button"
+          class="btn btn-secondary"
+          data-testid="auth-key-register-btn"
+          disabled={loading || gamertag.trim().length < 3}
+          onClick={() => {
+            onAction('register');
+          }}
+        >
+          CREATE_KEY_ACCOUNT
+        </button>
+      </div>
+      <button
+        type="button"
+        class="btn btn-secondary"
+        data-testid="auth-promote-lan-btn"
+        disabled={loading || gamertag.trim().length < 3}
+        onClick={() => {
+          onAction('promote');
+        }}
+      >
+        PROMOTE_LAN_TO_MAIN
+      </button>
+    </div>
+  );
+}
+
+const VIEW_TITLES: Record<AuthView, string> = {
+  login: 'LOGIN',
+  register: 'REGISTER',
+  recover: 'RECOVER_ACCESS',
+  'key-auth': 'ED25519_IDENTITY',
+  'recovery-codes': 'SAVE_RECOVERY_CODES',
+};
 
 export function AuthPanel({ onClose }: AuthPanelProps) {
   const hasPendingClaim =
@@ -22,6 +126,8 @@ export function AuthPanel({ onClose }: AuthPanelProps) {
   const [recoveryCode, setRecoveryCode] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [recoveryCodes, setRecoveryCodes] = useState<string[]>([]);
+  const [identitySeedOutput, setIdentitySeedOutput] = useState<string | null>(null);
+  const [importSeedInput, setImportSeedInput] = useState('');
   const [copiedCodes, setCopiedCodes] = useState(false);
   const [gamertag, setGamertag] = useState(getState().operativeId || '');
   const [error, setError] = useState<string | null>(null);
@@ -113,9 +219,82 @@ export function AuthPanel({ onClose }: AuthPanelProps) {
     }
   };
 
+  const handleKeyFlow = async (mode: 'login' | 'register' | 'promote') => {
+    setLoading(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const identity =
+        mode === 'promote' && importSeedInput.trim()
+          ? importIdentityFromString(importSeedInput)
+          : getOrCreateLocalIdentity();
+      if (!identity) {
+        setError('Invalid phx_id_ identity key format or checksum');
+        return;
+      }
+
+      const purpose =
+        mode === 'login' ? 'key_login' : mode === 'promote' ? 'promote_lan' : 'key_register';
+      const { challengeId, signatureHex, publicKeyHex } = await requestAndSignChallenge(
+        purpose,
+        identity,
+      );
+
+      const endpoint =
+        mode === 'login'
+          ? '/api/auth/key/login'
+          : mode === 'promote'
+            ? '/api/auth/promote-lan'
+            : '/api/auth/key/register';
+
+      const payload =
+        mode === 'login'
+          ? { publicKey: publicKeyHex, signature: signatureHex, challengeId }
+          : {
+              gamertag: gamertag.trim(),
+              publicKey: publicKeyHex,
+              signature: signatureHex,
+              challengeId,
+              label: mode === 'promote' ? 'LAN Promoted' : 'Browser',
+            };
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        credentials: 'include',
+      });
+      const data = (await res.json()) as {
+        error?: string;
+        token: string;
+        user: AuthUser;
+        recoveryCodes?: string[];
+      };
+      if (!res.ok) {
+        setError(data.error ?? 'Key authentication failed');
+        return;
+      }
+
+      applyAuthenticatedSession(data);
+      if (mode !== 'login' && data.recoveryCodes && data.recoveryCodes.length > 0) {
+        setIdentitySeedOutput(identity.seedEncoded);
+        setRecoveryCodes(data.recoveryCodes);
+        setCopiedCodes(false);
+        setView('recovery-codes');
+      } else {
+        onClose();
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Key authentication error');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const copyRecoveryCodes = async () => {
     const text = [
-      `Phalanx Duel Recovery Codes (${gamertag || 'Operative'})`,
+      `Phalanx Duel Identity Backup (${gamertag || 'Operative'})`,
+      ...(identitySeedOutput ? [`Identity Key (Ed25519): ${identitySeedOutput}`, ''] : []),
       ...recoveryCodes,
     ].join('\n');
     try {
@@ -144,14 +323,7 @@ export function AuthPanel({ onClose }: AuthPanelProps) {
     URL.revokeObjectURL(url);
   };
 
-  const title =
-    view === 'login'
-      ? 'LOGIN'
-      : view === 'register'
-        ? 'REGISTER'
-        : view === 'recover'
-          ? 'RECOVER_ACCESS'
-          : 'SAVE_RECOVERY_CODES';
+  const title = VIEW_TITLES[view];
 
   return (
     <div
@@ -189,9 +361,17 @@ export function AuthPanel({ onClose }: AuthPanelProps) {
         {view === 'recovery-codes' ? (
           <>
             <p class="auth-recovery-hint">
-              Save these single-use recovery codes in 1Password or a safe place. There is no email
-              reset—each code can reset your password once.
+              Save these credentials in 1Password or a safe place. There is no email reset—each
+              recovery code works once, and your Ed25519 key unlocks LAN-to-Main promotion.
             </p>
+            {identitySeedOutput && (
+              <div class="form-group">
+                <label>Portable Ed25519 Identity Key (phx_id)</label>
+                <code class="auth-recovery-code" data-testid="auth-identity-seed-output">
+                  {identitySeedOutput}
+                </code>
+              </div>
+            )}
             <div class="auth-recovery-grid" data-testid="auth-recovery-codes">
               {recoveryCodes.map((code) => (
                 <code key={code} class="auth-recovery-code" data-testid="auth-recovery-code-item">
@@ -226,6 +406,18 @@ export function AuthPanel({ onClose }: AuthPanelProps) {
               I_SAVED_MY_CODES
             </button>
           </>
+        ) : view === 'key-auth' ? (
+          <KeyAuthView
+            gamertag={gamertag}
+            importSeedInput={importSeedInput}
+            loading={loading}
+            onGamertagChange={(val) => {
+              setGamertag(val);
+              setOperativeId(val);
+            }}
+            onSeedChange={setImportSeedInput}
+            onAction={(mode) => void handleKeyFlow(mode)}
+          />
         ) : (
           <form onSubmit={(e: Event) => void handleSubmit(e)}>
             {view === 'register' && (
@@ -413,7 +605,22 @@ export function AuthPanel({ onClose }: AuthPanelProps) {
                 : "DON'T_HAVE_AN_ACCOUNT? REGISTER"}
             </button>
 
-            {view === 'recover' && (
+            {(view === 'login' || view === 'register') && (
+              <button
+                type="button"
+                class="btn-text"
+                data-testid="auth-key-mode-btn"
+                onClick={() => {
+                  setView('key-auth');
+                  setError(null);
+                  setNotice(null);
+                }}
+              >
+                USE_ED25519_KEY / PROMOTE_LAN
+              </button>
+            )}
+
+            {(view === 'recover' || view === 'key-auth') && (
               <button
                 type="button"
                 class="btn-text"

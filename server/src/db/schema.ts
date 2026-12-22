@@ -56,7 +56,7 @@ export const users = pgTable(
     suffix: integer('suffix'),
     gamertagChangedAt: timestamp('gamertag_changed_at'),
     email: text('email').unique(),
-    passwordHash: text('password_hash').notNull(),
+    passwordHash: text('password_hash'),
     elo: integer('elo').default(1000).notNull(),
     favoriteSuit: text('favorite_suit', { enum: ['spades', 'hearts', 'diamonds', 'clubs'] }),
     tagline: text('tagline'),
@@ -460,6 +460,56 @@ export const recoveryCodes = pgTable(
 );
 
 // == Schema Information ==
+// Table name: user_keys
+//
+//  id              :uuid       primary key, not null, default: gen_random_uuid()
+//  user_id         :uuid       not null, references: users(id) on delete cascade
+//  public_key      :text       not null, unique
+//  key_fingerprint :text       not null
+//  label           :text       not null, default: 'Browser'
+//  created_at      :timestamp  not null, default: now()
+//  revoked_at      :timestamp
+export const userKeys = pgTable(
+  'user_keys',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .references(() => users.id, { onDelete: 'cascade' })
+      .notNull(),
+    publicKey: text('public_key').notNull().unique(),
+    keyFingerprint: text('key_fingerprint').notNull(),
+    label: text('label').default('Browser').notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    revokedAt: timestamp('revoked_at'),
+  },
+  (table) => [index('user_keys_user_id_idx').on(table.userId)],
+);
+
+// == Schema Information ==
+// Table name: auth_challenges
+//
+//  id          :uuid       primary key, not null, default: gen_random_uuid()
+//  public_key  :text       not null
+//  nonce       :text       not null
+//  purpose     :text       not null
+//  expires_at  :timestamp  not null
+//  used_at     :timestamp
+//  created_at  :timestamp  not null, default: now()
+export const authChallenges = pgTable(
+  'auth_challenges',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    publicKey: text('public_key').notNull(),
+    nonce: text('nonce').notNull(),
+    purpose: text('purpose', { enum: ['key_register', 'key_login', 'promote_lan'] }).notNull(),
+    expiresAt: timestamp('expires_at').notNull(),
+    usedAt: timestamp('used_at'),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => [index('auth_challenges_public_key_idx').on(table.publicKey)],
+);
+
+// == Schema Information ==
 // Table name: identity_audit_log
 //
 //  id          :uuid       primary key, not null, default: gen_random_uuid()
@@ -488,6 +538,9 @@ export const identityAuditLog = pgTable(
         'gamertag_changed',
         'account_locked',
         'recovery_codes_regenerated',
+        'key_registered',
+        'key_revoked',
+        'lan_promoted',
       ],
     }).notNull(),
     metadata: jsonb('metadata').default({}).notNull(),

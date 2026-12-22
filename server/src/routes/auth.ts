@@ -4,11 +4,13 @@ import bcrypt from 'bcryptjs';
 import crypto from 'node:crypto';
 import { db } from '../db/index.js';
 import { users } from '../db/schema.js';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq, isNull, or, sql } from 'drizzle-orm';
 import { validateGamertagFull, assignGamertagSuffix } from '../gamertag.js';
 import { normalizeGamertag, ErrorResponseSchema } from '@phalanxduel/shared';
 import { traceDbQuery, traceDbTransaction } from '../db/observability.js';
 import { httpTraceContext, traceHttpHandler } from '../tracing.js';
+import { startPanoramicAuthPair } from '../observability/panoramic.js';
+import { registerAuthKeyRoutes } from './auth-keys.js';
 import { toJsonSchema } from '../utils/openapi.js';
 import { sendPasswordResetEmail, sendWelcomeEmail } from '../utils/mailer.js';
 import { UserRepository, type PreferenceUpdate } from '../db/user-repo.js';
@@ -153,6 +155,8 @@ async function resolveUserByIdentifier(
     const base = handleMatch[1]!.trim();
     const suffixNum = Number(handleMatch[2]);
     const normalized = normalizeGamertag(base);
+    const suffixFilter =
+      suffixNum === 0 ? or(eq(users.suffix, 0), isNull(users.suffix)) : eq(users.suffix, suffixNum);
     const [user] = await traceDbQuery(
       'db.users.select_by_handle',
       { operation: 'SELECT', table: 'users' },
@@ -160,7 +164,7 @@ async function resolveUserByIdentifier(
         database
           .select()
           .from(users)
-          .where(and(eq(users.gamertagNormalized, normalized), eq(users.suffix, suffixNum)))
+          .where(and(eq(users.gamertagNormalized, normalized), suffixFilter))
           .limit(1),
     );
     return { user: user ?? null, ambiguous: false };
@@ -182,7 +186,7 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
   const UserSchema = z.object({
     id: z.uuid(),
     gamertag: z.string(),
-    suffix: z.number().int().min(1).max(9999),
+    suffix: z.number().int().min(0).max(9999).nullable(),
     email: z.email().nullable(),
     elo: z.number().int(),
     emailVerifiedAt: z.string().nullable().optional(),
@@ -214,14 +218,34 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
     },
     async (request, reply) => {
       return await traceHttpHandler('auth.register', httpTraceContext(request, reply), async () => {
+        const pv = startPanoramicAuthPair({
+          workflowId: 'auth.enroll',
+          prefix: 'enr',
+          ingressNodeId: 'auth.enroll.ingress',
+          egressNodeId: 'auth.enroll.egress',
+          authMethod: 'password',
+          label: 'register requested (email-optional handle)',
+          source: 'server/src/routes/auth.ts:register',
+        });
         const database = db;
-        if (!database)
+        if (!database) {
+          pv.exception(
+            'intersection.database_unavailable',
+            'DATABASE_UNAVAILABLE',
+            'register interrupted (DATABASE_UNAVAILABLE)',
+          );
           return await reply
             .status(503)
             .send({ error: 'Database not available', code: 'DATABASE_UNAVAILABLE' });
+        }
 
         const result = RegisterSchema.safeParse(request.body);
         if (!result.success) {
+          pv.exception(
+            'intersection.validation_error',
+            'INVALID_INPUT',
+            'register interrupted (INVALID_INPUT)',
+          );
           return reply.status(400).send({
             error: 'Invalid input',
             code: 'INVALID_INPUT',
@@ -238,7 +262,11 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
           // Log violation and notify support
           const moderationService = new ModerationService();
           await moderationService.handleViolation(cleanEmail ?? gamertag, gamertag, 'gamertag');
-
+          pv.exception(
+            'intersection.content_flagged',
+            'CONTENT_FLAGGED',
+            'register interrupted (CONTENT_FLAGGED)',
+          );
           return await reply.status(400).send({
             error: 'This gamertag contains inappropriate content and cannot be registered.',
             code: 'CONTENT_FLAGGED',
@@ -247,6 +275,11 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
 
         const validationError = validateGamertagFull(gamertag);
         if (validationError) {
+          pv.exception(
+            'intersection.invalid_gamertag',
+            'INVALID_GAMERTAG',
+            'register interrupted (INVALID_GAMERTAG)',
+          );
           return await reply.status(400).send({ error: validationError, code: 'INVALID_GAMERTAG' });
         }
 
@@ -262,6 +295,11 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
             () => database.select().from(users).where(eq(users.email, cleanEmail)).limit(1),
           );
           if (existingEmail.length > 0) {
+            pv.exception(
+              'intersection.duplicate_email',
+              'EMAIL_ALREADY_REGISTERED',
+              'register interrupted (EMAIL_ALREADY_REGISTERED)',
+            );
             return await reply
               .status(409)
               .send({ error: 'Email already registered', code: 'EMAIL_ALREADY_REGISTERED' });
@@ -328,6 +366,11 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
           path: '/',
           maxAge: 7 * 24 * 60 * 60,
         });
+        pv.egress(
+          cleanEmail
+            ? 'account enrolled (optional email) + 8 recovery codes issued'
+            : 'email-less account enrolled + 8 recovery codes issued',
+        );
         return {
           token,
           user: {
@@ -370,20 +413,45 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
     },
     async (request, reply) => {
       return await traceHttpHandler('auth.login', httpTraceContext(request, reply), async () => {
+        const pv = startPanoramicAuthPair({
+          workflowId: 'auth.authenticate',
+          prefix: 'auth',
+          ingressNodeId: 'auth.login.ingress',
+          egressNodeId: 'auth.login.egress',
+          authMethod: 'password',
+          label: 'login requested (handle or legacy email)',
+          source: 'server/src/routes/auth.ts:login',
+        });
         const database = db;
-        if (!database)
+        if (!database) {
+          pv.exception(
+            'intersection.database_unavailable',
+            'DATABASE_UNAVAILABLE',
+            'login interrupted (DATABASE_UNAVAILABLE)',
+          );
           return await reply
             .status(503)
             .send({ error: 'Database not available', code: 'DATABASE_UNAVAILABLE' });
+        }
 
         const result = LoginSchema.safeParse(request.body);
         if (!result.success) {
+          pv.exception(
+            'intersection.validation_error',
+            'INVALID_INPUT',
+            'login interrupted (INVALID_INPUT)',
+          );
           return await reply.status(400).send({ error: 'Invalid input', code: 'INVALID_INPUT' });
         }
 
         const { identifier, email, password } = result.data;
         const resolved = await resolveUserByIdentifier(database, identifier ?? email ?? '');
         if (resolved.ambiguous) {
+          pv.exception(
+            'intersection.ambiguous_handle',
+            'AMBIGUOUS_HANDLE',
+            'login interrupted (AMBIGUOUS_HANDLE)',
+          );
           return await reply.status(409).send({
             error:
               'Multiple accounts share this gamertag. Sign in with your full handle (e.g. Name#1) or email.',
@@ -392,12 +460,22 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
         }
         const user = resolved.user;
         if (!user) {
+          pv.exception(
+            'intersection.invalid_credentials',
+            'INVALID_CREDENTIALS',
+            'login interrupted (INVALID_CREDENTIALS)',
+          );
           return await reply
             .status(401)
             .send({ error: 'Invalid credentials', code: 'INVALID_CREDENTIALS' });
         }
 
         if (user.isDisabled) {
+          pv.exception(
+            'intersection.account_disabled',
+            'ACCOUNT_DISABLED',
+            'login interrupted (ACCOUNT_DISABLED)',
+          );
           return await reply.status(403).send({
             error: user.disabledReason || 'Your account has been disabled by moderation.',
             code: 'ACCOUNT_DISABLED',
@@ -407,15 +485,25 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
         if (user.loginLockedUntil && user.loginLockedUntil > new Date()) {
           const retryAfterSec = Math.ceil((user.loginLockedUntil.getTime() - Date.now()) / 1000);
           void reply.header('Retry-After', String(retryAfterSec));
+          pv.exception(
+            'intersection.account_locked',
+            'ACCOUNT_LOCKED',
+            'login interrupted (ACCOUNT_LOCKED)',
+          );
           return await reply.status(423).send({
             error: 'Account temporarily locked due to too many failed login attempts.',
             code: 'ACCOUNT_LOCKED',
           });
         }
 
-        const valid = await bcrypt.compare(password, user.passwordHash);
+        const valid = user.passwordHash ? await bcrypt.compare(password, user.passwordHash) : false;
         if (!valid) {
           await userRepo.recordLoginFailure(user.id, clientIp(request));
+          pv.exception(
+            'intersection.invalid_credentials',
+            'INVALID_CREDENTIALS',
+            'login interrupted (INVALID_CREDENTIALS)',
+          );
           return await reply
             .status(401)
             .send({ error: 'Invalid credentials', code: 'INVALID_CREDENTIALS' });
@@ -436,6 +524,7 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
           path: '/',
           maxAge: 7 * 24 * 60 * 60,
         });
+        pv.egress('authenticated + session cookie & JWT issued');
         return {
           token,
           user: {
@@ -472,20 +561,41 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
     },
     async (request, reply) => {
       return await traceHttpHandler('auth.me', httpTraceContext(request, reply), async () => {
+        const hasBearer = Boolean(request.headers.authorization?.startsWith('Bearer '));
+        const pv = startPanoramicAuthPair({
+          workflowId: 'auth.session_bind',
+          prefix: 'sess',
+          ingressNodeId: 'auth.session.ingress',
+          egressNodeId: 'auth.session.egress',
+          authMethod: hasBearer ? 'jwt_bearer' : 'session_cookie',
+          label: hasBearer ? 'session restore (Bearer JWT)' : 'session restore (cookie)',
+          source: 'server/src/routes/auth.ts:me',
+        });
         try {
           let token = request.headers.authorization?.replace('Bearer ', '');
           token ??= request.cookies.phalanx_refresh;
           if (!token) {
+            pv.exception(
+              'intersection.unauthenticated',
+              'UNAUTHORIZED',
+              'session restore interrupted (no token)',
+            );
             return await reply.status(401).send({ error: 'Unauthorized', code: 'UNAUTHORIZED' });
           }
 
           const payload = fastify.jwt.verify<{ id: string; stamp?: string }>(token);
 
           const database = db;
-          if (!database)
+          if (!database) {
+            pv.exception(
+              'intersection.database_unavailable',
+              'DATABASE_UNAVAILABLE',
+              'session restore interrupted (DATABASE_UNAVAILABLE)',
+            );
             return await reply
               .status(503)
               .send({ error: 'Database not available', code: 'DATABASE_UNAVAILABLE' });
+          }
 
           const [user] = await traceDbQuery(
             'db.users.select_by_id',
@@ -495,13 +605,24 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
             },
             () => database.select().from(users).where(eq(users.id, payload.id)).limit(1),
           );
-          if (!user)
+          if (!user) {
+            pv.exception(
+              'intersection.user_not_found',
+              'USER_NOT_FOUND',
+              'session restore interrupted (USER_NOT_FOUND)',
+            );
             return await reply
               .status(404)
               .send({ error: 'User not found', code: 'USER_NOT_FOUND' });
+          }
 
           // Reject tokens issued before a security stamp rotation (password change).
           if (user.securityStamp && payload.stamp !== user.securityStamp) {
+            pv.exception(
+              'intersection.security_stamp_mismatch',
+              'SECURITY_STAMP_MISMATCH',
+              'session rejected (security stamp rotated)',
+            );
             return await reply.status(401).send({ error: 'Unauthorized', code: 'UNAUTHORIZED' });
           }
 
@@ -512,6 +633,7 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
             stamp: user.securityStamp,
           });
 
+          pv.egress('session verified & fresh token issued');
           return {
             token: freshToken,
             user: {
@@ -527,6 +649,11 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
             },
           };
         } catch {
+          pv.exception(
+            'intersection.token_invalid',
+            'INVALID_TOKEN',
+            'session restore interrupted (INVALID_TOKEN)',
+          );
           return await reply.status(401).send({ error: 'Unauthorized', code: 'UNAUTHORIZED' });
         }
       });
@@ -804,7 +931,17 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
       },
     },
     async (_request, reply) => {
+      const pv = startPanoramicAuthPair({
+        workflowId: 'auth.session_bind',
+        prefix: 'sess',
+        ingressNodeId: 'auth.session.ingress',
+        egressNodeId: 'auth.session.egress',
+        authMethod: 'session_cookie',
+        label: 'logout requested',
+        source: 'server/src/routes/auth.ts:logout',
+      });
       reply.clearCookie('phalanx_refresh', { path: '/' });
+      pv.egress('session cookie cleared');
       return { ok: true };
     },
   );
@@ -895,7 +1032,9 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
             if (!user)
               return reply.status(404).send({ error: 'User not found', code: 'USER_NOT_FOUND' });
 
-            const valid = await bcrypt.compare(password, user.passwordHash);
+            const valid = user.passwordHash
+              ? await bcrypt.compare(password, user.passwordHash)
+              : false;
             if (!valid)
               return reply
                 .status(401)
@@ -987,7 +1126,9 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
             if (!user)
               return reply.status(404).send({ error: 'User not found', code: 'USER_NOT_FOUND' });
 
-            const valid = await bcrypt.compare(currentPassword, user.passwordHash);
+            const valid = user.passwordHash
+              ? await bcrypt.compare(currentPassword, user.passwordHash)
+              : false;
             if (!valid)
               return reply
                 .status(401)
@@ -1110,7 +1251,9 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
           if (!user)
             return reply.status(404).send({ error: 'User not found', code: 'USER_NOT_FOUND' });
 
-          const valid = await bcrypt.compare(password, user.passwordHash);
+          const valid = user.passwordHash
+            ? await bcrypt.compare(password, user.passwordHash)
+            : false;
           if (!valid)
             return reply
               .status(401)
@@ -1259,20 +1402,45 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
     },
     async (request, reply) => {
       return await traceHttpHandler('auth.recover', httpTraceContext(request, reply), async () => {
+        const pv = startPanoramicAuthPair({
+          workflowId: 'auth.recover',
+          prefix: 'rec',
+          ingressNodeId: 'auth.recover.ingress',
+          egressNodeId: 'auth.recover.egress',
+          authMethod: 'recovery_code',
+          label: 'password recovery requested (single-use code)',
+          source: 'server/src/routes/auth.ts:recover',
+        });
         const database = db;
-        if (!database)
+        if (!database) {
+          pv.exception(
+            'intersection.database_unavailable',
+            'DATABASE_UNAVAILABLE',
+            'recover interrupted (DATABASE_UNAVAILABLE)',
+          );
           return await reply
             .status(503)
             .send({ error: 'Database not available', code: 'DATABASE_UNAVAILABLE' });
+        }
 
         const result = RecoverWithCodeSchema.safeParse(request.body);
         if (!result.success) {
+          pv.exception(
+            'intersection.validation_error',
+            'INVALID_INPUT',
+            'recover interrupted (INVALID_INPUT)',
+          );
           return await reply.status(400).send({ error: 'Invalid input', code: 'INVALID_INPUT' });
         }
 
         const { identifier, recoveryCode, newPassword } = result.data;
         const resolved = await resolveUserByIdentifier(database, identifier);
         if (resolved.ambiguous) {
+          pv.exception(
+            'intersection.ambiguous_handle',
+            'AMBIGUOUS_HANDLE',
+            'recover interrupted (AMBIGUOUS_HANDLE)',
+          );
           return await reply.status(409).send({
             error:
               'Multiple accounts share this gamertag. Enter your full handle (e.g. Name#1) or email.',
@@ -1281,6 +1449,11 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
         }
         const user = resolved.user;
         if (!user) {
+          pv.exception(
+            'intersection.recovery_code_invalid',
+            'INVALID_RECOVERY_CODE',
+            'recover interrupted (INVALID_RECOVERY_CODE)',
+          );
           return await reply
             .status(401)
             .send({ error: 'Invalid identifier or recovery code', code: 'INVALID_RECOVERY_CODE' });
@@ -1288,6 +1461,11 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
 
         const consumed = await userRepo.consumeRecoveryCode(user.id, recoveryCode);
         if (!consumed) {
+          pv.exception(
+            'intersection.recovery_code_invalid',
+            'INVALID_RECOVERY_CODE',
+            'recover interrupted (invalid or already-used recovery code)',
+          );
           return await reply.status(401).send({
             error: 'Invalid or already-used recovery code',
             code: 'INVALID_RECOVERY_CODE',
@@ -1309,6 +1487,7 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
           clientIp(request),
         );
 
+        pv.egress('recovery code consumed, password updated & security_stamp rotated');
         return { ok: true };
       });
     },
@@ -1335,26 +1514,57 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
         'auth.recovery-codes.regenerate',
         httpTraceContext(request, reply),
         async () => {
+          const pv = startPanoramicAuthPair({
+            workflowId: 'auth.recover',
+            prefix: 'rec',
+            ingressNodeId: 'auth.recover.ingress',
+            egressNodeId: 'auth.recover.egress',
+            authMethod: 'password',
+            label: 'regenerate recovery codes requested',
+            source: 'server/src/routes/auth.ts:regenerateRecoveryCodes',
+          });
           const database = db;
-          if (!database)
+          if (!database) {
+            pv.exception(
+              'intersection.database_unavailable',
+              'DATABASE_UNAVAILABLE',
+              'regenerate interrupted (DATABASE_UNAVAILABLE)',
+            );
             return await reply
               .status(503)
               .send({ error: 'Database not available', code: 'DATABASE_UNAVAILABLE' });
+          }
 
           let token = request.headers.authorization?.replace('Bearer ', '');
           token ??= request.cookies.phalanx_refresh;
-          if (!token)
+          if (!token) {
+            pv.exception(
+              'intersection.unauthenticated',
+              'UNAUTHORIZED',
+              'regenerate interrupted (UNAUTHORIZED)',
+            );
             return await reply.status(401).send({ error: 'Unauthorized', code: 'UNAUTHORIZED' });
+          }
 
           let payload: { id: string; stamp?: string | null };
           try {
             payload = fastify.jwt.verify<{ id: string; stamp?: string | null }>(token);
           } catch {
+            pv.exception(
+              'intersection.token_invalid',
+              'UNAUTHORIZED',
+              'regenerate interrupted (INVALID_TOKEN)',
+            );
             return await reply.status(401).send({ error: 'Unauthorized', code: 'UNAUTHORIZED' });
           }
 
           const result = RegenerateRecoveryCodesSchema.safeParse(request.body);
           if (!result.success) {
+            pv.exception(
+              'intersection.validation_error',
+              'INVALID_INPUT',
+              'regenerate interrupted (INVALID_INPUT)',
+            );
             return await reply.status(400).send({ error: 'Invalid input', code: 'INVALID_INPUT' });
           }
 
@@ -1364,11 +1574,23 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
             .where(eq(users.id, payload.id))
             .limit(1);
           if (!user || (user.securityStamp && payload.stamp !== user.securityStamp)) {
+            pv.exception(
+              'intersection.security_stamp_mismatch',
+              'UNAUTHORIZED',
+              'regenerate interrupted (session invalidated)',
+            );
             return await reply.status(401).send({ error: 'Unauthorized', code: 'UNAUTHORIZED' });
           }
 
-          const valid = await bcrypt.compare(result.data.password, user.passwordHash);
+          const valid = user.passwordHash
+            ? await bcrypt.compare(result.data.password, user.passwordHash)
+            : false;
           if (!valid) {
+            pv.exception(
+              'intersection.invalid_credentials',
+              'INVALID_CREDENTIALS',
+              'regenerate interrupted (INVALID_CREDENTIALS)',
+            );
             return await reply
               .status(401)
               .send({ error: 'Invalid password', code: 'INVALID_CREDENTIALS' });
@@ -1382,6 +1604,7 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
             clientIp(request),
           );
 
+          pv.egress('8 fresh recovery codes generated');
           return { recoveryCodes };
         },
       );
@@ -1564,4 +1787,6 @@ export function registerAuthRoutes(fastify: FastifyInstance) {
       );
     },
   );
+
+  registerAuthKeyRoutes(fastify);
 }

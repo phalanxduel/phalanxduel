@@ -2,8 +2,12 @@ import { describe, expect, it } from 'vitest';
 import type { PhalanxEvent, TransactionLogEntry } from '@phalanxduel/shared';
 import {
   buildPanoramicFailureRecord,
+  buildPanoramicProcessRecord,
   buildPanoramicTurnRecords,
+  challengePairId,
+  createPanoramicPairId,
 } from '../src/observability/panoramic.js';
+import { verifyReplayBundlesIntegrity } from '../src/routes/auth-keys.js';
 
 const matchId = '11111111-2222-4333-8444-555555555555';
 const entry = {
@@ -60,16 +64,146 @@ describe('PVL Panoramic View records', () => {
 
   it('marks rejected actions as observed failures without error text', () => {
     expect(
-      buildPanoramicFailureRecord(matchId, 'attack', undefined, 'qa-example-20260905'),
+      buildPanoramicFailureRecord(matchId, 'attack', undefined, {
+        qaRunId: 'qa-example-20260905',
+        errorCode: 'NOT_TURN',
+      }),
     ).toMatchObject({
       trace_id: '11111111222243338444555555555555',
       match_id: matchId,
       qa_run_id: 'qa-example-20260905',
+      workflow_id: 'turn.action',
+      role: 'exception',
+      node_id: 'err.action_rejected',
+      intersection_id: 'intersection.action_rejected',
+      error_code: 'NOT_TURN',
       lane: 'state-machine',
       kind: 'action.rejected',
       label: 'attack rejected',
       status: 'down',
       confidence: 'observed-failure',
     });
+  });
+
+  it('builds paired ingress, egress, and exception intersection records', () => {
+    const pairId = createPanoramicPairId('act');
+    expect(pairId).toMatch(/^act-[a-f0-9]{12}$/);
+
+    const ingress = buildPanoramicProcessRecord({
+      workflowId: 'turn.action',
+      pairId,
+      role: 'ingress',
+      nodeId: 'action.ws.ingress',
+      lane: 'ws-transport',
+      kind: 'action.attack.ingress',
+      label: 'attack received over WS',
+      source: 'server/src/ws-handler.ts:action',
+      matchId,
+      wsSessionId: 'ws-session-1',
+      otelTraceId: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+      otelSpanId: 'bbbbbbbbbbbbbbbb',
+      actionType: 'attack',
+    });
+
+    const exception = buildPanoramicProcessRecord({
+      workflowId: 'turn.action',
+      pairId,
+      role: 'exception',
+      nodeId: 'err.action_rejected',
+      intersectionId: 'intersection.action_rejected',
+      errorCode: 'NOT_YOUR_TURN',
+      lane: 'state-machine',
+      kind: 'action.attack.interrupted',
+      label: 'attack interrupted (NOT_YOUR_TURN)',
+      source: 'server/src/ws-handler.ts:action',
+      matchId,
+      wsSessionId: 'ws-session-1',
+      otelTraceId: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+      otelSpanId: 'bbbbbbbbbbbbbbbb',
+      durationMs: 3.456,
+      actionType: 'attack',
+    });
+
+    expect(ingress).toMatchObject({
+      pair_id: pairId,
+      workflow_id: 'turn.action',
+      role: 'ingress',
+      node_id: 'action.ws.ingress',
+      status: 'up',
+      confidence: 'high',
+      trace_id: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+      span_id: 'bbbbbbbbbbbbbbbb',
+      otel_trace_id: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+      ws_session_id: 'ws-session-1',
+    });
+
+    expect(exception).toMatchObject({
+      pair_id: pairId,
+      workflow_id: 'turn.action',
+      role: 'exception',
+      node_id: 'err.action_rejected',
+      intersection_id: 'intersection.action_rejected',
+      error_code: 'NOT_YOUR_TURN',
+      status: 'down',
+      confidence: 'observed-failure',
+      duration_ms: 3.46,
+    });
+  });
+
+  it('builds auth concern records carrying auth_method without sensitive payloads', () => {
+    const record = buildPanoramicProcessRecord({
+      workflowId: 'auth.recover',
+      pairId: 'rec-1234567890ab',
+      role: 'exception',
+      nodeId: 'err.recovery_code_invalid',
+      intersectionId: 'intersection.recovery_code_invalid',
+      errorCode: 'INVALID_RECOVERY_CODE',
+      authMethod: 'recovery_code',
+      lane: 'identity-auth',
+      kind: 'auth.recover.interrupted',
+      label: 'recover interrupted (invalid or already-used recovery code)',
+      source: 'server/src/routes/auth.ts:recover',
+      matchId: 'auth',
+      durationMs: 4.1,
+    });
+
+    expect(record).toMatchObject({
+      workflow_id: 'auth.recover',
+      pair_id: 'rec-1234567890ab',
+      role: 'exception',
+      auth_method: 'recovery_code',
+      intersection_id: 'intersection.recovery_code_invalid',
+      error_code: 'INVALID_RECOVERY_CODE',
+      lane: 'identity-auth',
+      status: 'down',
+    });
+  });
+
+  it('pairs async Ed25519 challenges and validates LAN replay bundle hash chains', () => {
+    expect(challengePairId('11111111-2222-4333-8444-555555555555')).toBe('chl-111111112222');
+
+    expect(
+      verifyReplayBundlesIntegrity([
+        {
+          matchId: 'lan-ok',
+          entries: [
+            { sequenceNumber: 1, stateHashBefore: 'aaaaaaaa', stateHashAfter: 'bbbbbbbb' },
+            { sequenceNumber: 2, stateHashBefore: 'bbbbbbbb', stateHashAfter: 'cccccccc' },
+          ],
+        },
+      ]),
+    ).toEqual({ ok: true, count: 1 });
+
+    expect(
+      verifyReplayBundlesIntegrity([
+        {
+          matchId: 'lan-tampered',
+          entries: [
+            { sequenceNumber: 1, stateHashBefore: 'aaaaaaaa', stateHashAfter: 'bbbbbbbb' },
+            { sequenceNumber: 2, stateHashBefore: 'tampered', stateHashAfter: 'cccccccc' },
+          ],
+        },
+      ]),
+    ).toEqual({ ok: false, matchId: 'lan-tampered' });
   });
 });

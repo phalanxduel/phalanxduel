@@ -11,4 +11,9 @@ cd "$REPO_ROOT"
 source scripts/release/load-release-env.sh
 load_local_vite_env
 
+if [ -x "$REPO_ROOT/client/node_modules/.bin/vite" ]; then
+  cd "$REPO_ROOT/client"
+  exec ./node_modules/.bin/vite --host 127.0.0.1
+fi
+
 exec pnpm dev:client

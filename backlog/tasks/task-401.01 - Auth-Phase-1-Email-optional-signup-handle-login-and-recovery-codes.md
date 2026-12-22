@@ -27,10 +27,10 @@ Make users.email nullable, add hashed single-use recovery_codes, allow handle+pa
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Registering with gamertag + password succeeds with no email and returns 8 single-use recovery codes
-- [ ] #2 Logging in works with either gamertag/handle or legacy email
-- [ ] #3 Resetting password via recovery code consumes the code, updates passwordHash, and rejects reuse
-- [ ] #4 Existing email-based accounts and tests continue to pass
+- [x] #1 Registering with gamertag + password succeeds with no email and returns 8 single-use recovery codes
+- [x] #2 Logging in works with either gamertag/handle or legacy email
+- [x] #3 Resetting password via recovery code consumes the code, updates passwordHash, and rejects reuse
+- [x] #4 Existing email-based accounts and tests continue to pass
 <!-- AC:END -->
 
 ## Definition of Done

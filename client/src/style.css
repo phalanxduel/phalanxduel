@@ -1278,6 +1278,7 @@ select:focus {
 }
 
 .auth-recovery-code {
+  display: block;
   font-family: var(--font-mono);
   font-size: 0.9rem;
   font-weight: 700;
@@ -1288,6 +1289,8 @@ select:focus {
   border: 1px solid var(--border-up);
   color: var(--gold-bright);
   user-select: all;
+  word-break: break-all;
+  overflow-wrap: anywhere;
 }
 
 .auth-recovery-actions {

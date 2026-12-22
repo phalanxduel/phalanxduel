@@ -1,9 +1,33 @@
+import { randomUUID } from 'node:crypto';
 import { appendFile, mkdir } from 'node:fs/promises';
 import { dirname } from 'node:path';
+import { trace } from '@opentelemetry/api';
 import type { PhalanxEvent, TransactionLogEntry } from '@phalanxduel/shared';
 
 export type PanoramicStatus = 'up' | 'down';
 export type PanoramicConfidence = 'high' | 'observed-failure';
+export type PanoramicRole = 'ingress' | 'egress' | 'exception' | 'checkpoint';
+export type PanoramicAuthMethod =
+  | 'password'
+  | 'recovery_code'
+  | 'session_cookie'
+  | 'jwt_bearer'
+  | 'ed25519_key'
+  | 'device_flow'
+  | 'passkey';
+export type PanoramicWorkflowId =
+  | 'auth.enroll'
+  | 'auth.authenticate'
+  | 'auth.recover'
+  | 'auth.session_bind'
+  | 'auth.promote'
+  | 'auth.device_link'
+  | 'ws.session'
+  | 'match.bootstrap'
+  | 'turn.action'
+  | 'combat.resolution'
+  | 'match.recovery'
+  | 'match.spectate';
 
 export interface PanoramicRecord {
   timestamp: string;
@@ -21,6 +45,19 @@ export interface PanoramicRecord {
   duration_ms: number;
   source: string;
   confidence: PanoramicConfidence;
+  workflow_id?: PanoramicWorkflowId;
+  pair_id?: string;
+  role?: PanoramicRole;
+  node_id?: string;
+  auth_method?: PanoramicAuthMethod;
+  key_fingerprint?: string;
+  intersection_id?: string;
+  error_code?: string;
+  ws_session_id?: string;
+  otel_trace_id?: string;
+  otel_span_id?: string;
+  phase_before?: string;
+  phase_after?: string;
   sequence_number?: number;
   action_type?: string;
   phase?: string;
@@ -30,6 +67,38 @@ export interface PanoramicRecord {
   phase_trace_digest?: string;
   msg_id?: string | null;
   player_index?: number;
+}
+
+export interface PanoramicProcessInput {
+  workflowId: PanoramicWorkflowId;
+  pairId: string;
+  role: PanoramicRole;
+  nodeId: string;
+  authMethod?: PanoramicAuthMethod;
+  keyFingerprint?: string;
+  lane: string;
+  kind: string;
+  label: string;
+  source: string;
+  matchId?: string;
+  qaRunId?: string;
+  wsSessionId?: string;
+  otelTraceId?: string;
+  otelSpanId?: string;
+  intersectionId?: string;
+  errorCode?: string;
+  durationMs?: number;
+  sequenceNumber?: number;
+  actionType?: string;
+  phaseBefore?: string;
+  phaseAfter?: string;
+  stateHashBefore?: string;
+  stateHashAfter?: string;
+  turnHash?: string;
+  phaseTraceDigest?: string;
+  msgId?: string | null;
+  playerIndex?: number;
+  timestamp?: string;
 }
 
 let writeQueue = Promise.resolve();
@@ -43,7 +112,8 @@ function enabledPath(): string | undefined {
 }
 
 function traceIdForMatch(matchId: string): string {
-  return matchId.replace(/-/g, '').toLowerCase();
+  const cleaned = matchId.replace(/-/g, '').toLowerCase();
+  return cleaned.length >= 16 ? cleaned.slice(0, 32).padEnd(32, '0') : '0'.repeat(32);
 }
 
 function spanIdForSequence(sequenceNumber: number): string {
@@ -54,12 +124,91 @@ function safeLabel(value: string): string {
   return value.replace(/[\r\n]+/g, ' ').slice(0, 120);
 }
 
+export function createPanoramicPairId(prefix: string): string {
+  return `${prefix}-${randomUUID().replace(/-/g, '').slice(0, 12)}`;
+}
+
+function nonEmpty(value: string | undefined): string | undefined {
+  const trimmed = value?.trim();
+  return trimmed && trimmed.length > 0 ? trimmed : undefined;
+}
+
+function optionalProcessFields(input: PanoramicProcessInput): Partial<PanoramicRecord> {
+  const fields: Partial<PanoramicRecord> = {};
+  const entries: [keyof PanoramicRecord, unknown][] = [
+    ['qa_run_id', input.qaRunId],
+    ['auth_method', input.authMethod],
+    ['key_fingerprint', input.keyFingerprint ? safeLabel(input.keyFingerprint) : undefined],
+    ['intersection_id', input.intersectionId],
+    ['error_code', input.errorCode ? safeLabel(input.errorCode) : undefined],
+    ['ws_session_id', input.wsSessionId ? safeLabel(input.wsSessionId) : undefined],
+    ['otel_trace_id', input.otelTraceId],
+    ['otel_span_id', input.otelSpanId],
+    ['phase_before', input.phaseBefore],
+    ['phase_after', input.phaseAfter],
+    ['sequence_number', input.sequenceNumber],
+    ['action_type', input.actionType],
+    ['state_hash_before', input.stateHashBefore],
+    ['state_hash_after', input.stateHashAfter],
+    ['turn_hash', input.turnHash],
+    ['phase_trace_digest', input.phaseTraceDigest],
+    ['msg_id', input.msgId],
+    ['player_index', input.playerIndex],
+  ];
+  for (const [key, value] of entries) {
+    if (value !== undefined) {
+      (fields as Record<string, unknown>)[key] = value;
+    }
+  }
+  return fields;
+}
+
+export function buildPanoramicProcessRecord(input: PanoramicProcessInput): PanoramicRecord {
+  const isException = input.role === 'exception';
+  const matchId = input.matchId ?? 'session';
+  const traceId = nonEmpty(input.otelTraceId) ?? traceIdForMatch(matchId);
+  const fallbackSpanId =
+    input.sequenceNumber !== undefined
+      ? spanIdForSequence(input.sequenceNumber)
+      : input.pairId
+          .replace(/[^a-f0-9]/gi, '')
+          .padEnd(16, '0')
+          .slice(0, 16);
+  const spanId = nonEmpty(input.otelSpanId) ?? fallbackSpanId;
+
+  return {
+    timestamp: input.timestamp ?? new Date().toISOString(),
+    trace_id: traceId,
+    span_id: spanId,
+    match_id: matchId,
+    service_name: 'phx-server',
+    service_namespace: 'phalanxduel',
+    deployment_environment: 'local',
+    lane: input.lane,
+    kind: safeLabel(input.kind),
+    label: safeLabel(input.label),
+    status: isException ? 'down' : 'up',
+    duration_ms: Math.max(0, Math.round((input.durationMs ?? 0) * 100) / 100),
+    source: input.source,
+    confidence: isException ? 'observed-failure' : 'high',
+    workflow_id: input.workflowId,
+    pair_id: input.pairId,
+    role: input.role,
+    node_id: input.nodeId,
+    ...optionalProcessFields(input),
+  };
+}
+
+export type PanoramicTurnMeta = string | { qaRunId?: string; pairId?: string };
+
 export function buildPanoramicTurnRecords(
   matchId: string,
   entry: TransactionLogEntry,
   events: PhalanxEvent[],
-  qaRunId?: string,
+  meta?: PanoramicTurnMeta,
 ): PanoramicRecord[] {
+  const qaRunId = typeof meta === 'string' ? meta : meta?.qaRunId;
+  const pairId = typeof meta === 'string' ? undefined : meta?.pairId;
   const traceId = traceIdForMatch(matchId);
   const spanId = spanIdForSequence(entry.sequenceNumber);
   const base = {
@@ -68,6 +217,10 @@ export function buildPanoramicTurnRecords(
     span_id: spanId,
     match_id: matchId,
     ...(qaRunId ? { qa_run_id: qaRunId } : {}),
+    ...(pairId ? { pair_id: pairId } : {}),
+    workflow_id: 'combat.resolution' as const,
+    role: 'checkpoint' as const,
+    node_id: 'engine.event',
     service_name: 'phx-server' as const,
     service_namespace: 'phalanxduel' as const,
     deployment_environment: 'local' as const,
@@ -104,18 +257,31 @@ export function buildPanoramicTurnRecords(
   }));
 }
 
+export type PanoramicFailureMeta =
+  | string
+  | { qaRunId?: string; errorCode?: string; pairId?: string };
+
 export function buildPanoramicFailureRecord(
   matchId: string,
   actionType: string,
   timestamp = new Date().toISOString(),
-  qaRunId?: string,
+  meta?: PanoramicFailureMeta,
 ): PanoramicRecord {
+  const qaRunId = typeof meta === 'string' ? meta : meta?.qaRunId;
+  const errorCode = typeof meta === 'string' ? undefined : meta?.errorCode;
+  const pairId = typeof meta === 'string' ? undefined : meta?.pairId;
   return {
     timestamp,
     trace_id: traceIdForMatch(matchId),
     span_id: spanIdForSequence(0),
     match_id: matchId,
     ...(qaRunId ? { qa_run_id: qaRunId } : {}),
+    ...(pairId ? { pair_id: pairId } : {}),
+    ...(errorCode ? { error_code: safeLabel(errorCode) } : {}),
+    workflow_id: 'turn.action',
+    role: 'exception',
+    node_id: 'err.action_rejected',
+    intersection_id: 'intersection.action_rejected',
     service_name: 'phx-server',
     service_namespace: 'phalanxduel',
     deployment_environment: 'local',
@@ -126,7 +292,207 @@ export function buildPanoramicFailureRecord(
     duration_ms: 0,
     source: 'server/src/match-actor.ts',
     confidence: 'observed-failure',
+    action_type: actionType,
   };
+}
+
+export interface PanoramicAuthPairHandle {
+  pairId: string;
+  egress: (label: string, egressNodeId?: string) => void;
+  exception: (intersectionId: string, errorCode: string, label: string) => void;
+}
+
+export function startPanoramicAuthPair(opts: {
+  workflowId: Extract<
+    PanoramicWorkflowId,
+    | 'auth.enroll'
+    | 'auth.authenticate'
+    | 'auth.recover'
+    | 'auth.session_bind'
+    | 'auth.promote'
+    | 'auth.device_link'
+  >;
+  prefix: string;
+  ingressNodeId: string;
+  egressNodeId: string;
+  authMethod: PanoramicAuthMethod;
+  label: string;
+  source: string;
+}): PanoramicAuthPairHandle {
+  const pairId = createPanoramicPairId(opts.prefix);
+  const startedAt = performance.now();
+  const activeCtx = trace.getActiveSpan()?.spanContext();
+  const otelTraceId = activeCtx?.traceId;
+  const otelSpanId = activeCtx?.spanId;
+
+  emitPanoramicRecords([
+    buildPanoramicProcessRecord({
+      workflowId: opts.workflowId,
+      pairId,
+      role: 'ingress',
+      nodeId: opts.ingressNodeId,
+      authMethod: opts.authMethod,
+      lane: 'identity-auth',
+      kind: `${opts.workflowId}.ingress`,
+      label: opts.label,
+      source: opts.source,
+      matchId: 'auth',
+      otelTraceId,
+      otelSpanId,
+    }),
+  ]);
+
+  return {
+    pairId,
+    egress(label: string, egressNodeId = opts.egressNodeId): void {
+      emitPanoramicRecords([
+        buildPanoramicProcessRecord({
+          workflowId: opts.workflowId,
+          pairId,
+          role: 'egress',
+          nodeId: egressNodeId,
+          authMethod: opts.authMethod,
+          lane: 'identity-auth',
+          kind: `${opts.workflowId}.egress`,
+          label,
+          source: opts.source,
+          matchId: 'auth',
+          otelTraceId,
+          otelSpanId,
+          durationMs: performance.now() - startedAt,
+        }),
+      ]);
+    },
+    exception(intersectionId: string, errorCode: string, label: string): void {
+      emitPanoramicRecords([
+        buildPanoramicProcessRecord({
+          workflowId: opts.workflowId,
+          pairId,
+          role: 'exception',
+          nodeId: `err.${intersectionId.replace(/^intersection\./, '')}`,
+          intersectionId,
+          errorCode,
+          authMethod: opts.authMethod,
+          lane: 'identity-auth',
+          kind: `${opts.workflowId}.interrupted`,
+          label,
+          source: opts.source,
+          matchId: 'auth',
+          otelTraceId,
+          otelSpanId,
+          durationMs: performance.now() - startedAt,
+        }),
+      ]);
+    },
+  };
+}
+
+export type PanoramicAuthWorkflowId = Extract<
+  PanoramicWorkflowId,
+  | 'auth.enroll'
+  | 'auth.authenticate'
+  | 'auth.recover'
+  | 'auth.session_bind'
+  | 'auth.promote'
+  | 'auth.device_link'
+>;
+
+export function challengePairId(challengeId: string): string {
+  return `chl-${challengeId.replace(/-/g, '').slice(0, 12)}`;
+}
+
+export function emitPanoramicAsyncAuthIngress(opts: {
+  workflowId: PanoramicAuthWorkflowId;
+  pairId: string;
+  ingressNodeId: string;
+  authMethod: PanoramicAuthMethod;
+  keyFingerprint?: string;
+  label: string;
+  source: string;
+}): void {
+  const activeCtx = trace.getActiveSpan()?.spanContext();
+  emitPanoramicRecords([
+    buildPanoramicProcessRecord({
+      workflowId: opts.workflowId,
+      pairId: opts.pairId,
+      role: 'ingress',
+      nodeId: opts.ingressNodeId,
+      authMethod: opts.authMethod,
+      keyFingerprint: opts.keyFingerprint,
+      lane: 'identity-auth',
+      kind: `${opts.workflowId}.ingress`,
+      label: opts.label,
+      source: opts.source,
+      matchId: 'auth',
+      otelTraceId: activeCtx?.traceId,
+      otelSpanId: activeCtx?.spanId,
+    }),
+  ]);
+}
+
+export function emitPanoramicAsyncAuthEgress(opts: {
+  workflowId: PanoramicAuthWorkflowId;
+  pairId: string;
+  egressNodeId: string;
+  authMethod: PanoramicAuthMethod;
+  keyFingerprint?: string;
+  label: string;
+  source: string;
+  durationMs?: number;
+}): void {
+  const activeCtx = trace.getActiveSpan()?.spanContext();
+  emitPanoramicRecords([
+    buildPanoramicProcessRecord({
+      workflowId: opts.workflowId,
+      pairId: opts.pairId,
+      role: 'egress',
+      nodeId: opts.egressNodeId,
+      authMethod: opts.authMethod,
+      keyFingerprint: opts.keyFingerprint,
+      lane: 'identity-auth',
+      kind: `${opts.workflowId}.egress`,
+      label: opts.label,
+      source: opts.source,
+      matchId: 'auth',
+      otelTraceId: activeCtx?.traceId,
+      otelSpanId: activeCtx?.spanId,
+      durationMs: opts.durationMs,
+    }),
+  ]);
+}
+
+export function emitPanoramicAsyncAuthException(opts: {
+  workflowId: PanoramicAuthWorkflowId;
+  pairId: string;
+  intersectionId: string;
+  errorCode: string;
+  authMethod: PanoramicAuthMethod;
+  keyFingerprint?: string;
+  label: string;
+  source: string;
+  durationMs?: number;
+}): void {
+  const activeCtx = trace.getActiveSpan()?.spanContext();
+  emitPanoramicRecords([
+    buildPanoramicProcessRecord({
+      workflowId: opts.workflowId,
+      pairId: opts.pairId,
+      role: 'exception',
+      nodeId: `err.${opts.intersectionId.replace(/^intersection\./, '')}`,
+      intersectionId: opts.intersectionId,
+      errorCode: opts.errorCode,
+      authMethod: opts.authMethod,
+      keyFingerprint: opts.keyFingerprint,
+      lane: 'identity-auth',
+      kind: `${opts.workflowId}.interrupted`,
+      label: opts.label,
+      source: opts.source,
+      matchId: 'auth',
+      otelTraceId: activeCtx?.traceId,
+      otelSpanId: activeCtx?.spanId,
+      durationMs: opts.durationMs,
+    }),
+  ]);
 }
 
 export function emitPanoramicRecords(records: PanoramicRecord[]): void {

@@ -5,10 +5,14 @@ import { readFile } from 'node:fs/promises';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildPanoramicSnapshot, readRecentPanoramicRecords } from './panoramic-aggregator.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const repoRoot = resolve(__dirname, '..');
+const panoramicUiFile = join(__dirname, 'panoramic-live-ui.html');
+const panoramicLogPath =
+  process.env.ZDOTS_APP_LOG?.trim() || join(repoRoot, 'logs/panoramic.jsonl');
 
 const [quicklinksFile, logDirectory, rawPort = '3333'] = process.argv.slice(2);
 const port = Number.parseInt(rawPort, 10);
@@ -179,6 +183,47 @@ const server = createServer(async (request, response) => {
       response.end(html);
     } catch {
       json(response, 404, { error: 'quicklinks page unavailable' });
+    }
+    return;
+  }
+
+  if (url.pathname === '/panoramic' || url.pathname === '/panoramic/') {
+    try {
+      const html = await readFile(panoramicUiFile);
+      response.writeHead(200, {
+        'content-type': 'text/html; charset=utf-8',
+        'cache-control': 'no-store',
+      });
+      response.end(html);
+    } catch {
+      json(response, 404, { error: 'panoramic UI unavailable' });
+    }
+    return;
+  }
+
+  if (url.pathname === '/api/panoramic') {
+    try {
+      const { records, fileSize, truncated } = await readRecentPanoramicRecords(panoramicLogPath);
+      const snapshot = buildPanoramicSnapshot(records, {
+        since: url.searchParams.get('since') || '',
+        domain: url.searchParams.get('domain') || 'all',
+        match: url.searchParams.get('match') || 'all',
+        workflow: url.searchParams.get('workflow') || 'all',
+        state: url.searchParams.get('state') || 'all',
+        intersection: url.searchParams.get('intersection') || 'all',
+        q: url.searchParams.get('q') || '',
+        limit: url.searchParams.get('limit') || '150',
+      });
+      json(response, 200, {
+        ...snapshot,
+        source: {
+          path: panoramicLogPath,
+          file_size_bytes: fileSize,
+          tail_truncated: truncated,
+        },
+      });
+    } catch (error) {
+      json(response, 500, { error: 'failed to read panoramic stream', detail: error.message });
     }
     return;
   }

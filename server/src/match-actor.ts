@@ -17,8 +17,9 @@ import { emitOtlpLog } from './instrument.js';
 import { recordAction, recordPhaseTransition, recordActionRejection } from './telemetry.js';
 import type { IEventBus, MatchUpdatedEvent } from './event-bus.js';
 import {
-  buildPanoramicFailureRecord,
+  buildPanoramicProcessRecord,
   buildPanoramicTurnRecords,
+  createPanoramicPairId,
   emitPanoramicRecords,
 } from './observability/panoramic.js';
 
@@ -232,16 +233,74 @@ export class MatchActor {
       };
     }
 
-    // 2. Freshness check
-    if (isStale(action, currentSeq)) {
-      throw new ActionError(
-        this.matchId,
-        `Stale action: expected sequence ${action.expectedSequenceNumber} but next sequence is ${currentSeq + 1}`,
-        'STALE_ACTION',
-      );
-    }
+    // 2. Freshness check + validation + deterministic engine resolution
+    const enginePairId = createPanoramicPairId('eng');
+    const engineStartedAt = performance.now();
+    const playerIndex = 'playerIndex' in action ? action.playerIndex : undefined;
+    const prePhase = this._state?.phase;
 
-    const serverAction = this.prepareValidatedAction(action);
+    emitPanoramicRecords([
+      buildPanoramicProcessRecord({
+        workflowId: 'combat.resolution',
+        pairId: enginePairId,
+        role: 'ingress',
+        nodeId: 'engine.resolve.ingress',
+        lane: 'game-engine',
+        kind: `engine.${action.type}.ingress`,
+        label: `${action.type} entering engine${prePhase ? ` (${prePhase})` : ''}`,
+        source: 'server/src/match-actor.ts:executeAction',
+        matchId: this.matchId,
+        qaRunId: this._qaRunId,
+        actionType: action.type,
+        phaseBefore: prePhase,
+        msgId: action.msgId ?? null,
+        playerIndex,
+      }),
+    ]);
+
+    const emitEngineException = (err: unknown): void => {
+      const isActionErr = err instanceof ActionError;
+      const errCode = isActionErr ? err.code : 'ENGINE_FATAL';
+      emitPanoramicRecords([
+        buildPanoramicProcessRecord({
+          workflowId: 'combat.resolution',
+          pairId: enginePairId,
+          role: 'exception',
+          nodeId: isActionErr ? 'err.action_rejected' : 'err.engine_fatal',
+          intersectionId: isActionErr
+            ? 'intersection.action_rejected'
+            : 'intersection.engine_fatal',
+          errorCode: errCode,
+          lane: 'state-machine',
+          kind: isActionErr ? 'engine.action.rejected' : 'engine.fatal',
+          label: `${action.type} interrupted (${errCode})`,
+          source: 'server/src/match-actor.ts:executeAction',
+          matchId: this.matchId,
+          qaRunId: this._qaRunId,
+          durationMs: performance.now() - engineStartedAt,
+          actionType: action.type,
+          phaseBefore: prePhase,
+          msgId: action.msgId ?? null,
+          playerIndex,
+        }),
+      ]);
+    };
+
+    let serverAction: Action;
+    try {
+      if (isStale(action, currentSeq)) {
+        throw new ActionError(
+          this.matchId,
+          `Stale action: expected sequence ${action.expectedSequenceNumber} but next sequence is ${currentSeq + 1}`,
+          'STALE_ACTION',
+        );
+      }
+
+      serverAction = this.prepareValidatedAction(action);
+    } catch (err) {
+      emitEngineException(err);
+      throw err;
+    }
 
     // prepareValidatedAction always stamps a fresh server-side timestamp onto the action.
     // Use that same timestamp as the canonical timestamp for all engine operations
@@ -253,7 +312,9 @@ export class MatchActor {
 
     return recordAction(this.matchId, serverAction, async (): Promise<PhalanxTurnResult> => {
       if (!this._state) {
-        throw new ActionError(this.matchId, 'Game not initialized', 'GAME_NOT_INIT');
+        const notInitErr = new ActionError(this.matchId, 'Game not initialized', 'GAME_NOT_INIT');
+        emitEngineException(notInitErr);
+        throw notInitErr;
       }
 
       const preState = this._state;
@@ -283,9 +344,35 @@ export class MatchActor {
             msgId: lastEntry.msgId,
           });
 
-          emitPanoramicRecords(
-            buildPanoramicTurnRecords(this.matchId, lastEntry, this._lastEvents, this._qaRunId),
-          );
+          emitPanoramicRecords([
+            ...buildPanoramicTurnRecords(this.matchId, lastEntry, this._lastEvents, {
+              qaRunId: this._qaRunId,
+              pairId: enginePairId,
+            }),
+            buildPanoramicProcessRecord({
+              workflowId: 'combat.resolution',
+              pairId: enginePairId,
+              role: 'egress',
+              nodeId: 'engine.resolve.egress',
+              lane: 'game-engine',
+              kind: `engine.${serverAction.type}.egress`,
+              label: `${serverAction.type} committed (${preState.phase} -> ${postState.phase})`,
+              source: 'server/src/match-actor.ts:executeAction',
+              matchId: this.matchId,
+              qaRunId: this._qaRunId,
+              durationMs: performance.now() - engineStartedAt,
+              sequenceNumber: lastEntry.sequenceNumber,
+              actionType: lastEntry.action.type,
+              phaseBefore: preState.phase,
+              phaseAfter: postState.phase,
+              stateHashBefore: lastEntry.stateHashBefore,
+              stateHashAfter: lastEntry.stateHashAfter,
+              turnHash: lastEntry.turnHash,
+              phaseTraceDigest: lastEntry.phaseTraceDigest,
+              msgId: lastEntry.msgId,
+              playerIndex,
+            }),
+          ]);
 
           if (preState.phase !== postState.phase) {
             recordPhaseTransition(this.matchId, preState.phase, postState.phase);
@@ -306,6 +393,7 @@ export class MatchActor {
       } catch (err) {
         this._state = preState;
         this._actionHistory = historyBefore;
+        emitEngineException(err);
         if (!(err instanceof ActionError)) {
           this._fatalError = err instanceof Error ? err : new Error(String(err));
         }
@@ -707,14 +795,6 @@ export class MatchActor {
       await callbacks.onSuccess(result);
       return result;
     } catch (err) {
-      emitPanoramicRecords([
-        buildPanoramicFailureRecord(
-          this.matchId,
-          action.type,
-          new Date().toISOString(),
-          this._qaRunId,
-        ),
-      ]);
       recordActionRejection(this.matchId, err);
       await callbacks.onError(err);
       throw err;

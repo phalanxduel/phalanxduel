@@ -25,6 +25,11 @@ import { MatchmakingQueueService } from './matchmaking-queue.js';
 import { emitOtlpLog } from './instrument.js';
 import { traceWsMessage } from './tracing.js';
 import {
+  buildPanoramicProcessRecord,
+  createPanoramicPairId,
+  emitPanoramicRecords,
+} from './observability/panoramic.js';
+import {
   actionsDurationMs,
   actionResults,
   actionsTotal,
@@ -197,6 +202,23 @@ export function registerWebSocketRoute(app: FastifyInstance, matchManager: IMatc
 
       void trackProcess('ws.connection', {}, () => {
         wsConnections.add(1);
+        const connPairId = createPanoramicPairId('ws');
+        const connStartedAt = performance.now();
+        let activeSessionId = connPairId;
+
+        emitPanoramicRecords([
+          buildPanoramicProcessRecord({
+            workflowId: 'ws.session',
+            pairId: connPairId,
+            role: 'ingress',
+            nodeId: 'ws.connect.ingress',
+            lane: 'ws-transport',
+            kind: 'ws.session.open',
+            label: authUser ? 'WebSocket connected (authenticated)' : 'WebSocket connected (guest)',
+            source: 'server/src/ws-handler.ts:connection',
+            wsSessionId: activeSessionId,
+          }),
+        ]);
 
         // 3. Transport liveness: native control-frame ping/pong plus app-level ping/pong.
         let isAlive = true;
@@ -260,6 +282,147 @@ export function registerWebSocketRoute(app: FastifyInstance, matchManager: IMatc
           }
         }
 
+        function emitActionEgressPair(opts: {
+          pairId: string;
+          msg: Extract<ClientMessage, { type: 'action' }>;
+          spanCtx: { traceId: string; spanId: string };
+          durationMs: number;
+          phaseAfter?: string;
+          txEntry?: {
+            sequenceNumber: number;
+            stateHashBefore: string;
+            stateHashAfter: string;
+            turnHash?: string;
+          };
+        }): void {
+          const { pairId, msg, spanCtx, durationMs, phaseAfter, txEntry } = opts;
+          emitPanoramicRecords([
+            buildPanoramicProcessRecord({
+              workflowId: 'turn.action',
+              pairId,
+              role: 'egress',
+              nodeId: 'action.ws.egress',
+              lane: 'ws-transport',
+              kind: `action.${msg.action.type}.egress`,
+              label: `${msg.action.type} accepted, persisted & broadcast`,
+              source: 'server/src/ws-handler.ts:action',
+              matchId: msg.matchId,
+              qaRunId: msg.telemetry?.qaRunId,
+              wsSessionId: activeSessionId,
+              otelTraceId: spanCtx.traceId,
+              otelSpanId: spanCtx.spanId,
+              durationMs,
+              sequenceNumber: txEntry?.sequenceNumber,
+              actionType: msg.action.type,
+              phaseAfter,
+              stateHashBefore: txEntry?.stateHashBefore,
+              stateHashAfter: txEntry?.stateHashAfter,
+              turnHash: txEntry?.turnHash,
+              msgId: msg.msgId,
+              playerIndex: 'playerIndex' in msg.action ? msg.action.playerIndex : undefined,
+            }),
+          ]);
+        }
+
+        function emitActionFailurePair(opts: {
+          actionPairId: string;
+          msg: Extract<ClientMessage, { type: 'action' }>;
+          spanCtx: { traceId: string; spanId: string };
+          durationMs: number;
+          err: unknown;
+        }): string {
+          const { actionPairId, msg, spanCtx, durationMs, err } = opts;
+          const errCode =
+            err instanceof ActionError || err instanceof MatchError ? err.code : 'ACTION_FAILED';
+          const isActionErr = err instanceof ActionError;
+          const isMatchErr = err instanceof MatchError;
+          emitPanoramicRecords([
+            buildPanoramicProcessRecord({
+              workflowId: 'turn.action',
+              pairId: actionPairId,
+              role: 'exception',
+              nodeId: isActionErr
+                ? 'err.action_rejected'
+                : isMatchErr
+                  ? 'err.match_error'
+                  : 'err.action_failed',
+              intersectionId: isActionErr
+                ? 'intersection.action_rejected'
+                : isMatchErr
+                  ? 'intersection.match_error'
+                  : 'intersection.action_failed',
+              errorCode: errCode,
+              lane: 'state-machine',
+              kind: `action.${msg.action.type}.interrupted`,
+              label: `${msg.action.type} interrupted (${errCode})`,
+              source: 'server/src/ws-handler.ts:action',
+              matchId: msg.matchId,
+              qaRunId: msg.telemetry?.qaRunId,
+              wsSessionId: activeSessionId,
+              otelTraceId: spanCtx.traceId,
+              otelSpanId: spanCtx.spanId,
+              durationMs,
+              actionType: msg.action.type,
+              msgId: msg.msgId,
+              playerIndex: 'playerIndex' in msg.action ? msg.action.playerIndex : undefined,
+            }),
+          ]);
+          return errCode;
+        }
+
+        function emitCreateMatchResult(opts: {
+          bootPairId: string;
+          msg: Extract<ClientMessage, { type: 'createMatch' }>;
+          spanCtx: { traceId: string; spanId: string };
+          durationMs: number;
+          result:
+            | { ok: true; matchId: string; playerIndex: number }
+            | { ok: false; errCode: string };
+        }): void {
+          const { bootPairId, msg, spanCtx, durationMs, result } = opts;
+          emitPanoramicRecords([
+            buildPanoramicProcessRecord(
+              result.ok
+                ? {
+                    workflowId: 'match.bootstrap',
+                    pairId: bootPairId,
+                    role: 'egress',
+                    nodeId: 'match.create.egress',
+                    lane: 'match-session',
+                    kind: 'match.create.egress',
+                    label: `matchCreated (seat P${result.playerIndex})`,
+                    source: 'server/src/ws-handler.ts:createMatch',
+                    matchId: result.matchId,
+                    qaRunId: msg.telemetry?.qaRunId,
+                    wsSessionId: activeSessionId,
+                    otelTraceId: spanCtx.traceId,
+                    otelSpanId: spanCtx.spanId,
+                    durationMs,
+                    playerIndex: result.playerIndex,
+                    msgId: msg.msgId,
+                  }
+                : {
+                    workflowId: 'match.bootstrap',
+                    pairId: bootPairId,
+                    role: 'exception',
+                    nodeId: 'err.match_error',
+                    intersectionId: 'intersection.match_error',
+                    errorCode: result.errCode,
+                    lane: 'match-session',
+                    kind: 'match.create.rejected',
+                    label: `createMatch interrupted (${result.errCode})`,
+                    source: 'server/src/ws-handler.ts:createMatch',
+                    qaRunId: msg.telemetry?.qaRunId,
+                    wsSessionId: activeSessionId,
+                    otelTraceId: spanCtx.traceId,
+                    otelSpanId: spanCtx.spanId,
+                    durationMs,
+                    msgId: msg.msgId,
+                  },
+            ),
+          ]);
+        }
+
         function sendAck(ackedMsgId: string): void {
           sendMessage({ type: 'ack', ackedMsgId });
         }
@@ -301,6 +464,21 @@ export function registerWebSocketRoute(app: FastifyInstance, matchManager: IMatc
 
           if (size > 10240) {
             app.log.warn({ size, clientIp }, 'WebSocket message rejected: Payload too large');
+            emitPanoramicRecords([
+              buildPanoramicProcessRecord({
+                workflowId: 'ws.session',
+                pairId: connPairId,
+                role: 'exception',
+                nodeId: 'err.payload_limit',
+                intersectionId: 'intersection.payload_limit',
+                errorCode: 'PAYLOAD_TOO_LARGE',
+                lane: 'ws-transport',
+                kind: 'ws.payload.rejected',
+                label: 'WebSocket frame exceeded 10KB limit',
+                source: 'server/src/ws-handler.ts:preprocessMessage',
+                wsSessionId: activeSessionId,
+              }),
+            ]);
             socket.close(1009, 'Message too large');
             return null;
           }
@@ -311,6 +489,21 @@ export function registerWebSocketRoute(app: FastifyInstance, matchManager: IMatc
             timestamps.shift();
           }
           if (timestamps.length >= MSG_LIMIT) {
+            emitPanoramicRecords([
+              buildPanoramicProcessRecord({
+                workflowId: 'turn.action',
+                pairId: createPanoramicPairId('rl'),
+                role: 'exception',
+                nodeId: 'err.rate_limit',
+                intersectionId: 'intersection.rate_limit',
+                errorCode: 'RATE_LIMITED',
+                lane: 'ws-transport',
+                kind: 'ws.rate_limited',
+                label: 'WebSocket message interrupted by rate limiter',
+                source: 'server/src/ws-handler.ts:preprocessMessage',
+                wsSessionId: activeSessionId,
+              }),
+            ]);
             sendMessage({ type: 'matchError', error: 'Too many messages', code: 'RATE_LIMITED' });
             return null;
           }
@@ -360,6 +553,21 @@ export function registerWebSocketRoute(app: FastifyInstance, matchManager: IMatc
               try {
                 parsed = JSON.parse(messageStr);
               } catch {
+                emitPanoramicRecords([
+                  buildPanoramicProcessRecord({
+                    workflowId: 'ws.session',
+                    pairId: createPanoramicPairId('parse'),
+                    role: 'exception',
+                    nodeId: 'err.parse_error',
+                    intersectionId: 'intersection.parse_error',
+                    errorCode: 'PARSE_ERROR',
+                    lane: 'ws-transport',
+                    kind: 'ws.parse_error',
+                    label: 'Malformed JSON interrupted WS ingress',
+                    source: 'server/src/ws-handler.ts:message',
+                    wsSessionId: activeSessionId,
+                  }),
+                ]);
                 sendMessage({ type: 'matchError', error: 'Invalid JSON', code: 'PARSE_ERROR' });
                 return;
               }
@@ -370,6 +578,21 @@ export function registerWebSocketRoute(app: FastifyInstance, matchManager: IMatc
                   { errors: result.error.issues, parsed, clientIp },
                   'Invalid Client Message',
                 );
+                emitPanoramicRecords([
+                  buildPanoramicProcessRecord({
+                    workflowId: 'ws.session',
+                    pairId: createPanoramicPairId('val'),
+                    role: 'exception',
+                    nodeId: 'err.validation_error',
+                    intersectionId: 'intersection.validation_error',
+                    errorCode: 'VALIDATION_ERROR',
+                    lane: 'ws-transport',
+                    kind: 'ws.validation_error',
+                    label: 'Schema validation interrupted WS ingress',
+                    source: 'server/src/ws-handler.ts:message',
+                    wsSessionId: activeSessionId,
+                  }),
+                ]);
                 sendMessage({
                   type: 'matchError',
                   error: 'Invalid message format',
@@ -379,6 +602,9 @@ export function registerWebSocketRoute(app: FastifyInstance, matchManager: IMatc
               }
 
               const msg = result.data;
+              if ('telemetry' in msg && msg.telemetry?.sessionId) {
+                activeSessionId = msg.telemetry.sessionId;
+              }
               lastClientHeartbeatAt = Date.now();
 
               if ('msgId' in msg && typeof msg.msgId === 'string' && replayReceipt(msg.msgId)) {
@@ -402,7 +628,27 @@ export function registerWebSocketRoute(app: FastifyInstance, matchManager: IMatc
 
                 case 'createMatch': {
                   const responseCapture: ServerMessage[] = [];
+                  const bootPairId = createPanoramicPairId('boot');
+                  const bootStartedAt = performance.now();
                   void traceWsMessage('createMatch', {}, msg.telemetry, async (span) => {
+                    const spanCtx = span.spanContext();
+                    emitPanoramicRecords([
+                      buildPanoramicProcessRecord({
+                        workflowId: 'match.bootstrap',
+                        pairId: bootPairId,
+                        role: 'ingress',
+                        nodeId: 'match.create.ingress',
+                        lane: 'ws-transport',
+                        kind: 'match.create.ingress',
+                        label: msg.opponent ? `createMatch (${msg.opponent})` : 'createMatch (pvp)',
+                        source: 'server/src/ws-handler.ts:createMatch',
+                        qaRunId: msg.telemetry?.qaRunId,
+                        wsSessionId: activeSessionId,
+                        otelTraceId: spanCtx.traceId,
+                        otelSpanId: spanCtx.spanId,
+                        msgId: msg.msgId,
+                      }),
+                    ]);
                     try {
                       const resolvedSeed = resolveCreateMatchSeed(msg);
                       if (process.env.APP_ENV === 'production' && resolvedSeed !== undefined) {
@@ -456,9 +702,24 @@ export function registerWebSocketRoute(app: FastifyInstance, matchManager: IMatc
                       if (botOptions) {
                         matchManager.broadcastMatchState(matchId);
                       }
+                      emitCreateMatchResult({
+                        bootPairId,
+                        msg,
+                        spanCtx,
+                        durationMs: performance.now() - bootStartedAt,
+                        result: { ok: true, matchId, playerIndex },
+                      });
                       recordReceipt(msg.msgId, responseCapture, matchId);
                       if (msg.msgId) sendAck(msg.msgId);
                     } catch (err) {
+                      const errCode = err instanceof MatchError ? err.code : 'CREATE_FAILED';
+                      emitCreateMatchResult({
+                        bootPairId,
+                        msg,
+                        spanCtx,
+                        durationMs: performance.now() - bootStartedAt,
+                        result: { ok: false, errCode },
+                      });
                       if (err instanceof MatchError) {
                         sendMessage(
                           { type: 'matchError', error: err.message, code: err.code },
@@ -480,11 +741,32 @@ export function registerWebSocketRoute(app: FastifyInstance, matchManager: IMatc
 
                 case 'joinMatch': {
                   const responseCapture: ServerMessage[] = [];
+                  const joinPairId = createPanoramicPairId('join');
+                  const joinStartedAt = performance.now();
                   void traceWsMessage(
                     'joinMatch',
                     { 'match.id': msg.matchId },
                     msg.telemetry,
                     async (span) => {
+                      const spanCtx = span.spanContext();
+                      emitPanoramicRecords([
+                        buildPanoramicProcessRecord({
+                          workflowId: 'match.bootstrap',
+                          pairId: joinPairId,
+                          role: 'ingress',
+                          nodeId: 'match.join.ingress',
+                          lane: 'ws-transport',
+                          kind: 'match.join.ingress',
+                          label: 'joinMatch requested',
+                          source: 'server/src/ws-handler.ts:joinMatch',
+                          matchId: msg.matchId,
+                          qaRunId: msg.telemetry?.qaRunId,
+                          wsSessionId: activeSessionId,
+                          otelTraceId: spanCtx.traceId,
+                          otelSpanId: spanCtx.spanId,
+                          msgId: msg.msgId,
+                        }),
+                      ]);
                       try {
                         const { playerId, playerIndex } = await matchManager.joinMatch(
                           msg.matchId,
@@ -515,9 +797,51 @@ export function registerWebSocketRoute(app: FastifyInstance, matchManager: IMatc
                           responseCapture,
                         );
                         matchManager.broadcastMatchState(msg.matchId);
+                        emitPanoramicRecords([
+                          buildPanoramicProcessRecord({
+                            workflowId: 'match.bootstrap',
+                            pairId: joinPairId,
+                            role: 'egress',
+                            nodeId: 'match.join.egress',
+                            lane: 'match-session',
+                            kind: 'match.join.egress',
+                            label: `matchJoined (seat P${playerIndex})`,
+                            source: 'server/src/ws-handler.ts:joinMatch',
+                            matchId: msg.matchId,
+                            qaRunId: msg.telemetry?.qaRunId,
+                            wsSessionId: activeSessionId,
+                            otelTraceId: spanCtx.traceId,
+                            otelSpanId: spanCtx.spanId,
+                            durationMs: performance.now() - joinStartedAt,
+                            playerIndex,
+                            msgId: msg.msgId,
+                          }),
+                        ]);
                         recordReceipt(msg.msgId, responseCapture, msg.matchId);
                         if (msg.msgId) sendAck(msg.msgId);
                       } catch (err) {
+                        const errCode = err instanceof MatchError ? err.code : 'JOIN_FAILED';
+                        emitPanoramicRecords([
+                          buildPanoramicProcessRecord({
+                            workflowId: 'match.bootstrap',
+                            pairId: joinPairId,
+                            role: 'exception',
+                            nodeId: 'err.match_error',
+                            intersectionId: 'intersection.match_error',
+                            errorCode: errCode,
+                            lane: 'match-session',
+                            kind: 'match.join.rejected',
+                            label: `joinMatch interrupted (${errCode})`,
+                            source: 'server/src/ws-handler.ts:joinMatch',
+                            matchId: msg.matchId,
+                            qaRunId: msg.telemetry?.qaRunId,
+                            wsSessionId: activeSessionId,
+                            otelTraceId: spanCtx.traceId,
+                            otelSpanId: spanCtx.spanId,
+                            durationMs: performance.now() - joinStartedAt,
+                            msgId: msg.msgId,
+                          }),
+                        ]);
                         if (err instanceof MatchError) {
                           sendMessage(
                             { type: 'matchError', error: err.message, code: err.code },
@@ -540,11 +864,32 @@ export function registerWebSocketRoute(app: FastifyInstance, matchManager: IMatc
 
                 case 'rejoinMatch': {
                   const responseCapture: ServerMessage[] = [];
+                  const rejoinPairId = createPanoramicPairId('rejoin');
+                  const rejoinStartedAt = performance.now();
                   void traceWsMessage(
                     'rejoinMatch',
                     { 'match.id': msg.matchId },
                     msg.telemetry,
                     async (span) => {
+                      const spanCtx = span.spanContext();
+                      emitPanoramicRecords([
+                        buildPanoramicProcessRecord({
+                          workflowId: 'match.recovery',
+                          pairId: rejoinPairId,
+                          role: 'ingress',
+                          nodeId: 'match.rejoin.ingress',
+                          lane: 'ws-transport',
+                          kind: 'match.rejoin.ingress',
+                          label: 'rejoinMatch requested',
+                          source: 'server/src/ws-handler.ts:rejoinMatch',
+                          matchId: msg.matchId,
+                          qaRunId: msg.telemetry?.qaRunId,
+                          wsSessionId: activeSessionId,
+                          otelTraceId: spanCtx.traceId,
+                          otelSpanId: spanCtx.spanId,
+                          msgId: msg.msgId,
+                        }),
+                      ]);
                       try {
                         const { playerIndex } = await matchManager.rejoinMatch(
                           msg.matchId,
@@ -573,9 +918,51 @@ export function registerWebSocketRoute(app: FastifyInstance, matchManager: IMatc
                           responseCapture,
                         );
                         matchManager.broadcastMatchState(msg.matchId);
+                        emitPanoramicRecords([
+                          buildPanoramicProcessRecord({
+                            workflowId: 'match.recovery',
+                            pairId: rejoinPairId,
+                            role: 'egress',
+                            nodeId: 'match.rejoin.egress',
+                            lane: 'match-session',
+                            kind: 'match.rejoin.egress',
+                            label: `session rejoined & synced (seat P${playerIndex})`,
+                            source: 'server/src/ws-handler.ts:rejoinMatch',
+                            matchId: msg.matchId,
+                            qaRunId: msg.telemetry?.qaRunId,
+                            wsSessionId: activeSessionId,
+                            otelTraceId: spanCtx.traceId,
+                            otelSpanId: spanCtx.spanId,
+                            durationMs: performance.now() - rejoinStartedAt,
+                            playerIndex,
+                            msgId: msg.msgId,
+                          }),
+                        ]);
                         recordReceipt(msg.msgId, responseCapture, msg.matchId);
                         if (msg.msgId) sendAck(msg.msgId);
                       } catch (err) {
+                        const errCode = err instanceof MatchError ? err.code : 'REJOIN_FAILED';
+                        emitPanoramicRecords([
+                          buildPanoramicProcessRecord({
+                            workflowId: 'match.recovery',
+                            pairId: rejoinPairId,
+                            role: 'exception',
+                            nodeId: 'err.rejoin_rejected',
+                            intersectionId: 'intersection.rejoin_rejected',
+                            errorCode: errCode,
+                            lane: 'match-session',
+                            kind: 'match.rejoin.rejected',
+                            label: `rejoinMatch interrupted (${errCode})`,
+                            source: 'server/src/ws-handler.ts:rejoinMatch',
+                            matchId: msg.matchId,
+                            qaRunId: msg.telemetry?.qaRunId,
+                            wsSessionId: activeSessionId,
+                            otelTraceId: spanCtx.traceId,
+                            otelSpanId: spanCtx.spanId,
+                            durationMs: performance.now() - rejoinStartedAt,
+                            msgId: msg.msgId,
+                          }),
+                        ]);
                         if (err instanceof MatchError) {
                           sendMessage(
                             { type: 'matchError', error: err.message, code: err.code },
@@ -598,11 +985,32 @@ export function registerWebSocketRoute(app: FastifyInstance, matchManager: IMatc
 
                 case 'watchMatch': {
                   const responseCapture: ServerMessage[] = [];
+                  const watchPairId = createPanoramicPairId('watch');
+                  const watchStartedAt = performance.now();
                   void traceWsMessage(
                     'watchMatch',
                     { 'match.id': msg.matchId },
                     msg.telemetry,
                     async (span) => {
+                      const spanCtx = span.spanContext();
+                      emitPanoramicRecords([
+                        buildPanoramicProcessRecord({
+                          workflowId: 'match.spectate',
+                          pairId: watchPairId,
+                          role: 'ingress',
+                          nodeId: 'match.watch.ingress',
+                          lane: 'ws-transport',
+                          kind: 'match.watch.ingress',
+                          label: 'watchMatch requested',
+                          source: 'server/src/ws-handler.ts:watchMatch',
+                          matchId: msg.matchId,
+                          qaRunId: msg.telemetry?.qaRunId,
+                          wsSessionId: activeSessionId,
+                          otelTraceId: spanCtx.traceId,
+                          otelSpanId: spanCtx.spanId,
+                          msgId: msg.msgId,
+                        }),
+                      ]);
                       try {
                         const { spectatorId } = await matchManager.watchMatch(msg.matchId, socket);
                         span.setAttribute('spectator.id', spectatorId);
@@ -612,9 +1020,50 @@ export function registerWebSocketRoute(app: FastifyInstance, matchManager: IMatc
                         );
                         // Broadcast state after sending spectatorJoined so client sets isSpectator first
                         matchManager.broadcastMatchState(msg.matchId);
+                        emitPanoramicRecords([
+                          buildPanoramicProcessRecord({
+                            workflowId: 'match.spectate',
+                            pairId: watchPairId,
+                            role: 'egress',
+                            nodeId: 'match.watch.egress',
+                            lane: 'match-session',
+                            kind: 'match.watch.egress',
+                            label: 'spectatorJoined + redacted state broadcast',
+                            source: 'server/src/ws-handler.ts:watchMatch',
+                            matchId: msg.matchId,
+                            qaRunId: msg.telemetry?.qaRunId,
+                            wsSessionId: activeSessionId,
+                            otelTraceId: spanCtx.traceId,
+                            otelSpanId: spanCtx.spanId,
+                            durationMs: performance.now() - watchStartedAt,
+                            msgId: msg.msgId,
+                          }),
+                        ]);
                         recordReceipt(msg.msgId, responseCapture, msg.matchId);
                         if (msg.msgId) sendAck(msg.msgId);
                       } catch (err) {
+                        const errCode = err instanceof MatchError ? err.code : 'WATCH_FAILED';
+                        emitPanoramicRecords([
+                          buildPanoramicProcessRecord({
+                            workflowId: 'match.spectate',
+                            pairId: watchPairId,
+                            role: 'exception',
+                            nodeId: 'err.watch_rejected',
+                            intersectionId: 'intersection.watch_rejected',
+                            errorCode: errCode,
+                            lane: 'match-session',
+                            kind: 'match.watch.rejected',
+                            label: `watchMatch interrupted (${errCode})`,
+                            source: 'server/src/ws-handler.ts:watchMatch',
+                            matchId: msg.matchId,
+                            qaRunId: msg.telemetry?.qaRunId,
+                            wsSessionId: activeSessionId,
+                            otelTraceId: spanCtx.traceId,
+                            otelSpanId: spanCtx.spanId,
+                            durationMs: performance.now() - watchStartedAt,
+                            msgId: msg.msgId,
+                          }),
+                        ]);
                         if (err instanceof MatchError) {
                           sendMessage(
                             { type: 'matchError', error: err.message, code: err.code },
@@ -654,6 +1103,22 @@ export function registerWebSocketRoute(app: FastifyInstance, matchManager: IMatc
                       responseCapture,
                     );
                   } catch {
+                    emitPanoramicRecords([
+                      buildPanoramicProcessRecord({
+                        workflowId: 'ws.session',
+                        pairId: connPairId,
+                        role: 'exception',
+                        nodeId: 'err.auth_rejected',
+                        intersectionId: 'intersection.auth_rejected',
+                        errorCode: 'INVALID_TOKEN',
+                        lane: 'ws-transport',
+                        kind: 'ws.auth.rejected',
+                        label: 'WebSocket authenticate interrupted (INVALID_TOKEN)',
+                        source: 'server/src/ws-handler.ts:authenticate',
+                        wsSessionId: activeSessionId,
+                        msgId: msg.msgId,
+                      }),
+                    ]);
                     sendMessage({ type: 'auth_error', error: 'Invalid token' }, responseCapture);
                   }
                   recordReceipt(msg.msgId, responseCapture);
@@ -663,8 +1128,43 @@ export function registerWebSocketRoute(app: FastifyInstance, matchManager: IMatc
 
                 case 'action': {
                   const responseCapture: ServerMessage[] = [];
+                  const actionPairId = createPanoramicPairId('act');
                   const socketInfo = matchManager.getSocketInfo(socket);
                   if (!socketInfo || socketInfo.isSpectator) {
+                    emitPanoramicRecords([
+                      buildPanoramicProcessRecord({
+                        workflowId: 'turn.action',
+                        pairId: actionPairId,
+                        role: 'ingress',
+                        nodeId: 'action.ws.ingress',
+                        lane: 'ws-transport',
+                        kind: `action.${msg.action.type}.ingress`,
+                        label: `${msg.action.type} received over WS`,
+                        source: 'server/src/ws-handler.ts:action',
+                        matchId: msg.matchId,
+                        qaRunId: msg.telemetry?.qaRunId,
+                        wsSessionId: activeSessionId,
+                        actionType: msg.action.type,
+                        msgId: msg.msgId,
+                      }),
+                      buildPanoramicProcessRecord({
+                        workflowId: 'turn.action',
+                        pairId: actionPairId,
+                        role: 'exception',
+                        nodeId: 'err.not_in_match',
+                        intersectionId: 'intersection.not_in_match',
+                        errorCode: 'NOT_IN_MATCH',
+                        lane: 'ws-transport',
+                        kind: 'action.not_in_match',
+                        label: `${msg.action.type} interrupted (NOT_IN_MATCH)`,
+                        source: 'server/src/ws-handler.ts:action',
+                        matchId: msg.matchId,
+                        qaRunId: msg.telemetry?.qaRunId,
+                        wsSessionId: activeSessionId,
+                        actionType: msg.action.type,
+                        msgId: msg.msgId,
+                      }),
+                    ]);
                     sendMessage(
                       {
                         type: 'matchError',
@@ -686,7 +1186,8 @@ export function registerWebSocketRoute(app: FastifyInstance, matchManager: IMatc
                       'action.type': msg.action.type,
                     },
                     msg.telemetry,
-                    async (_span) => {
+                    async (span) => {
+                      const spanCtx = span.spanContext();
                       await trackProcess(
                         'game.action',
                         {
@@ -695,6 +1196,27 @@ export function registerWebSocketRoute(app: FastifyInstance, matchManager: IMatc
                         },
                         async () => {
                           const start = performance.now();
+                          emitPanoramicRecords([
+                            buildPanoramicProcessRecord({
+                              workflowId: 'turn.action',
+                              pairId: actionPairId,
+                              role: 'ingress',
+                              nodeId: 'action.ws.ingress',
+                              lane: 'ws-transport',
+                              kind: `action.${msg.action.type}.ingress`,
+                              label: `${msg.action.type} received over WS`,
+                              source: 'server/src/ws-handler.ts:action',
+                              matchId: msg.matchId,
+                              qaRunId: msg.telemetry?.qaRunId,
+                              wsSessionId: activeSessionId,
+                              otelTraceId: spanCtx.traceId,
+                              otelSpanId: spanCtx.spanId,
+                              actionType: msg.action.type,
+                              playerIndex:
+                                'playerIndex' in msg.action ? msg.action.playerIndex : undefined,
+                              msgId: msg.msgId,
+                            }),
+                          ]);
 
                           try {
                             const action = { ...msg.action, msgId: msg.msgId };
@@ -719,9 +1241,16 @@ export function registerWebSocketRoute(app: FastifyInstance, matchManager: IMatc
 
                             // Emit the transaction log entry to the Pino log stream so the
                             // game can be tailed in real-time: tail -f logs/server.log | jq .
-                            const txEntry = matchManager
-                              .getMatchSync(msg.matchId)
-                              ?.state?.transactionLog?.at(-1);
+                            const matchState = matchManager.getMatchSync(msg.matchId)?.state;
+                            const txEntry = matchState?.transactionLog?.at(-1);
+                            emitActionEgressPair({
+                              pairId: actionPairId,
+                              msg,
+                              spanCtx,
+                              durationMs,
+                              phaseAfter: matchState?.phase,
+                              txEntry,
+                            });
                             if (txEntry) {
                               const loggedDetails =
                                 txEntry.action.type === 'deploy' && txEntry.details.type === 'pass'
@@ -744,14 +1273,16 @@ export function registerWebSocketRoute(app: FastifyInstance, matchManager: IMatc
                             if (msg.msgId) sendAck(msg.msgId);
                           } catch (err) {
                             console.error('[WS_ACTION_ERROR]', err);
-                            actionsDurationMs.record(performance.now() - start);
-                            actionResults.add(
-                              'rejected',
-                              msg.action.type,
-                              err instanceof ActionError || err instanceof MatchError
-                                ? err.code
-                                : 'ACTION_FAILED',
-                            );
+                            const durationMs = performance.now() - start;
+                            actionsDurationMs.record(durationMs);
+                            const errCode = emitActionFailurePair({
+                              actionPairId,
+                              msg,
+                              spanCtx,
+                              durationMs,
+                              err,
+                            });
+                            actionResults.add('rejected', msg.action.type, errCode);
                             if (err instanceof ActionError) {
                               sendMessage(
                                 {
@@ -832,10 +1363,36 @@ export function registerWebSocketRoute(app: FastifyInstance, matchManager: IMatc
           })();
         });
 
-        socket.on('close', () => {
+        socket.on('close', (closeCode: number) => {
           clearInterval(controlPingInterval);
           clearInterval(appHeartbeatInterval);
           wsConnections.add(-1);
+          const isNormalClose = closeCode === 1000 || closeCode === 1001;
+          emitPanoramicRecords([
+            buildPanoramicProcessRecord({
+              workflowId: 'ws.session',
+              pairId: connPairId,
+              role: isNormalClose ? 'egress' : 'exception',
+              nodeId: isNormalClose ? 'ws.connect.egress' : 'err.ws_drop',
+              ...(isNormalClose
+                ? {}
+                : {
+                    intersectionId:
+                      closeCode === 4001
+                        ? 'intersection.heartbeat_timeout'
+                        : 'intersection.disconnect_mid_session',
+                    errorCode: `WS_CLOSE_${closeCode}`,
+                  }),
+              lane: 'ws-transport',
+              kind: isNormalClose ? 'ws.session.close' : 'ws.session.interrupted',
+              label: isNormalClose
+                ? `WebSocket closed cleanly (${closeCode})`
+                : `WebSocket interrupted (close ${closeCode})`,
+              source: 'server/src/ws-handler.ts:close',
+              wsSessionId: activeSessionId,
+              durationMs: performance.now() - connStartedAt,
+            }),
+          ]);
           matchmakingQueue.removeBySocket(socket);
           matchManager.handleDisconnect(socket);
 

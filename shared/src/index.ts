@@ -14,6 +14,7 @@ export * from './calculation-provenance.js';
 export * from './phase.js';
 export * from './reliable-channel.js';
 export * from './protocol.js';
+export * from './ed25519.js';
 
 // hash.ts uses node:crypto and is not browser-safe.
 // Import directly: import { computeStateHash } from '@phalanxduel/shared/hash'

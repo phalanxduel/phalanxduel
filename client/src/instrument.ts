@@ -17,8 +17,6 @@ import { OTLPMetricExporter } from '@opentelemetry/exporter-metrics-otlp-http';
 import { resourceFromAttributes } from '@opentelemetry/resources';
 import { ATTR_SERVICE_NAME } from '@opentelemetry/semantic-conventions';
 import { ZoneContextManager } from '@opentelemetry/context-zone';
-import { openobserveLogs } from '@openobserve/browser-logs';
-import { openobserveRum } from '@openobserve/browser-rum';
 import { createClientUuid } from './uuid';
 import { recordWebVital } from './analytics';
 import { isLocalTelemetryHost } from './telemetry-config';
@@ -37,7 +35,6 @@ const explicitOtelBaseUrl = urlParams.get('otelBaseUrl')?.trim();
 const OTEL_BASE_URL = explicitOtelBaseUrl || `${window.location.origin}/otel`;
 const deploymentEnvironment = isLocalHost ? 'development' : import.meta.env.MODE;
 const serviceInstanceId = `browser:${window.location.host}:${createClientUuid()}`;
-const openObserveRumToken = import.meta.env.VITE_PHX_RUM_TOKEN?.trim();
 
 const resource = resourceFromAttributes({
   [ATTR_SERVICE_NAME]: 'phx-client',
@@ -48,43 +45,6 @@ const resource = resourceFromAttributes({
 });
 
 if (!telemetryDisabled) {
-  if (openObserveRumToken) {
-    const openObserveOptions = {
-      clientToken: openObserveRumToken,
-      applicationId: 'phx-client',
-      site: window.location.host,
-      service: 'phx-client',
-      env: 'development',
-      version: __APP_VERSION__,
-      organizationIdentifier: 'default',
-      insecureHTTP: window.location.protocol === 'http:',
-      apiVersion: 'v1',
-    } as const;
-
-    openobserveRum.init({
-      ...openObserveOptions,
-      trackResources: true,
-      trackLongTasks: true,
-      trackUserInteractions: true,
-      defaultPrivacyLevel: 'mask-user-input',
-      sessionSampleRate: 100,
-      sessionReplaySampleRate: 50,
-    });
-
-    openobserveLogs.init({
-      ...openObserveOptions,
-      forwardErrorsToLogs: true,
-    });
-
-    // This is a stable local-only operator identity for devtestenv. Do not
-    // attach player, match, email, or token identity to browser telemetry.
-    openobserveRum.setUser({
-      id: 'root@zdots.local',
-      name: 'Phalanx Duel local operator',
-    });
-    openobserveRum.startSessionReplayRecording();
-  }
-
   // 1. Initialize Tracing
   const tracerProvider = new WebTracerProvider({
     resource,

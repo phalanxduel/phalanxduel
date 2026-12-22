@@ -31,46 +31,57 @@
     { "order": 1, "scenarioId": "public.lobby.standard-user", "mode": "automated" },
     { "order": 2, "scenarioId": "auth.signup.standard-user", "mode": "automated" },
     { "order": 3, "scenarioId": "auth.login.standard-user", "mode": "automated" },
-    { "order": 4, "scenarioId": "profile.view-own.standard-user", "mode": "inventory" },
-    { "order": 5, "scenarioId": "public.browse-surfaces.standard-user", "mode": "inventory" },
-    { "order": 6, "scenarioId": "match.join-public.standard-user", "mode": "inventory" },
-    { "order": 7, "scenarioId": "match.resume.standard-user", "mode": "inventory" },
-    { "order": 8, "scenarioId": "ranking.browse.standard-user", "mode": "inventory" },
-    { "order": 9, "scenarioId": "spectator.watch-live.standard-user", "mode": "inventory" },
-    { "order": 10, "scenarioId": "spectator.rewatch-match.standard-user", "mode": "inventory" }
+    { "order": 4, "scenarioId": "auth.recover.recovery-code", "mode": "inventory" },
+    { "order": 5, "scenarioId": "auth.key-identity.standard-user", "mode": "inventory" },
+    { "order": 6, "scenarioId": "auth.promote-lan.standard-user", "mode": "inventory" },
+    { "order": 7, "scenarioId": "auth.device-link.standard-user", "mode": "inventory" },
+    { "order": 8, "scenarioId": "auth.passkey-https.standard-user", "mode": "inventory" },
+    { "order": 9, "scenarioId": "profile.view-own.standard-user", "mode": "inventory" },
+    { "order": 10, "scenarioId": "public.browse-surfaces.standard-user", "mode": "inventory" },
+    { "order": 11, "scenarioId": "match.join-public.standard-user", "mode": "inventory" },
+    { "order": 12, "scenarioId": "match.resume.standard-user", "mode": "inventory" },
+    { "order": 13, "scenarioId": "ranking.browse.standard-user", "mode": "inventory" },
+    { "order": 14, "scenarioId": "spectator.watch-live.standard-user", "mode": "inventory" },
+    { "order": 15, "scenarioId": "spectator.rewatch-match.standard-user", "mode": "inventory" }
   ],
   "scenarios": [
     {
       "id": "auth.signup.standard-user",
-      "title": "Create an account",
+      "title": "Create an email-optional account with recovery codes (Phase 1)",
       "surface": "authentication",
       "status": "partially-covered",
       "entrypoint": "/?screen=auth",
       "runner": "browser-ui",
       "command": "pnpm qa:playthrough:ui -- --scenario auth-pvb --no-devtools",
       "steps": [
-        "Open the public lobby and choose account access.",
-        "Submit a valid gamertag, email, and password.",
-        "Confirm the authenticated user bar replaces the sign-in entry point.",
-        "Confirm the user can return to the public lobby without losing the session."
+        "Open the public lobby and choose account registration.",
+        "Submit a valid gamertag and password without requiring an email address.",
+        "Confirm 8 single-use recovery codes are returned once and offered for 1Password copy/download.",
+        "Confirm the authenticated user bar replaces the sign-in entry point and survives lobby return."
       ],
-      "layers": ["browser", "edge", "auth.register", "users persistence", "telemetry"],
-      "identities": ["qa.run_id", "traceparent", "player.id", "session.id"],
+      "layers": [
+        "browser",
+        "edge",
+        "auth.enroll",
+        "users + recovery_codes persistence",
+        "telemetry"
+      ],
+      "identities": ["qa.run_id", "traceparent", "pair_id", "auth_method", "session.id"],
       "evidence": {
         "expected": [
-          "registration response is successful",
-          "player identity is correlated without email or password in telemetry",
-          "auth.register trace and users INSERT are observable locally"
+          "auth.enroll ingress closes cleanly at egress with auth_method=password",
+          "no email, password, or recovery code text appears in telemetry or panoramic.jsonl",
+          "users INSERT and recovery_codes INSERT complete atomically in one transaction"
         ],
         "unknown_until_run": [
-          "OpenObserve and Jaeger query attachment",
-          "exact database CRUD rollup for the local run"
+          "Jaeger trace attachment for auth.register",
+          "exceptional intersection capture for duplicate email and content-flagged gamertag"
         ]
       }
     },
     {
       "id": "auth.login.standard-user",
-      "title": "Return and sign in",
+      "title": "Return and sign in by handle or legacy email (Phase 1)",
       "surface": "authentication",
       "status": "covered",
       "entrypoint": "/?screen=auth",
@@ -78,26 +89,192 @@
       "command": "pnpm qa:playthrough:ui -- --scenario auth-pvb --no-devtools",
       "steps": [
         "Open account access from the public lobby.",
-        "Submit the registered email and password.",
+        "Submit a registered gamertag handle (Name or Name#suffix) or legacy email plus password.",
         "Confirm the authenticated user bar shows the standard user's gamertag and rating.",
-        "Reload the lobby and confirm session restoration keeps the user signed in."
+        "Reload the lobby and confirm auth.session_bind (/api/auth/me) restores the session."
       ],
       "layers": [
         "browser",
         "edge",
-        "auth.login",
+        "auth.authenticate",
         "users persistence",
-        "session cookie or bearer token",
+        "auth.session_bind",
         "telemetry"
       ],
-      "identities": ["qa.run_id", "traceparent", "player.id", "session.id"],
+      "identities": ["qa.run_id", "traceparent", "pair_id", "auth_method", "session.id"],
       "evidence": {
         "expected": [
-          "auth.login trace is present",
-          "users SELECT is safe and correlated",
-          "session restoration reaches the lobby"
+          "auth.authenticate ingress closes at egress and links to Jaeger via otel_trace_id",
+          "invalid credentials, ambiguous handle, and account lockouts emit explicit exceptional intersections",
+          "session restoration reaches the lobby and binds ws.session"
         ],
-        "unknown_until_run": ["replay and RUM attachment for the browser session"]
+        "unknown_until_run": ["live Jaeger trace correlation across HTTP login and WS handshake"]
+      }
+    },
+    {
+      "id": "auth.recover.recovery-code",
+      "title": "Reset password with single-use recovery code and reject reuse (Phase 1)",
+      "surface": "authentication",
+      "status": "inventory",
+      "entrypoint": "/?screen=auth",
+      "runner": "browser-ui",
+      "command": null,
+      "steps": [
+        "Open account recovery and submit handle, one unused recovery code, and a new password.",
+        "Confirm recovery succeeds, rotates security_stamp, and invalidates prior sessions.",
+        "Resubmit the same recovery code and confirm rejection at intersection.recovery_code_invalid.",
+        "Sign in with the new password and confirm auth.authenticate closes cleanly."
+      ],
+      "layers": [
+        "browser",
+        "edge",
+        "auth.recover",
+        "recovery_codes + users persistence",
+        "security_stamp rotation",
+        "telemetry"
+      ],
+      "identities": ["qa.run_id", "traceparent", "pair_id", "auth_method"],
+      "evidence": {
+        "expected": [
+          "first recovery closes auth.recover ingress -> egress with auth_method=recovery_code",
+          "reused code interrupts auth.recover at intersection.recovery_code_invalid",
+          "prior JWT fails auth.session_bind at intersection.security_stamp_mismatch"
+        ],
+        "unknown_until_run": ["automated browser walkthrough for recovery and code regeneration"]
+      }
+    },
+    {
+      "id": "auth.key-identity.standard-user",
+      "title": "Enroll and sign in with portable Ed25519 keypair over HTTP LAN (Phase 2)",
+      "surface": "authentication",
+      "status": "inventory",
+      "entrypoint": "/?screen=auth",
+      "runner": "browser-ui",
+      "command": null,
+      "steps": [
+        "Generate an Ed25519 keypair on plain http:// LAN and request a server challenge nonce.",
+        "Sign the nonce and register via /api/auth/key/register without requiring password or email.",
+        "Export the phx_id_... seed and re-authenticate via /api/auth/key/login.",
+        "Verify replayed or invalid signatures interrupt at exceptional intersections."
+      ],
+      "layers": [
+        "browser (@noble/ed25519)",
+        "edge",
+        "auth.challenge",
+        "auth.enroll / auth.authenticate",
+        "user_keys persistence",
+        "telemetry"
+      ],
+      "identities": ["qa.run_id", "traceparent", "pair_id", "auth_method", "key_fingerprint"],
+      "evidence": {
+        "expected": [
+          "challenge_id pairs async challenge ingress with key register/login egress",
+          "auth_method=ed25519_key converges onto the same auth.session_bind and ws.session spine",
+          "bad_signature, challenge_replayed, and key_revoked emit explicit intersections"
+        ],
+        "unknown_until_run": [
+          "automated pvl-workflow.ts allowlist runner for Ed25519 key login/revocation (live Chrome + API + Jaeger + Postgres verified)"
+        ]
+      }
+    },
+    {
+      "id": "auth.promote-lan.standard-user",
+      "title": "Promote local LAN Ed25519 identity to Main with replay verification (Phase 2)",
+      "surface": "authentication",
+      "status": "inventory",
+      "entrypoint": "/?screen=auth",
+      "runner": "browser-ui",
+      "command": null,
+      "steps": [
+        "Import phx_id_... seed on Main and sign a Main challenge nonce.",
+        "Submit /api/auth/promote-lan with optional local replay bundles and zero LAN server contact.",
+        "Confirm Main binds the same key_fingerprint and verifies replay state_hash chains.",
+        "Confirm tampered replay bundles interrupt at intersection.replay_hash_mismatch."
+      ],
+      "layers": [
+        "browser",
+        "edge",
+        "auth.promote",
+        "engine replay verifier",
+        "users + user_keys persistence",
+        "telemetry"
+      ],
+      "identities": [
+        "qa.run_id",
+        "traceparent",
+        "pair_id",
+        "auth_method",
+        "key_fingerprint",
+        "state.hash"
+      ],
+      "evidence": {
+        "expected": [
+          "auth.promote closes ingress -> egress without contacting the LAN host",
+          "imported match replay bundles pass deterministic state_hash verification"
+        ],
+        "unknown_until_run": [
+          "automated pvl-workflow.ts allowlist runner for cross-host LAN-to-Main promotion (live API + tampered-replay rejection + Jaeger + Postgres verified)"
+        ]
+      }
+    },
+    {
+      "id": "auth.device-link.standard-user",
+      "title": "Link Xbox or duel-cli via self-contained RFC 8628 QR Device Flow (Phase 3)",
+      "surface": "authentication",
+      "status": "inventory",
+      "entrypoint": "/link",
+      "runner": "browser-ui",
+      "command": null,
+      "steps": [
+        "Console or duel-cli requests /api/auth/device/code and displays QR link plus userCode.",
+        "Authenticated phone/browser opens /link?code=<userCode> and approves the device.",
+        "Console polls /api/auth/device/token and receives a revocable device-scoped session token.",
+        "Verify expired or reused device codes interrupt at explicit exceptional intersections."
+      ],
+      "layers": [
+        "console / duel-cli",
+        "phone browser",
+        "auth.device_link",
+        "device_auth_codes persistence",
+        "auth.session_bind",
+        "telemetry"
+      ],
+      "identities": ["qa.run_id", "traceparent", "pair_id", "auth_method", "session.id"],
+      "evidence": {
+        "expected": [
+          "device/code ingress stays visible as open until phone approve checkpoint and token egress",
+          "device_code_expired and device_code_reused close stalled pairs explicitly"
+        ],
+        "unknown_until_run": ["TASK-401.03 implementation and cross-device walkthrough"]
+      }
+    },
+    {
+      "id": "auth.passkey-https.standard-user",
+      "title": "Enroll and sign in with optional WebAuthn Passkey on HTTPS Main (Phase 4)",
+      "surface": "authentication",
+      "status": "inventory",
+      "entrypoint": "/?screen=auth",
+      "runner": "browser-ui",
+      "command": null,
+      "steps": [
+        "On HTTPS Main, enroll a WebAuthn passkey layered on an existing portable account.",
+        "Sign in with the passkey and verify auth.authenticate closes with auth_method=passkey.",
+        "Verify plain http:// LAN origins automatically hide passkey controls without error."
+      ],
+      "layers": [
+        "browser (WebAuthn)",
+        "edge (HTTPS)",
+        "auth.enroll / auth.authenticate",
+        "user_passkeys persistence",
+        "telemetry"
+      ],
+      "identities": ["qa.run_id", "traceparent", "pair_id", "auth_method", "session.id"],
+      "evidence": {
+        "expected": [
+          "passkey login lands on the same auth.session_bind egress without displacing P1/P2 recovery",
+          "http:// LAN omits passkey UI cleanly"
+        ],
+        "unknown_until_run": ["TASK-401.04 implementation and HTTPS WebAuthn capture"]
       }
     },
     {

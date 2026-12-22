@@ -138,7 +138,10 @@ export class UserRepository {
       | 'password_changed'
       | 'gamertag_changed'
       | 'account_locked'
-      | 'recovery_codes_regenerated',
+      | 'recovery_codes_regenerated'
+      | 'key_registered'
+      | 'key_revoked'
+      | 'lan_promoted',
     metadata: Record<string, unknown> = {},
     ipAddress?: string,
   ) {

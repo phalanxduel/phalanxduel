@@ -166,7 +166,11 @@ generate_pvl_assets() {
   mkdir -p "$DEMO_RUNTIME_DIR"
   # PVL diagrams are local derived artifacts: the catalog is committed, the
   # rendered graph is intentionally ignored and regenerated for each demo.
-  pnpm exec tsx bin/qa/pvl-diagrams.ts --out "$PVL_DIAGRAMS_BASE" >/dev/null 2>&1 || true
+  if [ -x "$REPO_ROOT/node_modules/.bin/tsx" ]; then
+    "$REPO_ROOT/node_modules/.bin/tsx" bin/qa/pvl-diagrams.ts --out "$PVL_DIAGRAMS_BASE" >/dev/null 2>&1 || true
+  else
+    pnpm exec tsx bin/qa/pvl-diagrams.ts --out "$PVL_DIAGRAMS_BASE" >/dev/null 2>&1 || true
+  fi
 }
 
 start_cockpit_server() {
@@ -174,13 +178,23 @@ start_cockpit_server() {
     return
   fi
   mkdir -p "$SERVICES_RUN_DIR" "$SERVICES_LOG_DIR"
-  (
-    cd "$REPO_ROOT"
-    # Keep the cockpit alive when the launching terminal closes.
-    trap '' HUP
-    exec node scripts/demo-cockpit-server.mjs "$QUICKLINKS_FILE" "$SERVICES_LOG_DIR" "$COCKPIT_PORT"
-  ) > "$SERVICES_LOG_DIR/cockpit.log" 2>&1 < /dev/null &
-  echo $! > "$COCKPIT_PID_FILE"
+  if [ "$USE_TMUX" = "true" ] && command -v tmux >/dev/null 2>&1; then
+    if ! tmux has-session -t phx 2>/dev/null; then
+      tmux new-session -d -s phx -n "system" "echo 'Phalanx Tmux Coordinator' && bash"
+    fi
+    tmux kill-window -t phx:cockpit 2>/dev/null || true
+    local cockpit_cmd
+    printf -v cockpit_cmd '%q ' node scripts/demo-cockpit-server.mjs "$QUICKLINKS_FILE" "$SERVICES_LOG_DIR" "$COCKPIT_PORT"
+    tmux new-window -t phx -n cockpit -c "$REPO_ROOT" "$cockpit_cmd"
+  else
+    (
+      cd "$REPO_ROOT"
+      # Keep the cockpit alive when the launching terminal closes.
+      trap '' HUP
+      exec node scripts/demo-cockpit-server.mjs "$QUICKLINKS_FILE" "$SERVICES_LOG_DIR" "$COCKPIT_PORT"
+    ) > "$SERVICES_LOG_DIR/cockpit.log" 2>&1 < /dev/null &
+    echo $! > "$COCKPIT_PID_FILE"
+  fi
   for _ in 1 2 3 4 5; do
     curl -fsS --max-time 1 "$COCKPIT_BRIDGE_URL/health" >/dev/null 2>&1 && return
     sleep 1
@@ -232,20 +246,17 @@ write_quicklinks() {
   jaeger_search_url="$JAEGER_URL/search"
   jaeger_monitor_url="$JAEGER_URL/monitor"
   jaeger_dependencies_url="$JAEGER_URL/dependencies"
-  local esc_git esc_play esc_admin esc_client esc_app_docs esc_app_library esc_o2 esc_o2_logs esc_o2_traces esc_o2_services esc_jaeger_search esc_jaeger_monitor esc_jaeger_dependencies esc_go esc_cockpit
-  local esc_reel esc_pdf esc_narration esc_manifest esc_compat esc_pvl_md esc_pvl_graph esc_pvl_catalog esc_tech_catalog esc_system_story esc_server_log esc_client_log esc_admin_log
+  local esc_git esc_play esc_play_telemetry esc_admin esc_client esc_app_docs esc_app_library esc_jaeger_search esc_jaeger_monitor esc_jaeger_dependencies esc_go esc_cockpit
+  local esc_reel esc_pdf esc_narration esc_compat esc_pvl_live esc_pvl_live_all esc_pvl_live_identity esc_pvl_live_exceptions esc_pvl_api esc_pvl_plan esc_pvl_md esc_pvl_graph esc_pvl_catalog esc_tech_catalog esc_system_story esc_server_log esc_client_log esc_admin_log
   local esc_play_health esc_play_ready esc_app_health esc_app_ready esc_admin_health esc_admin_ready esc_admin_ui esc_app_json
   local label_play label_admin label_app label_api
   esc_git=$(html_escape "$git_commit")
   esc_play=$(html_escape "$PLAY_URL/")
+  esc_play_telemetry=$(html_escape "$PLAY_URL/?telemetry=on")
   esc_admin=$(html_escape "$ADMIN_URL")
   esc_client=$(html_escape "$CLIENT_URL/")
   esc_app_docs=$(html_escape "$APP_URL/docs")
   esc_app_library=$(html_escape "$APP_URL/docs/library")
-  esc_o2=$(html_escape "$o2_dashboard_url")
-  esc_o2_logs=$(html_escape "$o2_logs_url")
-  esc_o2_traces=$(html_escape "$o2_traces_url")
-  esc_o2_services=$(html_escape "$o2_services_url")
   esc_jaeger_search=$(html_escape "$jaeger_search_url")
   esc_jaeger_monitor=$(html_escape "$jaeger_monitor_url")
   esc_jaeger_dependencies=$(html_escape "$jaeger_dependencies_url")
@@ -254,8 +265,13 @@ write_quicklinks() {
   esc_reel=$(html_escape "${COCKPIT_URL}view?file=output/video/phalanx-duel-demo.webm")
   esc_pdf=$(html_escape "${COCKPIT_URL}view?file=output/pdf/phalanx-duel-face-to-face-quickstart.pdf")
   esc_narration=$(html_escape "${COCKPIT_URL}view?file=scripts/video/demo-narration.md")
-  esc_manifest=$(html_escape "${COCKPIT_URL}view?file=config/openobserve/phalanx-duel-dashboard.json")
   esc_compat=$(html_escape "${COCKPIT_URL}view?file=docs/reference/client-compatibility.md")
+  esc_pvl_live=$(html_escape "${COCKPIT_URL}panoramic")
+  esc_pvl_live_all=$(html_escape "${COCKPIT_URL}panoramic?mode=all")
+  esc_pvl_live_identity=$(html_escape "${COCKPIT_URL}panoramic?domain=identity")
+  esc_pvl_live_exceptions=$(html_escape "${COCKPIT_URL}panoramic?mode=all&state=interrupted")
+  esc_pvl_api=$(html_escape "${COCKPIT_URL}api/panoramic")
+  esc_pvl_plan=$(html_escape "${COCKPIT_URL}view?file=docs/observability/panoramic-identity-coverage-plan.md")
   esc_pvl_md=$(html_escape "${COCKPIT_URL}view?file=.phx/cockpit/pvl-diagrams.md")
   esc_pvl_graph=$(html_escape "${COCKPIT_URL}view?file=.phx/cockpit/pvl-diagrams.json")
   esc_pvl_catalog=$(html_escape "${COCKPIT_URL}view?file=qa/scenarios/pvl-auth-public.json")
@@ -357,23 +373,47 @@ write_quicklinks() {
     <span class="rail-note">Every surface link opens in a new tab.</span>
   </div>
 
+  <h2 id="panoramic-bookmarks">Panoramic View &amp; Recording Bookmarks</h2>
+  <p class="meta">Bookmark these directly for side-by-side recording (Game + Live Panoramic Map + Jaeger; OpenObserve is deprecated on this machine).</p>
+  <div class="card" style="margin-bottom: 1rem;">
+    <ul>
+      <li><a class="surface-link" href="$esc_play_telemetry">Play Phalanx Duel (Telemetry ON) ↗</a> — <code>$esc_play_telemetry</code></li>
+      <li><a class="surface-link" href="$esc_pvl_live">Live Panoramic View Map (Clean Session) ↗</a> — <code>$esc_pvl_live</code> (starts fresh at open; click <strong>Mark Recording Start</strong> before recording)</li>
+      <li><a class="surface-link" href="$esc_pvl_live_all">Live Panoramic View Map (All Recent) ↗</a> — <code>$esc_pvl_live_all</code></li>
+      <li><a class="surface-link" href="$esc_pvl_live_identity">Panoramic View — Identity &amp; Auth Concerns (Phases 1–4) ↗</a> — <code>$esc_pvl_live_identity</code></li>
+      <li><a class="surface-link" href="$esc_pvl_live_exceptions">Panoramic View — Exceptional Intersections ↗</a> — <code>$esc_pvl_live_exceptions</code></li>
+      <li><a class="surface-link" href="$esc_pvl_plan">Sequenced Panoramic Identity Coverage Plan ↗</a> — <code>docs/observability/panoramic-identity-coverage-plan.md</code></li>
+      <li><a class="surface-link" href="$esc_pvl_api">Panoramic View Query API (JSON) ↗</a> — <code>$esc_pvl_api</code> (supports <code>?since=</code>, <code>&amp;match=</code>, <code>&amp;workflow=</code>, <code>&amp;state=</code>, <code>&amp;intersection=</code>, <code>&amp;q=</code>)</li>
+      <li><a class="surface-link" href="$esc_jaeger_search">Jaeger Trace Search ↗</a> — <code>$esc_jaeger_search</code> (also deep-linked from every WS pair's <code>otel_trace_id</code>)</li>
+      <li><a class="surface-link" href="$esc_jaeger_dependencies">Jaeger Dependency Graph ↗</a> — <code>$esc_jaeger_dependencies</code></li>
+      <li><a class="surface-link" href="$esc_cockpit">Demo Cockpit Dashboard ↗</a> — <code>$esc_cockpit</code></li>
+    </ul>
+    <details>
+      <summary><strong>Recording guide &amp; tracked Ingress → Egress / Exception-Intersection pairs</strong></summary>
+      <ol>
+        <li>Start the stack in tmux: <code>bin/phx-demo-ctl up --tmux</code></li>
+        <li>Place <strong>Play Phalanx Duel (Telemetry ON)</strong> and <strong>Live Panoramic View Map</strong> side-by-side, then click <strong>Mark Recording Start</strong>.</li>
+        <li>Play turns to light up closed <strong>Ingress → Egress</strong> pairs and verified cryptographic <code>state_hash</code> chains; trigger an illegal move or drop a socket to show an <strong>Exceptional Intersection</strong> interrupting a pair in real time.</li>
+        <li>Click any workflow lane, intersection node, or row to inspect its Identity Spine (<code>pair_id → ws_session_id → otel_trace_id → match_id → sequence → state_hash</code>) and jump straight into Jaeger.</li>
+      </ol>
+      <p><small><strong>Workflows:</strong> <code>ws.session</code> · <code>match.bootstrap</code> · <code>turn.action</code> · <code>combat.resolution</code> · <code>match.recovery</code> · <code>match.spectate</code><br>
+      <strong>Exceptional Intersections:</strong> <code>action_rejected</code> · <code>match_error</code> · <code>not_in_match</code> · <code>validation_error</code> · <code>parse_error</code> · <code>rate_limit</code> · <code>payload_limit</code> · <code>auth_rejected</code> · <code>rejoin_rejected</code> · <code>watch_rejected</code> · <code>heartbeat_timeout</code> · <code>disconnect_mid_session</code> · <code>engine_fatal</code></small></p>
+    </details>
+  </div>
+
   <h2 id="launch">Launch deck</h2>
   <div class="launch-grid">
-    <div class="card launch-card"><a class="surface-link" href="$esc_play">Play the game ↗</a><small>Primary browser demo · $label_play</small></div>
+    <div class="card launch-card"><a class="surface-link" href="$esc_play_telemetry">Play the game ↗</a><small>Primary browser demo (?telemetry=on) · $label_play</small></div>
+    <div class="card launch-card"><a class="surface-link" href="$esc_pvl_live">Live Panoramic View Map ↗</a><small>Live Ingress → Egress &amp; Exceptional Intersections visualizer</small></div>
     <div class="card launch-card"><a class="surface-link" href="$esc_admin">Admin console ↗</a><small>Operator UI · $label_admin · login required</small></div>
     <div class="card launch-card"><a class="surface-link" href="$esc_client">Raw client ↗</a><small>Direct Vite fallback on port 5173</small></div>
     <div class="card launch-card"><a class="surface-link" href="$esc_app_docs">API command center ↗</a><small>OpenAPI explorer · $label_api</small></div>
-    <div class="card launch-card"><a class="surface-link" href="$esc_o2">O2 dashboard ↗</a><small>OpenObserve Phalanx Duel dashboard · 15m</small></div>
-    <div class="card launch-card"><a class="surface-link" href="$esc_o2_logs">O2 logs ↗</a><small>OpenObserve default log stream · 15m</small></div>
-    <div class="card launch-card"><a class="surface-link" href="$esc_o2_traces">O2 traces ↗</a><small>Trace search and span detail</small></div>
-    <div class="card launch-card"><a class="surface-link" href="$esc_o2_services">O2 service catalog ↗</a><small>Service health, rates, errors, and latency</small></div>
-    <div class="card launch-card"><a class="surface-link" href="$esc_jaeger_search">Jaeger Search ↗</a><small>Trace search, tags, duration, and RUM correlation</small></div>
+    <div class="card launch-card"><a class="surface-link" href="$esc_jaeger_search">Jaeger Search ↗</a><small>Trace search, tags, duration, and paired WS spans</small></div>
     <div class="card launch-card"><a class="surface-link" href="$esc_jaeger_dependencies">Jaeger dependencies ↗</a><small>Deep dependency graph from selected traces</small></div>
     <div class="card launch-card"><a class="surface-link" href="$esc_jaeger_monitor">Jaeger Monitor ↗</a><small>Service Performance Monitoring · RED rate, errors, duration</small></div>
     <div class="card launch-card"><a class="surface-link" href="$esc_reel">Demo reel ↗</a><small>Recorded face-to-face demo asset</small></div>
     <div class="card launch-card"><a class="surface-link" href="$esc_pdf">Quickstart PDF ↗</a><small>Talk track and rehearsal reference</small></div>
     <div class="card launch-card"><a class="surface-link" href="$esc_narration">Demo narration ↗</a><small>Presenter script and scene cues</small></div>
-    <div class="card launch-card"><a class="surface-link" href="$esc_manifest">O2 dashboard manifest ↗</a><small>Versioned observability panels</small></div>
     <div class="card launch-card"><a class="surface-link" href="$esc_go">Go duel CLI ↗</a><small>Alternative client · <code>cd clients/go/duel-cli &amp;&amp; go run .</code></small></div>
     $swiftui_card
     <div class="card launch-card"><a class="surface-link" href="$esc_compat">Client compatibility ↗</a><small>Cross-client contract and capability matrix</small></div>
