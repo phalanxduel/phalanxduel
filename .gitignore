@@ -106,6 +106,7 @@ skills-lock.json
 # Serena
 .serena/
 
+.claude/
 .gemini/
 gha-creds-*.json
 

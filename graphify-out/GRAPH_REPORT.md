@@ -1,51 +1,51 @@
-# Graph Report - game  (2026-12-09)
+# Graph Report - game  (2026-12-21)
 
 ## Corpus Check
-- 2141 files · ~1,136,182 words
+- 2148 files · ~1,156,107 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 70 file(s) not represented in the graph (top: (none) 28, .toml 10, .1 6)
 
 ## Summary
-- 14410 nodes · 20646 edges · 1834 communities (991 shown, 843 thin omitted)
-- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 961 edges (avg confidence: 0.91)
+- 14544 nodes · 21186 edges · 1837 communities (998 shown, 839 thin omitted)
+- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 962 edges (avg confidence: 0.91)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `498dadbe`
+- Built from commit: `834672f1`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - scripts
 - types.ts
-- metrics.ts
+- engine/src/index.ts
 - traceDbQuery
 - client/src/state.ts
-- matchmaking.ts
+- tracing.ts
 - 0000_baseline.sql
-- db/schema.ts
-- task-174 - Add-Skip-Reinforcement-button-to-ReinforcementPhase.md
-- registerAuthRoutes
-- server.ts
-- narration-bus.ts
+- match-repo.ts
+- createInitialState
+- routes/auth.ts
+- game-top.ts
+- TransactionLogEntry
 - server/index.ts
-- server/src/cosmetics.ts
-- src/auth.ts
-- engine/src/bot.ts
+- app.ts
+- getToken
+- ref_vitest
+- server/src/index.ts
 - ref_node_fs
-- ref_node_util
-- task-249.02 - Emit-attack.resolved-event-and-add-simulateAttack-helper-in-engine.md
-- IMatchManager
-- src/routes/matches.ts
+- deriveEventsFromEntry
+- panoramic.ts
+- NarrationTicker.tsx
 - overrides
 - Technical & Rule Terms
 - rules.md
 - properties
 - renderer.ts
-- applyAction
+- benchmark-protocols.ts
 - tools/analysis.ts
 - properties
-- Task 0: Set up client test infrastructure
+- verify-contracts.ts
 - simulate-ui.ts
 - ladder-simulation.ts
 - Combat Narration Bus Implementation Plan
@@ -59,7 +59,7 @@
 - dependencies
 - gameplay.ts
 - Autonomous Email-Less Identity & LAN Promotion Spec
-- engine/src/index.ts
+- connection.ts
 - properties
 - operators
 - Ship & Cleanup Implementation Plan
@@ -68,11 +68,11 @@
 - operators
 - 30-minute Software Craftsmanship presentation
 - main.go
-- operate-and-moderate-via-admin-portal.md
+- visibility.test.ts
 - Workstream: Docker Infrastructure Hardening
 - Ladder Simulation: Usage Guide and Interpretation
 - ladder-vega-spec.json
-- combat-reference.ts
+- engine/src/calculation-provenance.ts
 - properties
 - battlefield
 - properties
@@ -84,7 +84,7 @@
 - docs/README.md
 - combat-resolution.ts
 - K6 Load Testing Suite
-- ref_preact
+- transactionLog
 - TASK-66: Set Up Fly.io Staging Environment with Auto-Deploy
 - GameAutomator
 - Phalanx Duel — Operations Runbook
@@ -92,7 +92,7 @@
 - Reporting a Vulnerability
 - simulate-headless.ts
 - instrument-cli.ts
-- CalculationProvenance
+- combat-explanation.ts
 - PULL_REQUEST_TEMPLATE.md
 - compilerOptions
 - wsClient
@@ -116,16 +116,16 @@
 - gen-sdk.ts
 - detectors.ts
 - Neon Serverless Postgres
-- network-monitor.ts
-- 3. DEFECT REPORTS
+- ws-handler.ts
+- operate-and-moderate-via-admin-portal.md
 - dependencies
 - verify-production-contract.ts
 - dev-dashboard.ts
 - Deployment B Execution Plan — Match Parameters (TDD + Deployable Units)
-- server/package.json
+- Task A5: "vs Bot" button in lobby (TDD)
 - MusicEngine
-- game-over.tsx
-- admin.ts
+- ed25519.ts
+- Site Flow Map
 - properties
 - version
 - properties
@@ -135,7 +135,7 @@
 - panoramic-view.ts
 - Final Remediation Report
 - stryker.config.json
-- transactionLog
+- ServerMessage
 - bot-swarm.ts
 - enum
 - quality-hotspots.ts
@@ -143,7 +143,7 @@
 - maxConsecutivePasses
 - liveness
 - consecutivePasses
-- Auth Feature Design
+- Authentication Flows
 - Rolling Ladder Design
 - Phalanx Duel CI/CD Pipeline
 - devDependencies
@@ -154,7 +154,7 @@
 - phx-demo-ctl
 - pvl-diagrams.ts
 - Changelog
-- Backlog Best Practices
+- Admin Operations
 - compilerOptions
 - Swarm Testing Strategies
 - Playthrough Scenarios
@@ -168,8 +168,8 @@
 - 3. Comprehensive Layer-by-Layer Inventory
 - phalanx-duel-30-minute-slides.md
 - GameState
-- getValidActions
-- release-duel-cli.yml
+- IMatchManager
+- protocol.ts
 - GameTopMonitor
 - asyncapi.yaml
 - game.tsx
@@ -177,9 +177,9 @@
 - ladder-real.ts
 - verify-swiftui-proof.ts
 - Connect by Tool
-- validate-pvl-scenarios.ts
+- network-monitor.ts
 - Security Knowledge Base and Reference Index
-- record-demo.mjs
+- simulation.test.ts
 - typedoc.json
 - reinforcement
 - classic
@@ -188,7 +188,7 @@
 - TASK-52: Implement Liveness & Readiness Endpoints
 - testing.md
 - ref_fs
-- connection.ts
+- createConnection
 - DEC-2B-004 - MCP agentic gameplay via action_submit
 - initiative
 - verify-playthrough-anomalies.ts
@@ -197,16 +197,16 @@
 - phalanxduel-load.js
 - 2026-03-10 OTel Native + Sentry Hybrid Plan
 - Agentic Gameplay via MCP
-- server/src/config.ts
+- client/src/instrument.ts
 - 2. Threat Model (STRIDE)
-- Idea: public-library networked demo
+- Phalanx Duel demo observability packet
 - phalanx-local
 - demo-cockpit-server.mjs
 - sync-secrets.ts
 - Local Development Guide
 - properties
 - properties
-- narration-producer.ts
+- Backlog Task Manager
 - Gamertag System Design
 - 2. Choose an action (four methods)
 - Phalanx Duel Versioning Policy
@@ -217,8 +217,8 @@
 - stage-episode.ts
 - compilerOptions
 - adapters
-- verify-formal-properties.ts
-- server/tsconfig.json
+- release-duel-cli.yml
+- engine/tsconfig.json
 - properties
 - verify-combat-reference.ts
 - TASK-68: Set Up Fly.io OTel Collector Deployment (Staging & Production)
@@ -226,12 +226,12 @@
 - capture-design-baseline.ts
 - Quality Hotspots
 - testing.T
-- client/src/instrument.ts
+- endpoint-accessibility.ts
 - Phalanx Duel — Full Stack Architecture & Operational Blueprint
 - Gameplay Panoramic View
 - Phalanx Duel Jaeger pairing
 - Phalanx Duel
-- annotate-models.ts
+- ux-derivations.ts
 - items
 - properties
 - admin/package.json
@@ -245,20 +245,20 @@
 - How to Play Phalanx Duel
 - client/package.json
 - Schema Evolution and Migration Strategy
-- Site Flow Map
+- network-report.ts
 - Archival and Retention Policy
 - PNPM Scripts — When to Use
 - Frequently Asked Questions
-- engine/tsconfig.json
+- IEventBus
 - Contributor Covenant Code of Conduct
 - type
 - admin/package.json
 - task-248.10 - Phase-4C-—-REWATCH-client-screen.md
-- benchmark-protocols.ts
+- computeStateHash
 - TASK-51: Enhance Dockerfile with Security Hardening
 - TASK-55: Implement Docker Security Scanning in CI
 - TASK-58: Secure Secret Management & Validation
-- Task 2.2: Parameterize engine grid dimensions
+- createAndJoinMatch
 - phx-swiftbar
 - ⚡ Quickstart & CLI Usage
 - DEC-2B-003 - WebSocket-first degraded connectivity fallback
@@ -279,14 +279,14 @@
 - task-168 - Resolve-canonical-rules-contract-drift-for-match-parameters-and-lifecycle.md
 - task-169 - Make-replay-and-verification-outputs-deterministic.md
 - task-171 - Make-engine-runtime-honor-canonical-rule-modes-and-Special-Start-semantics.md
-- verify-contracts.ts
+- useApi
 - task-248.04 - Phase-1D-—-PUBLIC_LOBBY-client-screen.md
 - task-28 - Advanced-Contributor-Workflow-Guide.md
 - backlog/config.yml
 - TASK-53: Add Graceful Shutdown Handler
 - dod/README.md
 - Part 2 — For Investors, Sponsors & Venue Partners
-- Contributing to Phalanx Duel
+- Reports.tsx
 - DEC-2G-001 - Client UI/UX audit and remediation plan
 - Findings
 - Sequential Execution Plan
@@ -298,9 +298,9 @@
 - health-check.ts
 - render-fsm-and-replay-dot.ts
 - properties
-- Architecture
+- Context Hunter
 - attackerIndex
-- data.ts
+- Architecture
 - task-135 - Workstream-Pre-release-Documentation-Consolidation.md
 - task-170 - Enforce-the-full-canonical-match-parameter-contract-in-shared-and-server.md
 - gemini-triage.yml
@@ -313,8 +313,8 @@
 - attributes
 - task-343.12 - Prevent-combat-feedback-banner-from-shifting-the-game-board.md
 - Description
-- MatchActor
-- Go Duel CLI
+- task-160 - Make-match-reconnect-survive-server-restarts.md
+- applyAction
 - Demo Gate Lessons
 - agents/README.md
 - Skill: Analyze a Match
@@ -324,15 +324,15 @@
 - with
 - ⚔️ Phalanx Duel v1.0 Release Briefing
 - Surface Guide
-- seed-dev-admin.ts
-- network-monitor.ts
+- ref_node_crypto
+- Go Duel CLI
 - correlation
 - env
 - Getting Started
 - match.ts
 - label
 - main.ts
-- generate-changelog-entry.ts
+- server/src/config.ts
 - task-10 - State-Machine-Fidelity-Hardening.md
 - task-136 - Documentation-Inventory-and-Audit-Finalization.md
 - task-137 - Canonical-Documentation-Map.md
@@ -342,11 +342,11 @@
 - task-141 - AI-Agent-Instruction-Cleanup.md
 - task-142 - Release-facing-Documentation-Validation.md
 - task-143 - Final-Documentation-Verification-Pass.md
-- adversarial.test.ts
+- state-machine.test.ts
 - task-19 - Player-Match-History-and-Lifetime-Stats.md
 - task-248.01 - Phase-1A-—-Stats-columns-expiry-infra-and-lobby-counters.md
-- task-243 - Add-public-open-matches-and-internal-Glicko-matchmaking.md
-- task-248.09 - Phase-4B-—-Match-history-list-endpoint.md
+- routes/ladder.ts
+- src/routes/matches.ts
 - task-24 - Per-Action-Audit-Log-Persistence.md
 - task-25 - Production-Incident-Runbooks.md
 - task-29 - Threat-Model-and-Security-Strategy.md
@@ -375,8 +375,8 @@
 - 3. Match Parameters (Authoritative Schema)
 - Phalanx Duel local tooling
 - environment
-- info
-- Authentication Flows
+- server/package.json
+- main.tsx
 - FUNDING.yml
 - package.json
 - env
@@ -401,7 +401,7 @@
 - ws_client.go
 - task-242 - Repair-headed-UI-playthrough-automation-for-structured-gameplay.md
 - providers
-- pvl-workflow.ts
+- resolveColumnOverflow
 - /ws
 - task-274 - Extract-phase-predicate-module-to-shared-—-replace-44-scattered-phase-checks.md
 - gemini-scheduled-triage.yml
@@ -415,14 +415,14 @@
 - task-44 - Workstream-Repository-Hardening.md
 - AI Design Collaboration Workflow
 - label
-- task-45 - Workstream-Event-Log.md
+- qa/run-evidence.ts
 - TASK-60: Document Production Deployment Checklist
 - TASK-63: Implement Dependency Security Validation
 - TASK-64: Standardize Environment Variables Documentation
 - P1-002: Client-Side Tests Design
 - Task 1.1: Extract `applySuitAura` to shared card-utils.ts
 - with
-- tutorial-terminal.ts
+- Panoramic View Identity Coverage & Phased Flow Mapping Plan
 - Gamertag System Implementation Plan
 - task-11 - Joker-Wildcard-Rules.md
 - task-16 - Card-Rank-and-Suit-Readability.md
@@ -433,7 +433,7 @@
 - task-365 - SwiftUI-game-feel-real-macOS-haptics-sound-layer-and-interaction-animation.md
 - task-397 - Patch-residual-dependency-advisories-and-align-Actions-with-Node-24.md
 - services
-- Task B1: Add matchParams to createMatch schema and server (TDD)
+- Phalanx Duel Test Constitution
 - jobs
 - dispatch
 - Phalanx Duel Multi-Repository Datalake Report
@@ -443,7 +443,7 @@
 - CI Gates Report
 - Configuration and Environment Management
 - Performance Targets and Service Level Objectives (SLOs)
-- state-machine.test.ts
+- task-267 - PHX-GL-010-Real-Time-Shadow-Protocol-Parity-Detection.md
 - Phalanx Duel visual vernacular
 - node-b
 - postgres
@@ -462,17 +462,17 @@
 - runGameplayLoop
 - task-107 - ESLint-and-TypeScript-Strict-Enforcement.md
 - task-108 - Fix-Face-Down-Deployment-Bug-—-Cards-Must-Be-Face-Up-on-Battlefield.md
-- task-125 - Unify-Scenario-Orchestration-across-Headless-and-API-Runners.md
-- task-126 - Implement-Real-Time-State-Drift-Detection-in-API-Playthrough.md
+- task-345.11 - Contain-Production-OTel-Failure-Without-Affecting-Gameplay.md
+- @playwright/test
 - task-129 - Establish-Continuous-API-Integration-Testing-Gate.md
-- getPhaseLabel
+- steps
 - task-131 - Implement-RESTful-Match-Discovery-and-Joining.md
-- task-160 - Make-match-reconnect-survive-server-restarts.md
+- generate-library.ts
 - task-173.02 - Polish-browser-feedback-and-reconnect-affordances-in-the-web-client.md
 - task-194 - Fix-Hearts-stack-violation-—-frontback-heart-shields-summed-must-use-lastDestroyedCard-only.md
 - task-195 - Fix-Club-doubling-applies-without-destruction-condition-violates-RULES.md-§9.2.md
 - task-196 - Fix-Back-rank-Ace-destroyed-by-Ace-attacker-—-targetIndex0-check-missing-in-aceVsAce-path.md
-- Core Criteria
+- task-248.06 - Phase-3A-—-Spectator-lobby-API.md
 - task-205 - Add-missing-golden-scenario-tests-hearts-club-no-destruction-back-rank-ace-vs-ace-deck-exhaustion-duplicate-action.md
 - task-207 - Fix-empty-hash-silently-skips-drift-check-in-api-playthrough.md
 - task-208 - Fix-LP-step-absorbed-field-in-combat-log-is-circular-—-reflects-final-damage-not-shield-reduction.md
@@ -480,7 +480,7 @@
 - task-231 - TASK-231-Improve-Database-Migration-Determinism-and-Reliability.md
 - task-248 - Public-Match-Discovery-Spectator-System-—-initiative.md
 - task-26 - Glossary-for-Game-and-Code-Terms.md
-- build-episode.mjs
+- play-a-browser-match.md
 - task-279 - Harden-OTel-exporter-behavior-when-collector-is-unavailable.md
 - task-27 - Structured-GitHub-Issue-Templates.md
 - task-343.14 - Execute-canonical-gameplay-trajectories-across-adapters.md
@@ -492,17 +492,17 @@
 - task-130 - Implement-RESTful-Game-Action-Endpoint.md
 - task-48 - OpenAPI-Response-Schema-Enrichment.md
 - task-73 - Configure-OTel-Collector-for-Sentry-OTLP-and-Local-SigNoz.md
-- Configurable Grid, AI Bot, and Advanced Match Creation — Implementation Plan
+- Task 2.2: Parameterize engine grid dimensions
 - Gameplay Assurance Charter
-- Task C1: Heuristic strategy (TDD)
-- Backlog Task Manager
+- src/run-evidence.ts
+- MatchDetail.tsx
 - Auth Feature Implementation Plan
 - Task 2: Add HttpOnly cookie + logout endpoint to server auth routes
 - Task 1: Shared formatGamertag Helper
-- ai-agent-workflow.md
+- Dashboard.tsx
 - Rolling 7-Day Elo Ladder Implementation Plan
 - Task 6: Add Ladder API Routes
-- Configurable Grid & Bot — Branch Status
+- task-21 - Ranked-Matchmaking-Queue.md
 - task-308 - Define-repo-local-agent-skills-for-Phalanx-workflows.md
 - task-309 - Add-repo-local-operations-and-agentic-gameplay-skills.md
 - task-310 - Align-CI-CD-skill-with-current-deployment-semantics.md
@@ -513,7 +513,7 @@
 - task-343.03 - Build-Independent-Gameplay-Reference-Model-and-Exhaustive-Verifier.md
 - task-343.04 - Prove-Stateful-Invariants-Replay-Semantics-and-Match-Liveness.md
 - task-343.05 - Emit-Authoritative-Ordered-Calculation-Provenance.md
-- facecard.test.ts
+- task-122 - API-Only-Playthrough-Script-and-Shared-Scenario-Orchestration.md
 - task-343.07 - Enforce-Observer-Safe-Knowledge-for-Players-Spectators-Bots-and-Replays.md
 - task-343.13 - Standardize-versioned-gameplay-run-evidence.md
 - task-344 - Release-Phalanx-Duel-1.3.1-to-production.md
@@ -521,7 +521,7 @@
 - task-345.02 - Repair-Production-OTel-Collector-Topology.md
 - task-345.04 - Define-Canonical-Production-Support-Contract.md
 - task-345.10 - Stabilize-Server-Test-Worker-Teardown.md
-- task-249 - Engine-blessed-combat-explanation-surface.md
+- capture-gameplay-gif.ts
 - task-34 - Workstream-Ranked-Platform-Delivery.md
 - task-382 - Unlockable-dual-loop-card-cosmetic-set.md
 - task-383 - Add-player-selectable-quick-deploy-strategies.md
@@ -532,38 +532,38 @@
 - sync-version.sh
 - with-dev-postgres.sh
 - jobs
-- Task A5: "vs Bot" button in lobby (TDD)
+- task-125 - Unify-Scenario-Orchestration-across-Headless-and-API-Runners.md
 - makeRepoDouble
 - Pavel — PVL specialist agent
 - Visual publication audit
 - Trademark Policy
 - Production Support Contract
-- Feature Flags & Admin
+- Production Deployment Checklist
 - pnpm
 - Implementation Principles
-- @playwright/test
+- Delivery Pipeline
 - Narrated demo video pipeline
-- task-327 - V2-GODOT-015-Adapt-local-QA-harness-for-Godot-gameplay-automation.md
-- P1-001: Renderer Decomposition Design
+- triage
+- Runtime Variables
 - specVersion
 - initiative
 - mcp
-- Sequential Workplan
+- Description
 - modePassRules
 - review
-- DEC-2A-004 - Backlog-integrated documentation governance
+- Contributing to Phalanx Duel
 - Disk Hygiene & Asset Management
 - Phalanx DB Safe Ops
 - Phalanx Gameplay Change
 - Phalanx Keymaster
 - task-120 - Automate-SDK-Client-Stub-Generation-from-Specs.md
-- export-monograph-data.ts
+- Environment Variables Reference
 - task-132 - Backlog-Truthfulness-and-Workflow-Alignment-Pass.md
 - task-133 - Normalize-Backlog-Decision-Record-Structure.md
 - task-134 - Backlog-Integrated-Documentation-Governance.md
 - task-150 - Retire-Root-Archive-Directory.md
 - task-155 - Expand-Dash-Docset-with-Sequence-and-Domain-Diagrams.md
-- render-marp-slides.mjs
+- OpenTelemetry and Collector Topology
 - task-157 - Add-Session-and-Reconnect-Telemetry-Semantics.md
 - task-158 - Harden-Cross-Service-Topology-Metadata-for-LGTM.md
 - task-159 - Verify-LGTM-Gameplay-Topology-and-Operator-Queries.md
@@ -594,7 +594,7 @@
 - task-247 - Automate-headed-ranked-mini-tournament-playthrough.md
 - task-248.02 - Phase-1B-—-Enrich-lobby-API-with-creator-stats-and-expiry-labels.md
 - $ref
-- deriveEventsFromEntry
+- LocalMatchManager
 - task-307 - Workstream-Reproducible-ladder-and-ranking-simulation-validation.md
 - task-33.1 - Consolidated-Markdownlint-Configuration.md
 - task-33.2 - Retire-Legacy-Roadmap-and-Status-Files.md
@@ -606,23 +606,23 @@
 - task-44.3 - Event-Model-Docs-Code-Alignment.md
 - task-44.4 - Operational-Runbook-Creation.md
 - task-44.7 - Schema-Evolution-and-Migration-Strategy.md
-- task-45.6 - Game-Log-Viewer.md
+- Backlog Best Practices
 - task-74 - Implement-Unified-Secret-Management-Utility.md
 - Task 3.1: Add GET /api/defaults endpoint
-- devDependencies
+- 21. Card Visibility and Fog of War
 - Commit 1: game.ts TDD Decomposition
-- ref_node_child_process
 - TurnViewModel
-- additional_context
+- task-248.08 - Phase-4A-—-Match-replay-API.md
+- task-278 - Collapse-MatchInstance-mutable-god-object-into-MatchActor-—-enforce-match-invariants-at-the-seam.md
 - Task 8: AuthPanel improvements (modal, a11y, validation, token storage)
 - Task 6: Client auth token module
 - Task 14: Push Schema to Neon & Integration Test
 - Task 9: Update Client AuthPanel for Gamertag
-- steps
+- game-automator.ts
 - Task 2: Gamertag Validation & Normalization (Shared)
-- demo-llama.ts
-- Task 3: Content Filter (Server-Side)
-- generate-schemas.ts
+- Task 0: Set up client test infrastructure
+- parseArgs
+- 3. Comprehensive Layer-by-Layer Inventory
 - Task 7: Gamertag Change Endpoint
 - Task 3: Implement Elo Calculation Engine
 - Task 4: Implement Ladder Service
@@ -633,7 +633,7 @@
 - task-291 - TASK-291-QA-Visual-Regression-Testing-Suite-for-UI-Integrity.md
 - task-294 - TASK-294-Feature-MCTS-Bot-Ladder-Rankings.md
 - task-302 - TASK-302-Ops-Production-backup-schema-drift-check-is-automated-migration-deploy-verify.md
-- shared/src/calculation-provenance.ts
+- reliable-channel.ts
 - task-328.01 - V2-GODOT-017-Canonical-reference-playthrough-artifact-contract.md
 - task-328.02 - V2-GODOT-018-Emit-browser-equivalent-Godot-playthrough-artifacts.md
 - task-328 - V2-GODOT-016-Workstream-Godot-reference-playthrough-UX-parity.md
@@ -649,7 +649,7 @@
 - task-387 - Build-Phalanx-Duel-PVL-scenario-catalog.md
 - task-398 - Keep-local-demo-services-running-across-sessions.md
 - CI/CD Manager Skill
-- Agent skills
+- panoramic-aggregator.mjs
 - Phalanx Keymaster Agent
 - Local RUM Agent
 - OpenObserve Dashboard Agent
@@ -662,11 +662,11 @@
 - task-401.02 - Auth-Phase-2-Portable-Ed25519-keypair-identity-and-LAN-to-Main-promotion.md
 - task-401.03 - Auth-Phase-3-Self-contained-QR-Device-Flow-for-Xbox-and-duel-cli.md
 - Card Cosmetics
-- Verification
+- Agent skills
 - Knip report
 - task-401.04 - Auth-Phase-4-Optional-WebAuthn-Passkeys-on-HTTPS-Main.md
-- Phalanx Duel demo observability packet
-- SCMC Talk — Demo Directory & Rehearsal Script
+- task-156 - Establish-Gameplay-Root-Spans-and-Browser-QA-Correlation.md
+- task-45.6 - Game-Log-Viewer.md
 - task-401 - Workstream-Autonomous-Email-Less-Identity-LAN-Promotion.md
 - build
 - modeSpecialStart
@@ -737,8 +737,8 @@
 - task-91 - Remediation-Runtime-Surface-Reduction.md
 - task-94.01 - Extract-MatchManager-strategy-seam-for-horizontal-scaling.md
 - task-94 - Workstream-Horizontal-Scaling-Architecture.md
-- task-197 - Wire-matchActions-ledger-appendAction-never-called-in-production-action-path.md
-- Task 6: Update Auth Routes for Gamertag
+- Task 6: Clean up renderer.ts and ratchet ESLint
+- task-327 - V2-GODOT-015-Adapt-local-QA-harness-for-Godot-gameplay-automation.md
 - interface
 - task-199 - Fix-Silent-DB-write-failure-allows-in-memory-state-to-advance-without-audit-trail.md
 - Task 9: Wire AuthPanel into lobby + add Sign in/Sign out button
@@ -746,7 +746,7 @@
 - Task 11: Update OpenAPI snapshot and run full CI
 - Task 7: Send authenticate on WebSocket open
 - Task 13: Profile Display in Lobby
-- playerName
+- Task 10: Update Lobby Display for Gamertag
 - Task 2: Create `elo_snapshots` Table
 - Task 9: Integration Test and Final Verification
 - Task 7: Add Leaderboard UI to Client Lobby
@@ -772,10 +772,10 @@
 - task-391 - Safe-demo-mode-email-verification-bypass.md
 - task-392 - Fix-blank-rewatch-board-during-playback.md
 - postgres-bootstrap.sh
-- scripts
+- validateAction
 - app-production
-- task-37 - Fast-Start-Path-for-DeploymentPhase-QA.md
-- Production Deployment Checklist
+- deriveTrails
+- additional_context
 - DEC-2E-002 - Native Zod Schema Conversion for OpenAPI
 - DEC-2E-003 - Inlined Route Schemas for Specification Completeness
 - app-staging
@@ -786,20 +786,20 @@
 - OpenObserve O2 Agent
 - Phalanx OpenObserve Dashboard
 - services
-- Delivery Pipeline
+- Idea: public-library networked demo
 - Phalanx Duel
 - Combat Reference Model Proof Boundary
 - Gameplay Rule Evidence
 - autonomous-bot/tsconfig.json
-- otel-collector.md
+- PageLike
 - openapitools.json
 - verify-db-isolation.sh
 - Final Verification
 - test
 - Public Event Schemas
-- Task A1: Bot engine — random strategy (TDD)
+- scripts
 - Task 2.1: Export DEFAULT_MATCH_PARAMS from shared
-- task-106 - Durable-Audit-Trail.md
+- Task 1.5: Verify complexity and update ESLint ratchet
 - task-101 - Fix-Floating-and-Misused-Promises.md
 - task-102 - Docker-Local-Dev-and-Debug-Environment.md
 - task-103 - QA-Safety-and-Test-Matrix-Expansion.md
@@ -812,9 +812,9 @@
 - task-114 - Document-OpenAPI-Security-Schemes-and-Authentication-Flow.md
 - task-115 - Resolve-Empty-and-Under-specified-OpenAPI-Schema-Components.md
 - task-117 - Implement-Server-Side-GameState-Projection-View-Model.md
-- Task A3: Server bot match management (TDD)
+- match-types.ts
 - task-119 - Implement-Predictive-Simulation-Endpoint-for-Legal-Moves.md
-- Task 6: Clean up renderer.ts and ratchet ESLint
+- AckServerMessage
 - task-211 - Remove-debug-Trigger-Test-Error-button-from-production-client.md
 - task-212 - Remove-committed-production-secrets-and-rotate-credentials.md
 - task-213 - Fix-all-broken-GitHub-links-in-site-repo-20-dead-404s.md
@@ -839,7 +839,7 @@
 - ActionErrorMessage
 - task-251 - Achievement-Patterns-Poker-themed-Tactical-Detectors.md
 - ActionMessage
-- Adoption Phases
+- Task 2.3: Add auto-promote logic for deeper grids
 - task-254 - Player-Profile-Achievements-UI-Badge-Gallery-Social-Proof.md
 - AuthenticatedMessage
 - AuthenticateMessage
@@ -862,7 +862,7 @@
 - task-282 - TASK-283-Production-Failover-Recovery-Simulation-Distributed-Persistence-Verification.md
 - task-283 - TASK-283-Release-Final-Security-Environment-Seal-GHA-Pinning-Secret-Rotation.md
 - task-44.14 - Refactor-Secrets-DSL-and-Resolve-GHA-Pipeline-Auth.md
-- Proposed CI Integration
+- Task 4.2: Build collapsible advanced options UI
 - task-80 - OWASP-Audit-XSS-Prevention.md
 - task-81 - OWASP-Audit-Content-Security-Policy.md
 - task-84 - OWASP-Audit-Logging-Error-Handling.md
@@ -948,10 +948,10 @@
 - vite-env.d.ts
 - OpponentDisconnectedMessage
 - ADR-032 - Retain ESLint and Prettier over Biome
-- Phalanx Local RUM
+- Task 5: Gamertag Assignment Helper (Server)
 - OpponentReconnectedMessage
 - Task 12: Profile Update Endpoint
-- AI Collaboration Policy
+- Execution Plan
 - verify.sh
 - PlayerGlossary.tsx
 - @fastify/cookie@^11.1.5
@@ -1034,22 +1034,22 @@
 - task-400 - Remove-interrupting-game-overlays-and-re-record-the-tutorials.md
 - @preact/preset-vite
 - Safe Deletions vs Review-gated Changes
-- 🏗️ Hybrid Development Model
-- [1.6.0] - 2026-11-25
+- 3. Deployment Debugging
+- Task 3: Content Filter (Server-Side)
 - DEC-2E-004 - Centralized Game Rule Schemas
 - Execution Order
-- Sequential Execution Plan
-- triage
+- 3.2 Common Procedures
+- shared/src/calculation-provenance.ts
 - contact_links
-- Phalanx Duel System Features
-- task-248.03 - Phase-1C-—-Create-public-match-UI-option.md
+- format-combat-proof.ts
+- task-174 - Add-Skip-Reinforcement-button-to-ReinforcementPhase.md
 - task-78 - OWASP-Audit-Authorization-Access-Control.md
-- task-374 - Alpha-distribution-duel-cli-go-installable-tagged-GitHub-release.md
+- processMatchAchievements
 - DEC-2E-001 - Authoritative View Model Projection
 - interface
-- Section 4: AI Bot (P3-001)
+- Task 8: Update WebSocket Auth & Match Identity
 - get-run-link.sh
-- task-380 - Spike-on-device-Apple-Intelligence-for-presentation-layer-narration-non-authoritative.md
+- Phase 1: Email-Optional Signup + Single-Use Recovery Codes
 - m-0 - security-hardening-audit.md
 - m-1 - m-1-api-completeness-&-decoupling.md
 - m-2 - m-2-horizontal-scaling-&-distribution.md
@@ -1114,19 +1114,19 @@
 - @opentelemetry/exporter-trace-otlp-http@^0.216.0
 - pnpm-workspace.yaml
 - @opentelemetry/sdk-logs@^0.216.0
+- Phase 3: Self-Contained QR Device Flow (Xbox, Consoles & `duel-cli`)
+- mailer.ts
+- DEC-2A-004 - Backlog-integrated documentation governance
+- task-191 - Fix-simulate-ui.ts-selectors-broken-by-UI-phase-label-rework.md
+- Task 4: Database Schema Migration
+- 9. Troubleshooting & Incident Response
 - @fastify/rate-limit
-- postmark
-- drizzle-orm@^0.45.4
-- fastify@^5.12.8
-- @fastify/cookie@^11.1.5
-- task-345.11 - Contain-Production-OTel-Failure-Without-Affecting-Gameplay.md
-- @fastify/jwt@^10.2.7
-- @fastify/static@^10.1.10
-- @opentelemetry/api@^1.9.1
+- Adoption Phases
+- Proposed CI Integration
 - generate-linux-baselines.sh
-- @opentelemetry/exporter-logs-otlp-grpc@^0.216.0
+- Client Build Variables
 - bump-build.sh
-- @opentelemetry/exporter-logs-otlp-http@^0.216.0
+- fastify@^5.12.8
 - check-server.sh
 - coverage.sh
 - playthrough-verify.sh
@@ -1136,7 +1136,7 @@
 - verify-boundaries.sh
 - verify-doc-artifacts.sh
 - verify-schema.sh
-- @opentelemetry/exporter-metrics-otlp-grpc@^0.216.0
+- @fastify/cookie@^11.1.5
 - render-dependency-graph.sh script
 - render-site-flow.sh
 - show-help.sh
@@ -1145,146 +1145,148 @@
 - architecture-narration.md
 - demo-narration.md
 - run-gource.sh
-- @opentelemetry/exporter-trace-otlp-grpc@^0.216.0
-- @opentelemetry/resources@^2.7.1
-- @opentelemetry/sdk-logs@^0.216.0
-- @opentelemetry/sdk-node@^0.218.0
-- @phalanxduel/shared@workspace:*
+- Deployment Examples
+- AI Collaboration Policy
+- @opentelemetry/api@^1.9.1
+- @opentelemetry/exporter-logs-otlp-grpc@^0.216.0
+- @opentelemetry/exporter-logs-otlp-http@^0.216.0
 - @opentelemetry/sdk-metrics@^2.7.1
 - @opentelemetry/semantic-conventions@^1.40.0
 - @phalanxduel/shared@workspace:*
 - postgres@^3.4.9
-- Section 2: Dynamic Grid Rendering
-- Deployment A: Play vs AI Bot (random strategy)
-- Task A4: Bot auto-turn scheduling (TDD)
-- Task B2: Client sends matchParams via advanced options UI (TDD)
-- Task 8: Update WebSocket Auth & Match Identity
-- Phalanx Duel — Rule Amendments
-- task-267 - PHX-GL-010-Real-Time-Shadow-Protocol-Parity-Detection.md
-- Task 4: Add coverage threshold enforcement
-- Task 5: Update TODO.md and run full suite
-- Task 1: Test `cards.ts` — pure functions
-- Task 3: Test `connection.ts` — WebSocket wrapper
-- Section 3: Server Defaults Endpoint + Advanced Match Screen
-- app.ts
-- [1.3.0] - 2026-05-08
-- 3. Reliability & Recovery Use Cases
+- @opentelemetry/exporter-metrics-otlp-grpc@^0.216.0
+- 🏗️ Hybrid Development Model
+- [1.6.0] - 2026-11-25
+- 2. Standard Deployment
+- @opentelemetry/exporter-trace-otlp-grpc@^0.216.0
+- 4. Venue Network & DNS Setup (At the Venue)
+- 7. Command Center: Dual-Screen Live Monitoring
+- Phalanx Duel System Features
+- Phalanx Duel Infrastructure & Deployment Topology
+- @phalanxduel/shared@workspace:*
+- 5. Scaling & Resource Management
+- PostgresLedgerStore
+- bcryptjs@^3.0.3
+- @opentelemetry/api-logs@^0.216.0
 - github.com/phalanxduel/phalanxduel/clients/go/duel-cli
-- task-75 - Fix-Fog-of-War-Redact-faceDown-cards-and-hand-history-in-GameState.md
+- @opentelemetry/exporter-trace-otlp-http@^0.216.0
+- @opentelemetry/semantic-conventions@^1.40.0
+- postgres@^3.4.9
+- zod@^4.4.3
 - Record Phalanx Duel tutorials
 
 ## God Nodes (most connected - your core abstractions)
 1. `scripts` - 181 edges
 2. `applyAction()` - 113 edges
-3. `createInitialState()` - 103 edges
-4. `GameState` - 95 edges
-5. `traceDbQuery()` - 78 edges
+3. `GameState` - 104 edges
+4. `createInitialState()` - 103 edges
+5. `traceDbQuery()` - 81 edges
 6. `MatchRepository` - 76 edges
-7. `LocalMatchManager` - 71 edges
-8. `MatchInstance` - 68 edges
-9. `Action` - 66 edges
+7. `Action` - 75 edges
+8. `LocalMatchManager` - 71 edges
+9. `MatchInstance` - 68 edges
 10. `buildApp()` - 64 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Implementation Notes` --references--> `renderLobby()`  [INFERRED]
-  backlog/archive/tasks/task-45.6 - Game-Log-Viewer.md → client/src/lobby.tsx
-- `Step 2: Auto-restore session on lobby render**` --references--> `renderLobby()`  [INFERRED]
-  backlog/completed/docs/PLAN - 2026-03-06 - auth-implementation.md → client/src/lobby.tsx
-- `Description` --references--> `transactionLog`  [INFERRED]
-  backlog/archive/tasks/task-24 - Per-Action-Audit-Log-Persistence.md → clients/go/duel-cli/main.go
-- `Design choice: store derived events or re-derive on read?` --references--> `transactionLog`  [INFERRED]
-  backlog/archive/tasks/task-45.4 - Event-Log-Persistence.md → clients/go/duel-cli/main.go
-- `Risks and Unknowns` --references--> `transactionLog`  [INFERRED]
-  backlog/archive/tasks/task-45.4 - Event-Log-Persistence.md → clients/go/duel-cli/main.go
+- `Signal priorities` --references--> `MatchActor`  [INFERRED]
+  docs/agents/skills/phalanx-o2-operator/SKILL.md → server/src/match-actor.ts
+- `Graceful Degradation & Resilience` --references--> `MatchActor`  [INFERRED]
+  docs/architecture/principles.md → server/src/match-actor.ts
+- `🚀 The Technical "Flex" (Reddit / Hacker News / Dev Communities)` --references--> `MatchActor`  [INFERRED]
+  docs/marketing/V1_RELEASE_BRIEFING.md → server/src/match-actor.ts
+- `Local JSONL filelog seam` --references--> `MatchActor`  [INFERRED]
+  docs/observability/gameplay-panoramic-view.md → server/src/match-actor.ts
+- `Executive Summary` --references--> `MatchActor`  [INFERRED]
+  docs/quality/quality-gap-adoption-plan.md → server/src/match-actor.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (1834 total, 843 thin omitted)
+## Communities (1837 total, 839 thin omitted)
 
 ### Community 0 - "scripts"
 Cohesion: 0.01
 Nodes (181): scripts, admin:reset-dev, admin:reset-password, admin:seed-dev, admin:seed-dev:raw, agent:audit, arch:graph, arch:scan (+173 more)
 
 ### Community 1 - "types.ts"
-Cohesion: 0.02
-Nodes (140): __dirname, main(), OUTPUT_PATH, buildLoggerConfig(), __dirname, FastifyLoggerConfig, LOCAL_DEV_CONNECT_SRCS, CanonicalRunEvidence (+132 more)
+Cohesion: 0.03
+Nodes (112): AchievementListSchema, AchievementSchema, AchievementTypeSchema, AckMessageSchema, ActionDSLSchema, ActionSchema, ActionTransportFieldsSchema, BattlefieldSchema (+104 more)
 
-### Community 2 - "metrics.ts"
-Cohesion: 0.05
-Nodes (40): actionResultCounter, actionResults, actionsDurationHistogram, actionsDurationMs, actionsTotal, actionsTotalCounter, featureCounter, featureEvents (+32 more)
+### Community 2 - "engine/src/index.ts"
+Cohesion: 0.06
+Nodes (52): Acceptance Criteria, Depends on, Description, Final Summary, Problem, Scope, Solution, Implementation Notes (+44 more)
 
 ### Community 3 - "traceDbQuery"
-Cohesion: 0.05
-Nodes (28): Changes, Implementation Plan, Implementation Notes, [matchId, flag], verifyMatchState(), processMatchAchievements(), buildFallbackConfig(), buildRecoveredMatch() (+20 more)
+Cohesion: 0.08
+Nodes (22): Changes, Implementation Plan, Implementation Notes, [matchId, flag], verifyMatchState(), buildRecoveredMatch(), buildUserActiveMatchSummary(), mapRowToCompletedHistoryEntry() (+14 more)
 
 ### Community 4 - "client/src/state.ts"
-Cohesion: 0.04
-Nodes (59): Acceptance Criteria, Description, Final Summary, Implementation Notes, Implementation Plan, What was done, Acceptance Criteria, Definition of Done (+51 more)
+Cohesion: 0.05
+Nodes (58): Acceptance Criteria, Definition of Done, Description, Final Summary, initDebugMode(), init(), checkMobile(), fetchCardsManifest() (+50 more)
 
-### Community 5 - "matchmaking.ts"
-Cohesion: 0.04
-Nodes (59): UserActiveMatchSummary, AuthenticatedUserClaims, defaultUserRepo, resolveActiveUser(), RouteAspectOptions, RouteContext, ServerDb, withRouteAspect() (+51 more)
+### Community 5 - "tracing.ts"
+Cohesion: 0.07
+Nodes (40): UserActiveMatchSummary, withRouteAspect(), buildDisplayName(), confidenceLabel(), PlayerRatingsService, registerDiscoveryRoutes(), AbandonMatchResponseSchema, ActiveMatchResponse (+32 more)
 
 ### Community 6 - "0000_baseline.sql"
-Cohesion: 0.07
-Nodes (46): "achievements", achievements_user_id_awarded_at_idx, achievements_user_type_unique_idx, "admin_audit_log", "elo_snapshots", elo_snapshots_user_category_idx, gamertag_unique_idx, "identity_audit_log" (+38 more)
-
-### Community 7 - "db/schema.ts"
-Cohesion: 0.04
-Nodes (68): Acceptance Criteria, Behaviour, Description, Final Summary, Implementation notes, Implementation Notes, Implementation Plan, Key files (+60 more)
-
-### Community 8 - "task-174 - Add-Skip-Reinforcement-button-to-ReinforcementPhase.md"
-Cohesion: 0.40
-Nodes (4): Acceptance Criteria, Definition of Done, Description, Final Summary
-
-### Community 9 - "registerAuthRoutes"
-Cohesion: 0.03
-Nodes (52): Acceptance Criteria, Definition of Done, Description, Implementation Notes, Step 3: Update auth routes, Acceptance Criteria, Definition of Done, Description (+44 more)
-
-### Community 10 - "server.ts"
-Cohesion: 0.11
-Nodes (17): buildUiHtml(), handleArtifact(), handleHistory(), handleRequest(), handleSimulate(), main(), openBrowser(), readBody() (+9 more)
-
-### Community 11 - "narration-bus.ts"
 Cohesion: 0.06
-Nodes (20): CommentaryEngine, Window, COLUMN_LABELS, formatEvent(), getEventCardType(), getEventSuit(), getLineClass(), NarrationTicker() (+12 more)
+Nodes (50): "achievements", achievements_user_id_awarded_at_idx, achievements_user_type_unique_idx, "admin_audit_log", "elo_snapshots", elo_snapshots_user_category_idx, gamertag_unique_idx, "identity_audit_log" (+42 more)
+
+### Community 7 - "match-repo.ts"
+Cohesion: 0.04
+Nodes (77): ProcessMatchAchievementsOptions, AchievementService, achievementService, MatchAnalysisMetadata, awardDualLoopForCompletedMatch(), CLAIMABLE_SKIN_PRODUCTS, claimCardSkin(), DUAL_LOOP_CARD_SKIN_ID (+69 more)
+
+### Community 8 - "createInitialState"
+Cohesion: 0.07
+Nodes (55): Acceptance Criteria, Description, Evidence, Fix, Problem, Engine changes, Step 3: Parameterize the engine, argv (+47 more)
+
+### Community 9 - "routes/auth.ts"
+Cohesion: 0.03
+Nodes (81): gamertagValidation, normalized, sql, Acceptance Criteria, Definition of Done, Description, Implementation Notes, Step 1: Write the failing tests (+73 more)
+
+### Community 10 - "game-top.ts"
+Cohesion: 0.20
+Nodes (7): CombatEvent, ENVIRONMENTS, LadderRanking, LobbyMatch, ServerHealth, ServerStats, TopEnvironment
+
+### Community 11 - "TransactionLogEntry"
+Cohesion: 0.04
+Nodes (60): 1. Automated tests pass, 2. Schema carries the field, 3. DB spot-check (requires a running dev server and at least one completed match), 4. Admin console visual check (optional — requires admin service running), Acceptance Criteria, Description, References, Remaining Work (+52 more)
 
 ### Community 12 - "server/index.ts"
-Cohesion: 0.07
-Nodes (40): here, repoRoot, sql, adminInternalToken(), adminJwtSecret(), adminPort(), AdminPortSchema, assertAdminProductionConfig() (+32 more)
-
-### Community 13 - "server/src/cosmetics.ts"
-Cohesion: 0.16
-Nodes (20): CLAIMABLE_SKIN_PRODUCTS, claimCardSkin(), DEFAULT_CARD_SKIN_ID, DUAL_LOOP_CARD_SKIN_ID, DUAL_LOOP_PRODUCT_ID, DUAL_LOOP_PRODUCT_SKU, equipCardSkin(), getOwnedCardSkinIds() (+12 more)
-
-### Community 14 - "src/auth.ts"
-Cohesion: 0.10
-Nodes (16): Acceptance Criteria, Depends on, Description, Final Summary, Implementation Notes, Implementation Plan, Problem, Scope (+8 more)
-
-### Community 15 - "engine/src/bot.ts"
 Cohesion: 0.09
-Nodes (31): Acceptance Criteria, Definition of Done, Description, computeBotActionFromKnownState(), computeHeuristicAction(), computeOmniscientResearchBotDecision(), computeRandomAction(), evaluateAttackColumn() (+23 more)
+Nodes (38): adminInternalToken(), adminJwtSecret(), adminPort(), AdminPortSchema, assertAdminProductionConfig(), configuredValue(), gameServerInternalUrl(), isProduction() (+30 more)
 
-### Community 16 - "ref_node_fs"
-Cohesion: 0.05
-Nodes (34): checkPendingMigrations(), checksum(), __dirname, MIGRATIONS_DIR, LogEntry, registerResources(), repoRoot, skillsDir (+26 more)
+### Community 13 - "app.ts"
+Cohesion: 0.04
+Nodes (26): supertest, __dirname, main(), OUTPUT_PATH, main(), buildApp(), buildLoggerConfig(), __dirname (+18 more)
 
-### Community 17 - "ref_node_util"
-Cohesion: 0.05
-Nodes (29): EXTERNALLY_DEFINED_ENV_KEYS, here, repoRoot, RUNTIME_UNSAFE_ENV_KEYS, argv, attachment, inputPath, manifest (+21 more)
+### Community 14 - "getToken"
+Cohesion: 0.06
+Nodes (39): Acceptance Criteria, Description, Final Summary, Implementation Notes, Implementation Plan, What was done, Acceptance Criteria, Depends on (+31 more)
 
-### Community 18 - "task-249.02 - Emit-attack.resolved-event-and-add-simulateAttack-helper-in-engine.md"
-Cohesion: 0.15
-Nodes (12): Acceptance Criteria, Description, Determinism, Final Summary, Implementation Notes, Implementation Plan, Key design decisions, Reuse / do not duplicate (+4 more)
+### Community 15 - "ref_vitest"
+Cohesion: 0.06
+Nodes (11): SAMPLE_CARDS, fixtures, makeInitialState(), PhaseTraceFixtureSet, basePlayer(), createTestState(), seedSpecialStartState(), seedState() (+3 more)
 
-### Community 19 - "IMatchManager"
-Cohesion: 0.05
-Nodes (25): Acceptance Criteria, Definition of Done, Delivery Steps, Description, Final Summary, Implementation Plan, Planned Change, Problem Scenario (+17 more)
+### Community 16 - "server/src/index.ts"
+Cohesion: 0.13
+Nodes (13): checkPendingMigrations(), checksum(), __dirname, MIGRATIONS_DIR, main(), runMigrations(), checksum(), __dirname (+5 more)
 
-### Community 20 - "src/routes/matches.ts"
-Cohesion: 0.08
-Nodes (41): Acceptance Criteria, Depends on, Description, Final Summary, Problem, Scope, Solution, getMatchCosmetics() (+33 more)
+### Community 17 - "ref_node_fs"
+Cohesion: 0.02
+Nodes (110): here, repoRoot, sql, EXTERNALLY_DEFINED_ENV_KEYS, here, repoRoot, RUNTIME_UNSAFE_ENV_KEYS, LogEntry (+102 more)
+
+### Community 18 - "deriveEventsFromEntry"
+Cohesion: 0.04
+Nodes (52): Acceptance Criteria, Description, Determinism, Final Summary, Implementation Notes, Implementation Plan, Key design decisions, Reuse / do not duplicate (+44 more)
+
+### Community 19 - "panoramic.ts"
+Cohesion: 0.10
+Nodes (32): emitEngineException(), buildPanoramicFailureRecord(), buildPanoramicProcessRecord(), buildPanoramicTurnRecords(), createPanoramicPairId(), emitPanoramicAsyncAuthIngress(), emitPanoramicRecords(), enabledPath() (+24 more)
+
+### Community 20 - "NarrationTicker.tsx"
+Cohesion: 0.09
+Nodes (14): CommentaryEngine, Window, COLUMN_LABELS, formatEvent(), getEventCardType(), getEventSuit(), getLineClass(), NarrationTicker() (+6 more)
 
 ### Community 21 - "overrides"
 Cohesion: 0.04
@@ -1295,8 +1297,8 @@ Cohesion: 0.04
 Nodes (48): Action, Attack Phase, Battlefield, Boundary, Canonicalize, Card ID, Carryover, Centralized LGTM Stack (+40 more)
 
 ### Community 23 - "rules.md"
-Cohesion: 0.04
-Nodes (47): 10. Classic Aces, 11. Classic Face Cards, 12. Damage Persistence, 13. Cleanup, 14. Reinforcement, 15. Draw Phase, 16.1.1 Exact Threefold Repetition, 16.1.2 No-Progress Limit (+39 more)
+Cohesion: 0.06
+Nodes (35): 10. Classic Aces, 11. Classic Face Cards, 12. Damage Persistence, 13. Cleanup, 14. Reinforcement, 15. Draw Phase, 16.1.1 Exact Threefold Repetition, 16.1.2 No-Progress Limit (+27 more)
 
 ### Community 24 - "properties"
 Cohesion: 0.06
@@ -1306,29 +1308,29 @@ Nodes (41): description, maximum, minimum, type, description, format, pattern, t
 Cohesion: 0.04
 Nodes (91): Outstanding, Acceptance Criteria, Definition of Done, Description, Final Summary, Acceptance Criteria, Description, Final Summary (+83 more)
 
-### Community 26 - "applyAction"
-Cohesion: 0.03
-Nodes (109): Acceptance Criteria, Description, Evidence, Expected behavior, Final Summary, Implementation notes, Problem, Acceptance Criteria (+101 more)
+### Community 26 - "benchmark-protocols.ts"
+Cohesion: 0.13
+Nodes (24): ActionTiming, argv, BATCH, bootstrapEngine(), connectWs(), GameResult, HeapSnapshot, heapSnapshot() (+16 more)
 
 ### Community 27 - "tools/analysis.ts"
-Cohesion: 0.11
-Nodes (24): Acceptance Criteria, Definition of Done, Description, Description, Risk register, Architecture, Auth model, Module loading and DB dependency (+16 more)
+Cohesion: 0.04
+Nodes (60): Acceptance Criteria, Definition of Done, Description, Acceptance Criteria, Definition of Done, Description, buildUiHtml(), handleArtifact() (+52 more)
 
 ### Community 28 - "properties"
 Cohesion: 0.05
 Nodes (45): description, oneOf, description, maximum, minimum, type, oneOf, description (+37 more)
 
-### Community 29 - "Task 0: Set up client test infrastructure"
-Cohesion: 0.29
-Nodes (7): Step 1: Add jsdom to client devDependencies and test script, Step 2: Create `client/vitest.config.ts`, Step 3: Extend `client/tsconfig.json` include to cover tests, Step 4: Write a smoke test, Step 5: Run and verify, Step 6: Commit, Task 0: Set up client test infrastructure
+### Community 29 - "verify-contracts.ts"
+Cohesion: 0.13
+Nodes (13): ASYNCAPI_PATH, asyncapiContent, asyncapiGaps, CLIENT_JSON_SCHEMA_PATH, clientJsonSchema, clientJsonTypes, __dirname, JsonSchemaEntry (+5 more)
 
 ### Community 30 - "simulate-ui.ts"
-Cohesion: 0.04
-Nodes (92): BotIdentity, QuickDeployStrategy, addSetupSpectator(), apiUrl(), assertTerminalPresentation(), attachLogger(), AuthAccount, AuthSession (+84 more)
+Cohesion: 0.05
+Nodes (77): BotIdentity, addSetupSpectator(), apiUrl(), assertTerminalPresentation(), attachLogger(), AuthAccount, AuthSession, AuthUser (+69 more)
 
 ### Community 31 - "ladder-simulation.ts"
-Cohesion: 0.11
-Nodes (35): appendHistory(), buildHistoryRows(), getGitSha(), HistoryRow, LadderSeasonCliReport, main(), renderHistoryMarkdown(), renderMarkdown() (+27 more)
+Cohesion: 0.08
+Nodes (45): appendHistory(), buildHistoryRows(), getGitSha(), HistoryRow, LadderSeasonCliReport, main(), renderHistoryMarkdown(), renderMarkdown() (+37 more)
 
 ### Community 32 - "Combat Narration Bus Implementation Plan"
 Cohesion: 0.05
@@ -1364,19 +1366,19 @@ Nodes (21): DEC-2A-001: Authority model is explicit, DEC-2A-002 - Runtime behavi
 
 ### Community 40 - "dependencies"
 Cohesion: 0.07
-Nodes (39): dependencies, @anthropic-ai/sdk@^0.36.0, drizzle-orm@^0.45.4, @modelcontextprotocol/sdk@^1.32.2, openai@^5.0.0, @phalanxduel/engine@workspace:*, @phalanxduel/shared@workspace:*, postgres@^3.4.9 (+31 more)
+Nodes (38): dependencies, @anthropic-ai/sdk@^0.36.0, drizzle-orm@^0.45.4, @modelcontextprotocol/sdk@^1.32.2, openai@^5.0.0, @phalanxduel/engine@workspace:*, @phalanxduel/shared@workspace:*, postgres@^3.4.9 (+30 more)
 
 ### Community 41 - "gameplay.ts"
-Cohesion: 0.19
-Nodes (22): What to change, Final Summary, authenticateWs(), connectWs(), createMatch(), findByType(), hasMatchCreateResponse(), hasType() (+14 more)
+Cohesion: 0.10
+Nodes (32): Acceptance Criteria, Definition of Done, Description, Key files, What to change, Acceptance Criteria, Definition of Done, Delivery Steps (+24 more)
 
 ### Community 42 - "Autonomous Email-Less Identity & LAN Promotion Spec"
-Cohesion: 0.10
-Nodes (19): 1.1 Schema (`server/src/db/schema.ts`), 1.2 API (`server/src/routes/auth.ts`), 1.3 Client (`client/src/components/AuthPanel.tsx`), 2.1 Cryptography (`shared/` + `client/`), 2.2 Schema (`server/src/db/schema.ts`), 2.3 API (`server/src/routes/auth.ts`), 2.4 Client Flow, 3.1 Schema (`server/src/db/schema.ts`) (+11 more)
+Cohesion: 0.18
+Nodes (11): 2.1 Cryptography (`shared/` + `client/`), 2.2 Schema (`server/src/db/schema.ts`), 2.3 API (`server/src/routes/auth.ts`), 2.4 Client Flow, 4.1 Schema (`server/src/db/schema.ts`), 4.2 API & Guardrails, Autonomous Email-Less Identity & LAN Promotion Spec, Design Constraints & Invariants (+3 more)
 
-### Community 43 - "engine/src/index.ts"
-Cohesion: 0.05
-Nodes (73): Implementation Notes, arg(), main(), checkpoint(), usage(), GameScenarioSchema, generateScenario(), ScenarioPlayerType (+65 more)
+### Community 43 - "connection.ts"
+Cohesion: 0.10
+Nodes (13): Connection, ConnectionConfig, ConnectionLifecycleState, isReliableMessage(), OutboundClientMessage, OutboundReliableClientMessage, PendingEntry, ReliableClientMessage (+5 more)
 
 ### Community 44 - "properties"
 Cohesion: 0.07
@@ -1410,9 +1412,9 @@ Nodes (36): 0:00–2:00 — Hook: a card game as a small battlefield, 11:00–14
 Cohesion: 0.08
 Nodes (22): battlefieldSummary(), checkSchemaCompatibility(), majorVersion(), occupiedBattlefieldCount(), readMessage(), renderGameState(), suitGlyph(), visibleHandSummary() (+14 more)
 
-### Community 52 - "operate-and-moderate-via-admin-portal.md"
-Cohesion: 0.07
-Nodes (14): Relationships, Relationships, Steps, Steps, Steps, Steps, Relationships, Relationships (+6 more)
+### Community 52 - "visibility.test.ts"
+Cohesion: 0.12
+Nodes (10): deployToAttackPhase(), freshState(), initState(), makeCombatState(), defaultBf(), makeBfCard(), PLAYERS, filterStateForPlayer() (+2 more)
 
 ### Community 53 - "Workstream: Docker Infrastructure Hardening"
 Cohesion: 0.06
@@ -1426,9 +1428,9 @@ Nodes (34): 1. Population generation, 2. Match scheduling, 3. Outcome determinat
 Cohesion: 0.06
 Nodes (32): format, labelAngle, field, scale, title, type, data, url (+24 more)
 
-### Community 56 - "combat-reference.ts"
-Cohesion: 0.14
-Nodes (25): FrontBoundaryInput, isFaceCardEligible(), PrefixState, ReferenceCardBoundaryInput, ReferenceCardBoundaryResult, ReferenceCardTransitionResult, ReferenceCombatInput, ReferenceCombatModes (+17 more)
+### Community 56 - "engine/src/calculation-provenance.ts"
+Cohesion: 0.36
+Nodes (6): RecordCalculation, CardTransitionResult, PlayerBoundaryInput, CalculationOperator, CalculationQuantity, CalculationTarget
 
 ### Community 57 - "properties"
 Cohesion: 0.05
@@ -1463,32 +1465,32 @@ Cohesion: 0.06
 Nodes (32): description, maximum, minimum, type, description, type, description, type (+24 more)
 
 ### Community 65 - "docs/README.md"
-Cohesion: 0.09
-Nodes (11): BACKLOG WORKFLOW INSTRUCTIONS, CRITICAL GUIDANCE, Phalanx Duel shell completions, Face-to-Face Quickstart, Definition of Done, Overview, Phalanx Duel Infrastructure & Deployment Topology, Subsystems & Ports Reference (+3 more)
+Cohesion: 0.11
+Nodes (7): BACKLOG WORKFLOW INSTRUCTIONS, CRITICAL GUIDANCE, Phalanx Duel shell completions, Face-to-Face Quickstart, Definition of Done, GitHub Copilot Instructions, Contents
 
 ### Community 66 - "combat-resolution.ts"
-Cohesion: 0.10
-Nodes (30): Acceptance Criteria, Description, Final Summary, Implementation Notes, Reuse / do not duplicate, Scope, Why, Outcome (+22 more)
+Cohesion: 0.07
+Nodes (42): Acceptance Criteria, Description, Final Summary, Implementation Notes, Reuse / do not duplicate, Scope, Why, Acceptance Criteria (+34 more)
 
 ### Community 67 - "K6 Load Testing Suite"
 Cohesion: 0.50
 Nodes (3): Install K6, K6 Load Testing Suite, Setup
 
-### Community 68 - "ref_preact"
-Cohesion: 0.07
-Nodes (40): Column, DataTable(), DataTableProps, IntegrityBadge(), IntegrityBadgeProps, highlight(), SqlBlock(), SqlBlockProps (+32 more)
+### Community 68 - "transactionLog"
+Cohesion: 0.11
+Nodes (17): Acceptance Criteria, Implementation Notes, Key Design Decision, Verification, Acceptance Criteria, Definition of Done, Description, Final Summary (+9 more)
 
 ### Community 69 - "TASK-66: Set Up Fly.io Staging Environment with Auto-Deploy"
 Cohesion: 0.07
 Nodes (27): Acceptance Criteria, After Deployment, Cost, Database Resets, Definition of Done, Dependencies, Description, GitHub Actions Verification (+19 more)
 
 ### Community 70 - "GameAutomator"
-Cohesion: 0.06
-Nodes (25): Acceptance Criteria, Description, Final Summary, BrowserPhase, expect, GameAutomator, GameAutomatorOptions, authenticatePlayer() (+17 more)
+Cohesion: 0.08
+Nodes (11): expect, GameAutomator, authenticatePlayer(), clickGameElement(), configureMatchOptions(), ensureGuestOperativeId(), maybeClickForfeit(), randomInt() (+3 more)
 
 ### Community 71 - "Phalanx Duel — Operations Runbook"
-Cohesion: 0.06
-Nodes (31): 1.1 Automated Checks, 1.2 Manual Diagnostics, 1. Health Monitoring, 2.1 Pre-Deployment, 2.2 Production Promotion, 2.3 Active-Match Deployment Semantics, 2. Standard Deployment, 3.1 Monitoring Logs (+23 more)
+Cohesion: 0.17
+Nodes (12): 1.1 Automated Checks, 1.2 Manual Diagnostics, 1. Health Monitoring, 3.1 Severity Levels, 4.1 Syncing Secrets, 4.2 Required Secrets, 4. Incident Response (Triage & Resolution), 4. Secret & Environment Management (+4 more)
 
 ### Community 72 - "properties"
 Cohesion: 0.06
@@ -1499,16 +1501,16 @@ Cohesion: 0.13
 Nodes (14): Bug Bounty, Disclosure Process, GitHub Actions Pinning, Preferred Reporting Channel, Reporting a Vulnerability, Response Targets, Safe Harbor, Scope Notes (+6 more)
 
 ### Community 74 - "simulate-headless.ts"
-Cohesion: 0.06
-Nodes (37): Acceptance Criteria, Definition of Done, Description, Implementation Plan, Verification, Implementation Notes, GameScenario, loadScenario() (+29 more)
+Cohesion: 0.13
+Nodes (22): BrowserOutcomeDetails, checkPortReachable(), chooseRandomClickable(), CliOptions, DamageMode, FailureReason, main(), parseFinalLifepoints() (+14 more)
 
 ### Community 75 - "instrument-cli.ts"
-Cohesion: 0.12
-Nodes (11): originalConsole, originalConsole, otlpEndpoint, otlpEndpointRaw, resource, scriptName, originalConsole, otelDisabled (+3 more)
+Cohesion: 0.10
+Nodes (13): originalConsole, Relationships, Relationships, originalConsole, otlpEndpoint, otlpEndpointRaw, resource, scriptName (+5 more)
 
-### Community 76 - "CalculationProvenance"
+### Community 76 - "combat-explanation.ts"
 Cohesion: 0.08
-Nodes (31): Acceptance Criteria, Definition of Done, Description, Final Summary, Implementation Notes, Implementation Plan, buildCombatExplanation(), CombatEquationLine (+23 more)
+Nodes (30): Acceptance Criteria, Definition of Done, Description, Final Summary, Implementation Notes, Implementation Plan, buildCombatExplanation(), CombatEquationLine (+22 more)
 
 ### Community 77 - "PULL_REQUEST_TEMPLATE.md"
 Cohesion: 0.07
@@ -1531,16 +1533,16 @@ Cohesion: 0.06
 Nodes (50): dependencies, dotenv@^16.4.7, @modelcontextprotocol/sdk@^1.32.2, zod@^4.4.3, description, devDependencies, tsx@^4.23.15, @types/node@^24.0.0 (+42 more)
 
 ### Community 82 - "Configurable Grid, AI Bot, and Advanced Match Creation — Design"
-Cohesion: 0.29
-Nodes (6): Configurable Grid, AI Bot, and Advanced Match Creation — Design, Constraints, Decisions, Ordering (Approach A — Bottom-Up), Overview, Touch Points
+Cohesion: 0.07
+Nodes (26): Architecture, BotConfig, Client: Advanced Match Creation, Client changes, Configurable Grid, AI Bot, and Advanced Match Creation — Design, Constraints, Decisions, Extractions from renderBattlefield (44 → ~18) (+18 more)
 
 ### Community 83 - "steps"
 Cohesion: 0.06
 Nodes (35): concurrency, cancel-in-progress, group, environment, name, runs-on, steps, FLY_API_TOKEN (+27 more)
 
 ### Community 84 - "2026-03-11 Type De-duplication Plan"
-Cohesion: 0.11
-Nodes (19): 1. Narration `CardType` collides with shared `CardType`, 2026-03-11 Type De-duplication Plan, 2. Playthrough artifact types are duplicated across producer and consumer, 3. `CliOptions` is a generic name reused for different concerns, 4. `simulate-headless.ts` locally redefines shared `DamageMode`, Additional Observation: Production vs Tooling Firewall, Current Hotspots, Design Direction (+11 more)
+Cohesion: 0.09
+Nodes (21): 1. Narration `CardType` collides with shared `CardType`, 2026-03-11 Type De-duplication Plan, 2. Playthrough artifact types are duplicated across producer and consumer, 3. `CliOptions` is a generic name reused for different concerns, 4. `simulate-headless.ts` locally redefines shared `DamageMode`, Additional Observation: Production vs Tooling Firewall, Current Hotspots, Design Direction (+13 more)
 
 ### Community 85 - "shared/package.json"
 Cohesion: 0.08
@@ -1559,8 +1561,8 @@ Cohesion: 0.10
 Nodes (20): AI-agent-critical Docs That Must Remain Explicit and Current, Backlog-managed active governance/process docs, Canonical active reference docs, Dead Doc Candidates, Documentation Consolidation Audit, Duplicate Clusters, Execution DAG, Executive Summary (+12 more)
 
 ### Community 89 - "⚔️ Phalanx Duel — Tournament Operations Runbook & Playbook"
-Cohesion: 0.07
-Nodes (27): 10. Post-Tournament Teardown & Archival, 1. Quick Reference Commands, 2. Tournament Architecture Topology, 3. Pre-Flight Preparation (Before Arriving at Venue), 4. Venue Network & DNS Setup (At the Venue), 5. Starting the Tournament Stack, 6. Pre-Game Diagnostic Checklist (Pass / Fail Gates), 7. Command Center: Dual-Screen Live Monitoring (+19 more)
+Cohesion: 0.14
+Nodes (14): 10. Post-Tournament Teardown & Archival, 1. Quick Reference Commands, 2. Tournament Architecture Topology, 3. Pre-Flight Preparation (Before Arriving at Venue), 5. Starting the Tournament Stack, 6. Pre-Game Diagnostic Checklist (Pass / Fail Gates), 8. Player Onboarding Flow, Demo readiness gate (+6 more)
 
 ### Community 90 - "3. Automation and Validation (The Certification)"
 Cohesion: 0.10
@@ -1579,8 +1581,8 @@ Cohesion: 0.10
 Nodes (20): additionalProperties, description, properties, required, type, description, maximum, minimum (+12 more)
 
 ### Community 94 - "2026-03-11 Suppression Hardening Plan"
-Cohesion: 0.10
-Nodes (19): 1. Some suppressions are clearly removable, 2026-03-11 Suppression Hardening Plan, 2. Some suppressions are probably still needed, but are too weakly typed, 3. The biggest config-level problem is breadth, not count, Attempt to replace with typed adapters, then justify if still required, Config-level suppression surface, Convert broad config suppression to targeted exceptions, Docs-only cleanup (+11 more)
+Cohesion: 0.08
+Nodes (25): 1. Some suppressions are clearly removable, 2026-03-11 Suppression Hardening Plan, 2. Some suppressions are probably still needed, but are too weakly typed, 3. The biggest config-level problem is breadth, not count, Attempt to replace with typed adapters, then justify if still required, Config-level suppression surface, Convert broad config suppression to targeted exceptions, Docs-only cleanup (+17 more)
 
 ### Community 95 - "Table Data Dictionary"
 Cohesion: 0.08
@@ -1588,31 +1590,31 @@ Nodes (25): `achievements` (exported as `achievements`), `admin_audit_log` (expo
 
 ### Community 96 - "lobby.tsx"
 Cohesion: 0.03
-Nodes (104): Implementation Plan, Acceptance Criteria, Description, Final Summary, clearToken(), getToken(), logout(), openInDesktopApp() (+96 more)
+Nodes (120): Implementation Plan, Acceptance Criteria, Description, Final Summary, clearToken(), getToken(), logout(), openInDesktopApp() (+112 more)
 
 ### Community 97 - "gen-sdk.ts"
-Cohesion: 0.11
-Nodes (26): Final Summary, ASYNCAPI_CLIENT_MESSAGE_NAMES, ASYNCAPI_SERVER_MESSAGE_NAMES, ASYNCAPI_SPEC, AsyncApiMessageModel, __dirname, DUEL_CLI_DIR, DUEL_CLI_SDK_DIR (+18 more)
+Cohesion: 0.09
+Nodes (30): Acceptance Criteria, Comments, Definition of Done, Description, Final Summary, ASYNCAPI_CLIENT_MESSAGE_NAMES, ASYNCAPI_SERVER_MESSAGE_NAMES, ASYNCAPI_SPEC (+22 more)
 
 ### Community 98 - "detectors.ts"
-Cohesion: 0.13
-Nodes (14): AchievementDetector, ALL_DETECTORS, boardCards(), COMPLETION_DETECTORS, deadMansHandDetector(), deuceCoupDetector(), fullHouseDetector(), randomDeploymentDetector() (+6 more)
+Cohesion: 0.12
+Nodes (16): AchievementDetector, DetectorContext, DetectorResult, ALL_DETECTORS, boardCards(), COMPLETION_DETECTORS, deadMansHandDetector(), deuceCoupDetector() (+8 more)
 
 ### Community 99 - "Neon Serverless Postgres"
 Cohesion: 0.08
 Nodes (24): Autoscaling, Branching, Connection Methods & Drivers, Connection Pooling, Developer Tools, Fetching Docs as Markdown, Finding the Right Page, Getting Started (+16 more)
 
-### Community 100 - "network-monitor.ts"
-Cohesion: 0.12
-Nodes (18): checkHttpLatency(), checkTcpLatency(), ConnectedPeer, formatBytes(), formatRate(), GAME_SERVICES, getConnectedGamePeers(), getDefaultGateway() (+10 more)
+### Community 100 - "ws-handler.ts"
+Cohesion: 0.05
+Nodes (41): actionResultCounter, actionResults, actionsDurationHistogram, actionsDurationMs, actionsTotal, actionsTotalCounter, featureCounter, featureEvents (+33 more)
 
-### Community 101 - "3. DEFECT REPORTS"
-Cohesion: 0.09
-Nodes (22): 1. EXECUTIVE SUMMARY, 2. RULE TRACEABILITY MATRIX, 3. DEFECT REPORTS, 4. COVERAGE GAPS, 5. DETERMINISM FINDINGS, 6. REPLAY FINDINGS, 7. AUTHORITY FINDINGS, 8. CI MERGE GATE STATUS (+14 more)
+### Community 101 - "operate-and-moderate-via-admin-portal.md"
+Cohesion: 0.15
+Nodes (6): Relationships, Steps, Relationships, Relationships, Relationships, Relationships
 
 ### Community 102 - "dependencies"
-Cohesion: 0.10
-Nodes (21): @fastify/helmet, @fastify/swagger, @fastify/websocket, @opentelemetry/sdk-trace-node, dependencies, bcryptjs@^3.0.3, @fastify/helmet@^13.2.0, @fastify/swagger@^9.7.0 (+13 more)
+Cohesion: 0.09
+Nodes (22): @fastify/swagger-ui, @fastify/websocket, @opentelemetry/sdk-trace-node, dependencies, @fastify/jwt@^10.2.7, @fastify/static@^10.1.10, @fastify/swagger-ui@^5.2.6, @fastify/websocket@^11.3.7 (+14 more)
 
 ### Community 103 - "verify-production-contract.ts"
 Cohesion: 0.08
@@ -1623,20 +1625,24 @@ Cohesion: 0.11
 Nodes (24): BacklogTask, checkPort(), collectState(), ContainerState, __dirname, EnvState, FailureContext, fetchHttp() (+16 more)
 
 ### Community 105 - "Deployment B Execution Plan — Match Parameters (TDD + Deployable Units)"
-Cohesion: 0.09
-Nodes (22): Commit, Commit, Commit, Commit, Current State (as of 2026-03-05), Deployment B Execution Plan — Match Parameters (TDD + Deployable Units), Global Release Gate, Goal (+14 more)
+Cohesion: 0.08
+Nodes (23): Commit, Commit, Commit, Commit, Current State (as of 2026-03-05), Deployment B Execution Plan — Match Parameters (TDD + Deployable Units), Global Release Gate, Goal (+15 more)
 
-### Community 106 - "server/package.json"
-Cohesion: 0.13
-Nodes (14): @fastify/swagger-ui, @fastify/swagger-ui@^5.2.6, @opentelemetry/exporter-trace-otlp-http@^0.216.0, @phalanxduel/engine@workspace:*, zod@^4.4.3, exports, @opentelemetry/exporter-trace-otlp-http, @phalanxduel/engine (+6 more)
+### Community 106 - "Task A5: "vs Bot" button in lobby (TDD)"
+Cohesion: 0.04
+Nodes (48): Deployable Increments Plan — AI Bot & Configurable Match Parameters, Deployment A: Play vs AI Bot (random strategy), Deployment B: Configurable Match Parameters (end-to-end), Deployment C: Heuristic Bot Strategy (optional enhancement), Step 1: Add exports, Step 1: Run full test suite, Step 1: Write failing test, Step 1: Write failing test (+40 more)
 
-### Community 108 - "game-over.tsx"
-Cohesion: 0.06
-Nodes (45): AC #7 headed playthrough, AC #7 (manual playthrough), Acceptance Criteria, Description, Final Summary, Out of scope, Reuse / do not duplicate, Review closeout (+37 more)
-
-### Community 109 - "admin.ts"
+### Community 107 - "MusicEngine"
 Cohesion: 0.19
-Nodes (16): client, db, activityStats(), embeddingStats(), envTag(), execFileAsync, registerAdminTools(), getOpenAI() (+8 more)
+Nodes (4): MusicEngine, Window, createMockAudioContext(), GamePhase
+
+### Community 108 - "ed25519.ts"
+Cohesion: 0.14
+Nodes (39): handleKeyFlow(), getOrCreateLocalIdentity(), hydrateIdentity(), importIdentityFromString(), loadLocalIdentity(), LocalEd25519Identity, requestAndSignChallenge(), saveLocalIdentitySeed() (+31 more)
+
+### Community 109 - "Site Flow Map"
+Cohesion: 0.17
+Nodes (11): Achievement Evaluation, Frontend Screen Flow, Gameplay Presentation Notes, Generate SVGs (Marked Friendly), HTTP/WS Surface, Local URL and Port Map, Non-Obvious Paths and Caveats, Player Concurrency (Single-Match Rule) (+3 more)
 
 ### Community 110 - "properties"
 Cohesion: 0.09
@@ -1659,12 +1665,12 @@ Cohesion: 0.06
 Nodes (34): send_batch_size, timeout, exporters, otlp/lgtm, extensions, health_check, endpoint, endpoint (+26 more)
 
 ### Community 115 - "P1-002: Client-Side Tests Implementation Plan"
-Cohesion: 0.29
-Nodes (6): P1-002: Client-Side Tests Implementation Plan, Step 1: Write the test file, Step 2: Run tests to verify they pass, Step 3: Commit, Summary, Task 2: Test `state.ts` — state management
+Cohesion: 0.09
+Nodes (22): P1-002: Client-Side Tests Implementation Plan, Step 1: Add coverage config, Step 1: Update P1-002 status, Step 1: Write the test file, Step 1: Write the test file, Step 1: Write the test file, Step 2: Run coverage to verify threshold passes, Step 2: Run tests to verify they pass (+14 more)
 
 ### Community 116 - "panoramic-view.ts"
-Cohesion: 0.08
-Nodes (26): argv, CaptureEvent, decoratePanoramicHtml(), deriveTrails(), escapeHtml(), eventMarkup(), html(), Lane (+18 more)
+Cohesion: 0.12
+Nodes (20): argv, CaptureEvent, decoratePanoramicHtml(), escapeHtml(), eventMarkup(), html(), Lane, laneFor() (+12 more)
 
 ### Community 117 - "Final Remediation Report"
 Cohesion: 0.11
@@ -1674,9 +1680,9 @@ Nodes (18): Final Remediation Report, Golden Tests and CI Gates, P1 Rule Correct
 Cohesion: 0.12
 Nodes (15): concurrency, ignoreStatic, incremental, incrementalFile, mutate, plugins, reporters, $schema (+7 more)
 
-### Community 119 - "transactionLog"
-Cohesion: 0.13
-Nodes (18): Acceptance Criteria, Acceptance Criteria, Description, Final Summary, 1. Automated tests pass, 2. Schema carries the field, 3. DB spot-check (requires a running dev server and at least one completed match), 4. Admin console visual check (optional — requires admin service running) (+10 more)
+### Community 119 - "ServerMessage"
+Cohesion: 0.19
+Nodes (3): MatchConnectionTracker, SocketInfo, ServerMessage
 
 ### Community 120 - "bot-swarm.ts"
 Cohesion: 0.20
@@ -1706,9 +1712,9 @@ Nodes (18): additionalProperties, description, properties, required, type, descr
 Cohesion: 0.10
 Nodes (20): description, items, maxItems, minItems, prefixItems, type, additionalProperties, description (+12 more)
 
-### Community 127 - "Auth Feature Design"
-Cohesion: 0.20
-Nodes (9): Architecture Decisions, Auth Feature Design, Client, Components, Database, Date, Overview, Server (+1 more)
+### Community 127 - "Authentication Flows"
+Cohesion: 0.10
+Nodes (20): Architecture Decisions, Auth Feature Design, Authentication Flows, Client, Components, Database, Date, Flow 10: Network error during auth (+12 more)
 
 ### Community 128 - "Rolling Ladder Design"
 Cohesion: 0.10
@@ -1735,20 +1741,20 @@ Cohesion: 0.11
 Nodes (19): minLength, type, minLength, type, damageMode, id, scenario, seed (+11 more)
 
 ### Community 134 - "Verification"
-Cohesion: 0.10
-Nodes (19): 1. Automated tests pass, 2. Typecheck clean across all packages, 3. DB migration applied, 4. Internal endpoint auth (curl smoke test — requires game server running), 5. SPA screen walkthrough (requires both servers running), 6. Schema field in `TransactionLogEntrySchema`, Acceptance Criteria, Audit trail (+11 more)
+Cohesion: 0.11
+Nodes (18): 1. Automated tests pass, 2. Typecheck clean across all packages, 3. DB migration applied, 4. Internal endpoint auth (curl smoke test — requires game server running), 5. SPA screen walkthrough (requires both servers running), 6. Schema field in `TransactionLogEntrySchema`, Acceptance Criteria, Audit trail (+10 more)
 
 ### Community 136 - "pvl-diagrams.ts"
 Cohesion: 0.13
 Nodes (21): Catalog, catalog, DiagramStatus, diagramStatus(), flowDiagram(), GraphEdge, GraphModel, identityEdges (+13 more)
 
 ### Community 137 - "Changelog"
-Cohesion: 0.15
-Nodes (12): [1.0.0] - 2026-04-15, [1.1.0] - 2026-04-28, [1.2.0] - 2026-05-06, [1.6.1] - 2026-12-05, [1.6.2] - 2026-12-05, Added, Added, Added (+4 more)
-
-### Community 138 - "Backlog Best Practices"
 Cohesion: 0.12
-Nodes (14): 1. The Leverage-First Mindset, 2. Backlog as the System of Record, 3. DAG-Based Sequencing, 4. Execution Waves, 5. Architectural Convergence, 6. Commit Protocol, Backlog Best Practices, Admin Operations (+6 more)
+Nodes (16): [1.0.0] - 2026-04-15, [1.1.0] - 2026-04-28, [1.2.0] - 2026-05-06, [1.3.0] - 2026-05-08, [1.6.1] - 2026-12-05, [1.6.2] - 2026-12-05, Added, Added (+8 more)
+
+### Community 138 - "Admin Operations"
+Cohesion: 0.25
+Nodes (7): Admin Operations, Authenticated Reads, Health and Release Identity, Mutations and Audit, Production Verification, Retired Game-Server Routes, Trust Boundary
 
 ### Community 139 - "compilerOptions"
 Cohesion: 0.17
@@ -1763,8 +1769,8 @@ Cohesion: 0.10
 Nodes (18): Auth PvB, Auth PvP, CLI Flag Reference, Guest PvB, Guest PvP, Playthrough Scenarios, Quick Matrix And Headless Smoke, Recommended Starting Points (+10 more)
 
 ### Community 142 - "Phalanx Duel MCP Server"
-Cohesion: 0.12
-Nodes (17): Admin endpoint (internal only), Admin Tools (requires `DATABASE_URL` — admin only), Analysis Provider, Analysis Tools (admin only), Anthropic Claude (default for remote/CI), Data Tools (requires `DATABASE_URL` — public + admin), Engine Tools (no DB required — always available), Gameplay Tools (admin only — requires `GAME_SERVER_URL` + `AGENT_TOKEN`) (+9 more)
+Cohesion: 0.10
+Nodes (20): Admin endpoint (internal only), Admin Tools (requires `DATABASE_URL` — admin only), Analysis Provider, Analysis Tools (admin only), Anthropic Claude (default for remote/CI), Architecture, Auth model, Data Tools (requires `DATABASE_URL` — public + admin) (+12 more)
 
 ### Community 143 - "required"
 Cohesion: 0.15
@@ -1791,32 +1797,32 @@ Cohesion: 0.11
 Nodes (18): Adding a new quality gate, Architecture boundaries, Coverage, Database / schema validation, Domain purity (engine), Hotspot prioritization, Knip (unused exports/dependencies), Markdown / formatting (+10 more)
 
 ### Community 149 - "3. Comprehensive Layer-by-Layer Inventory"
-Cohesion: 0.11
-Nodes (18): 1. Executive Summary & PVL Longitudinal Framework, 2. Outside-In Concentric Architecture (Onion Model), 3. Comprehensive Layer-by-Layer Inventory, 4. Observability Pipeline & Signal Topography, 5. Upstream OpenTelemetry Comparison & Drift Evaluation, 6. Live Demo System Audit & Playability Gate Evidence, A. Cockpit Links Audit (`https://phalanxduel.localhost/demo/`), Architectural Drift Conclusion (+10 more)
+Cohesion: 0.18
+Nodes (11): 1. Executive Summary & PVL Longitudinal Framework, 2. Outside-In Concentric Architecture (Onion Model), 4. Observability Pipeline & Signal Topography, 5. Upstream OpenTelemetry Comparison & Drift Evaluation, 6. Live Demo System Audit & Playability Gate Evidence, A. Cockpit Links Audit (`https://phalanxduel.localhost/demo/`), Architectural Drift Conclusion, B. Automated Verification & Gameplay Evidence (+3 more)
 
 ### Community 150 - "phalanx-duel-30-minute-slides.md"
 Cohesion: 0.11
 Nodes (18): A small game as a laboratory for boundaries, feedback, and trust, Determinism is a contract, not a slogan, Form the line. Find the breach. Explain the result., Make the rules legible, Observability is not availability, One attack is a causal story, Phalanx Duel, Put authority in one transition boundary (+10 more)
 
 ### Community 151 - "GameState"
-Cohesion: 0.07
-Nodes (11): MCTSNode, createProjection(), GameProjection, fixtures, makeInitialState(), PhaseTraceFixtureSet, DetectorContext, ProcessMatchAchievementsOptions (+3 more)
+Cohesion: 0.04
+Nodes (49): Acceptance Criteria, Description, Evidence, Fix, Problem, Solution, Acceptance Criteria, Definition of Done (+41 more)
 
-### Community 152 - "getValidActions"
-Cohesion: 0.03
-Nodes (55): Description, Acceptance Criteria, Description, Evidence, Fix, Problem, Acceptance Criteria, Description (+47 more)
+### Community 152 - "IMatchManager"
+Cohesion: 0.08
+Nodes (13): Implementation Plan, BuildAppOptions, IMatchManager, MatchmakingQueueService, makeNullSocket(), registerInternalRoutes(), isTransportOnlyServerMessage(), registerWebSocketRoute() (+5 more)
 
-### Community 153 - "release-duel-cli.yml"
-Cohesion: 0.13
-Nodes (13): concurrency, cancel-in-progress, group, name, on, push, permissions, contents (+5 more)
+### Community 153 - "protocol.ts"
+Cohesion: 0.11
+Nodes (17): AnimationCue, AnimationCueSchema, AttackIntentSchema, AudioCue, AudioCueSchema, AutomationCheckpoint, AutomationCheckpointSchema, CombatCueMapping (+9 more)
 
 ### Community 155 - "asyncapi.yaml"
-Cohesion: 0.12
-Nodes (16): asyncapi, components, defaultContentType, id, description, protocol, url, description (+8 more)
+Cohesion: 0.07
+Nodes (26): asyncapi, components, email, name, url, defaultContentType, id, info (+18 more)
 
 ### Community 156 - "game.tsx"
-Cohesion: 0.04
-Nodes (62): Acceptance Criteria, Description, Final Summary, Acceptance Criteria, Definition of Done, Description, Implementation Notes, Implementation Plan (+54 more)
+Cohesion: 0.05
+Nodes (68): Acceptance Criteria, Definition of Done, Description, Final Summary, Acceptance Criteria, Description, Final Summary, Acceptance Criteria (+60 more)
 
 ### Community 157 - "Combat Narration Bus Design"
 Cohesion: 0.11
@@ -1834,17 +1840,17 @@ Nodes (16): argv, drawVictoryTypes, evidence, evidencePath, ExportedAttachment, 
 Cohesion: 0.11
 Nodes (18): AI Agent Integration, Aider, Any tool (generic HTTP), Capability Tiers, Claude Code, Connect by Tool, Connecting from Other Repositories, Continue.dev (+10 more)
 
-### Community 162 - "validate-pvl-scenarios.ts"
-Cohesion: 0.25
-Nodes (7): catalog, CatalogSchema, ids, knownIds, path, ScenarioSchema, sequenceOrders
+### Community 162 - "network-monitor.ts"
+Cohesion: 0.11
+Nodes (19): EndpointResult, checkHttpLatency(), checkTcpLatency(), ConnectedPeer, formatBytes(), formatRate(), GAME_SERVICES, getConnectedGamePeers() (+11 more)
 
 ### Community 163 - "Security Knowledge Base and Reference Index"
 Cohesion: 0.11
 Nodes (17): 1.1 Core References, 1.2 Implemented Controls, 1. WebSocket Security (Transport & Protocol), 2.1 Core References, 2.2 Implemented Controls, 2. Server-Authoritative Game Security, 3.1 Core References, 3.2 Implemented Controls (+9 more)
 
-### Community 164 - "record-demo.mjs"
-Cohesion: 0.19
-Nodes (11): BUILD, clickCmd(), dedupe(), exec, FOOTAGE, fromLive(), fromScreenshots(), here (+3 more)
+### Community 164 - "simulation.test.ts"
+Cohesion: 0.08
+Nodes (17): createProjection(), GameProjection, emptyBf(), jack(), king(), makeBfCard(), makeFCState(), makePlayer() (+9 more)
 
 ### Community 165 - "typedoc.json"
 Cohesion: 0.14
@@ -1872,15 +1878,15 @@ Nodes (16): Acceptance Criteria, Create server/src/routes/health.ts, Definition 
 
 ### Community 171 - "testing.md"
 Cohesion: 0.09
-Nodes (20): Built-package fidelity checks, Fixture Patterns, Package-local unit tests, Runtime outbound validation, Schema Validation Fidelity, Source-rewrite checks (unit tests), Test Fixture Patterns & Ownership Boundaries, When to Use What (+12 more)
+Nodes (21): Built-package fidelity checks, Fixture Patterns, Package-local unit tests, Runtime outbound validation, Schema Validation Fidelity, Source-rewrite checks (unit tests), Test Fixture Patterns & Ownership Boundaries, When to Use What (+13 more)
 
 ### Community 172 - "ref_fs"
-Cohesion: 0.10
-Nodes (20): argv, TEST_SIZES, { values }, __dirname, generateMetadata(), getGitHash(), getVersion(), ROOT (+12 more)
+Cohesion: 0.08
+Nodes (26): argv, TEST_SIZES, { values }, __dirname, generateMetadata(), getGitHash(), getVersion(), ROOT (+18 more)
 
-### Community 173 - "connection.ts"
-Cohesion: 0.06
-Nodes (52): Acceptance Criteria, Description, Implementation Notes, Implementation Plan, Verification, actionLatency, clientEvents, featureEvents (+44 more)
+### Community 173 - "createConnection"
+Cohesion: 0.25
+Nodes (23): recordClientActionLatency(), trackClientEvent(), trackFeatureEvent(), createConnection(), bootstrapConnection(), clearHeartbeatTimers(), connect(), currentOriginService() (+15 more)
 
 ### Community 174 - "DEC-2B-004 - MCP agentic gameplay via action_submit"
 Cohesion: 0.12
@@ -1895,8 +1901,8 @@ Cohesion: 0.18
 Nodes (15): CliOptions, DEFAULTS, FailureReason, isSevereServerLogLine(), listRecentRunDirs(), main(), parseArgs(), parsePositiveIntArg() (+7 more)
 
 ### Community 177 - "generate-db-erd.ts"
-Cohesion: 0.16
-Nodes (16): formatColumnType(), formatDefaultValue(), generateGraphvizDot(), generateMarkdownDoc(), generateMermaid(), { getTableConfig }, main(), OUT_DIR (+8 more)
+Cohesion: 0.08
+Nodes (29): buildTableAnnotation(), formatColumnType(), formatDefaultValue(), { getTableConfig }, main(), PgColumn, PgTable, processSchemaFile() (+21 more)
 
 ### Community 178 - "Client Agent Guidance"
 Cohesion: 0.07
@@ -1914,25 +1920,25 @@ Nodes (15): 2026-03-10 OTel Native + Sentry Hybrid Plan, Current Baseline (alrea
 Cohesion: 0.12
 Nodes (16): 1. Agent identity, 2. Environment-scoped server URLs, `action_submit`, Agentic Gameplay via MCP, Authentication and Security, Bot-vs-bot evaluation (local), Cross-environment comparison, Implementation Notes (+8 more)
 
-### Community 182 - "server/src/config.ts"
-Cohesion: 0.12
-Nodes (13): loadServerConfig(), ServerConfig, ServerConfigSchema, __dirname, registerDocsRoutes(), repoDocsRoot, __dirname, repoRoot (+5 more)
+### Community 182 - "client/src/instrument.ts"
+Cohesion: 0.14
+Nodes (12): actionLatency, clientEvents, featureEvents, meter, recordWebVital(), webVitals, explicitOtelBaseUrl, isLocalHost (+4 more)
 
 ### Community 183 - "2. Threat Model (STRIDE)"
 Cohesion: 0.12
 Nodes (15): 1. Core Security Principles, 2.1 Spoofing (Identity/Auth), 2.2 Tampering (Data Integrity), 2.3 Repudiation (Audit/Logging), 2.4 Information Disclosure (Fog of War), 2.5 Denial of Service (DoS), 2.6 Elevation of Privilege (Admin Access), 2.7 Cross-Site WebSocket Hijacking (CSWSH) (+7 more)
 
-### Community 184 - "Idea: public-library networked demo"
-Cohesion: 0.12
-Nodes (12): Demo observability checklist template, Environment, Operator notes, Safety, Trail, Goal, Idea: public-library networked demo, Proposed public surface (+4 more)
+### Community 184 - "Phalanx Duel demo observability packet"
+Cohesion: 0.10
+Nodes (17): Demo observability checklist template, Environment, Operator notes, Safety, Trail, Correlation keys, Five-minute walkthrough, Launch surfaces (+9 more)
 
 ### Community 185 - "phalanx-local"
 Cohesion: 0.12
 Nodes (15): AGENT_TOKEN, ANALYSIS_PROVIDER, ANTHROPIC_API_KEY, APP_ENV, DATABASE_URL, GAME_SERVER_URL, LLAMA_BASE_URL, LLAMA_MODEL (+7 more)
 
 ### Community 186 - "demo-cockpit-server.mjs"
-Cohesion: 0.19
-Nodes (15): allowedServices, __dirname, __filename, json(), MIME_TYPES, port, probeTargets, proxyProbe() (+7 more)
+Cohesion: 0.17
+Nodes (17): allowedServices, __dirname, __filename, json(), MIME_TYPES, panoramicUiFile, port, probeTargets (+9 more)
 
 ### Community 187 - "sync-secrets.ts"
 Cohesion: 0.07
@@ -1950,13 +1956,13 @@ Nodes (16): maximum, minimum, type, properties, pattern, type, anyOf, descriptio
 Cohesion: 0.17
 Nodes (12): additionalProperties, properties, required, type, minLength, type, match, matchId (+4 more)
 
-### Community 191 - "narration-producer.ts"
-Cohesion: 0.17
-Nodes (7): AURA_CLASSES, BONUS_MESSAGES, SUPPRESSED_BONUSES, PRESENTATION_TIMING, makeGameState(), makePlayer(), Suit
+### Community 191 - "Backlog Task Manager"
+Cohesion: 0.22
+Nodes (7): Backlog Task Manager, CLI Patterns, Core Responsibilities, Execution Updates, Operating Rules, Task Quality Bar, Backlog Task Manager
 
 ### Community 192 - "Gamertag System Design"
-Cohesion: 0.14
-Nodes (13): Content Filter, Data Model, Decisions, Display Locations, Gamertag Change Flow, Gamertag System Design, Migration, Normalization (+5 more)
+Cohesion: 0.13
+Nodes (14): Content Filter, Data Model, Decisions, Display Locations, Gamertag Change Flow, Gamertag System Design, Migration, Normalization (+6 more)
 
 ### Community 193 - "2. Choose an action (four methods)"
 Cohesion: 0.13
@@ -1983,8 +1989,8 @@ Cohesion: 0.13
 Nodes (15): 1. System Narrative & Core Purpose, 2. Access Topologies: Localhost vs. LAN, 3. Pre-Flight Launch Checklist (Zero-Anxiety Setup), 4. Live Demonstration Run of Show (3–5 Minutes), 5. PVL: Longitudinal System Cartography, 6. Curated Visual & Presentation Assets, 7. Emergency Live Recovery Cheatsheet, Demo & Presentation Runbook (+7 more)
 
 ### Community 199 - "stage-episode.ts"
-Cohesion: 0.11
-Nodes (22): FORMAT_PROFILES, TutorialAction, TutorialActionSchema, TutorialCueStep, TutorialCueStepSchema, TutorialEpisodeScenario, TutorialEpisodeScenarioSchema, TutorialFormat (+14 more)
+Cohesion: 0.07
+Nodes (35): deployTutorialColumn(), expect, here, isAllowedCaptureHost(), main(), open(), shotBounds(), testId() (+27 more)
 
 ### Community 200 - "compilerOptions"
 Cohesion: 0.29
@@ -1994,21 +2000,21 @@ Nodes (7): compilerOptions, outDir, paths, rootDir, @phalanxduel/engine, @phalan
 Cohesion: 0.18
 Nodes (11): additionalProperties, properties, required, type, enum, type, adapters, client (+3 more)
 
-### Community 202 - "verify-formal-properties.ts"
+### Community 202 - "release-duel-cli.yml"
 Cohesion: 0.13
-Nodes (14): isFaceCardEligible(), resolveCardBoundary(), resolveCardTransition(), cardTypes, deck, ex1, ex2, ex3 (+6 more)
+Nodes (13): concurrency, cancel-in-progress, group, name, on, push, permissions, contents (+5 more)
 
-### Community 203 - "server/tsconfig.json"
-Cohesion: 0.20
-Nodes (9): compilerOptions, outDir, paths, rootDir, extends, include, @phalanxduel/engine, @phalanxduel/shared (+1 more)
+### Community 203 - "engine/tsconfig.json"
+Cohesion: 0.10
+Nodes (17): compilerOptions, outDir, paths, rootDir, extends, include, @phalanxduel/shared, @phalanxduel/shared/hash (+9 more)
 
 ### Community 204 - "properties"
 Cohesion: 0.12
 Nodes (16): additionalProperties, type, const, type, properties, checkpoints, kind, terminalStateHash (+8 more)
 
 ### Community 205 - "verify-combat-reference.ts"
-Cohesion: 0.09
-Nodes (37): Implementation Notes, COMBAT_PROOF_DOMAIN_VERSION, RANKS, referenceBattlefieldStates(), referenceCards(), referenceLpDomain(), referenceModeDomain(), SUITS (+29 more)
+Cohesion: 0.05
+Nodes (71): Acceptance Criteria, Description, Implementation Notes, OptimisticView, F-07 — No pre-attack damage preview, COMBAT_PROOF_DOMAIN_VERSION, RANKS, referenceBattlefieldStates() (+63 more)
 
 ### Community 206 - "TASK-68: Set Up Fly.io OTel Collector Deployment (Staging & Production)"
 Cohesion: 0.14
@@ -2030,9 +2036,9 @@ Nodes (3): How to use this report, Quality Hotspots, Top 25 Files
 Cohesion: 0.15
 Nodes (11): buildPlayLink(), deriveWebSocketURL(), parseMatchReference(), TestBuildPlayLink(), TestDeriveWebSocketURL(), TestParseMatchReference(), TestWebsocketOrigin(), websocketOrigin() (+3 more)
 
-### Community 211 - "client/src/instrument.ts"
-Cohesion: 0.16
-Nodes (8): @openobserve/browser-rum@^0.4.3, explicitOtelBaseUrl, isLocalHost, openObserveRumToken, resource, urlParams, isLocalTelemetryHost(), @openobserve/browser-rum
+### Community 211 - "endpoint-accessibility.ts"
+Cohesion: 0.21
+Nodes (12): PORT, server, EndpointCheck, EndpointVerdict, getActiveLanIp(), probeEndpoint(), ProbeFailureCause, renderAccessibilityMatrixTerminal() (+4 more)
 
 ### Community 212 - "Phalanx Duel — Full Stack Architecture & Operational Blueprint"
 Cohesion: 0.14
@@ -2050,9 +2056,9 @@ Nodes (12): Correlation contract, Identity mapping for PVL trails, Local-only bo
 Cohesion: 0.14
 Nodes (14): 1. Prerequisites, 2. Setup, 3. Run, Canonical Blueprints & Visual Cartography, 🛠️ Canonical Operational Toolchain, 📖 Documentation & Architecture, Fastest clone-to-demo path, ✨ Feature Highlights (+6 more)
 
-### Community 216 - "annotate-models.ts"
-Cohesion: 0.17
-Nodes (13): buildTableAnnotation(), formatColumnType(), formatDefaultValue(), { getTableConfig }, main(), PgColumn, PgTable, processSchemaFile() (+5 more)
+### Community 216 - "ux-derivations.ts"
+Cohesion: 0.09
+Nodes (34): AC #7 headed playthrough, AC #7 (manual playthrough), Description, Final Summary, Out of scope, Reuse / do not duplicate, Review closeout, Scope (+26 more)
 
 ### Community 217 - "items"
 Cohesion: 0.18
@@ -2079,8 +2085,8 @@ Cohesion: 0.15
 Nodes (12): Acceptance Criteria, Blocks, Changes to `server/src/instrument.ts`, Definition of Done, Description, Implementation, Key Points, Related Tasks (+4 more)
 
 ### Community 223 - "MatchEventLog"
-Cohesion: 0.08
-Nodes (28): Acceptance Criteria, Description, Implementation Notes, Implementation Plan, MatchEventLog structure, Risks and Unknowns, Verification, Acceptance Criteria (+20 more)
+Cohesion: 0.09
+Nodes (27): Acceptance Criteria, Description, Implementation Notes, Implementation Plan, MatchEventLog structure, Risks and Unknowns, Verification, Acceptance Criteria (+19 more)
 
 ### Community 224 - "Task 5.1: Create bot with random strategy"
 Cohesion: 0.15
@@ -2099,16 +2105,16 @@ Cohesion: 0.20
 Nodes (10): Aces and face cards, Ending the duel, How to Play Phalanx Duel, Learn it at the table, On your turn, Read combat in order, Set up the duel, The four suits (+2 more)
 
 ### Community 229 - "client/package.json"
-Cohesion: 0.07
-Nodes (37): dependencies, @openobserve/browser-logs@^0.4.3, @opentelemetry/api@^1.9.1, @opentelemetry/context-zone@^2.7.1, @opentelemetry/exporter-metrics-otlp-http@^0.216.0, @opentelemetry/exporter-trace-otlp-http@^0.216.0, @opentelemetry/instrumentation@^0.216.0, @opentelemetry/instrumentation-fetch@^0.216.0 (+29 more)
+Cohesion: 0.06
+Nodes (46): dependencies, @openobserve/browser-logs@^0.4.3, @openobserve/browser-rum@^0.4.3, @opentelemetry/api@^1.9.1, @opentelemetry/context-zone@^2.7.1, @opentelemetry/exporter-metrics-otlp-http@^0.216.0, @opentelemetry/exporter-trace-otlp-http@^0.216.0, @opentelemetry/instrumentation@^0.216.0 (+38 more)
 
 ### Community 230 - "Schema Evolution and Migration Strategy"
 Cohesion: 0.15
 Nodes (12): 1.1 Compatibility Matrix, 1. Versioning Model, 2.1 Forward Compatibility (Adding Fields), 2.2 Backward Compatibility (Removing/Renaming), 2. Rules for Evolution, 3.1 Immutable Replays, 3.2 Verification, 3. Replay & Hash Chain Integrity (+4 more)
 
-### Community 231 - "Site Flow Map"
-Cohesion: 0.17
-Nodes (12): Achievement Evaluation, Frontend Screen Flow, Gameplay Presentation Notes, Generate SVGs (Marked Friendly), HTTP/WS Surface, Local URL and Port Map, Non-Obvious Paths and Caveats, Player Concurrency (Single-Match Rule) (+4 more)
+### Community 231 - "network-report.ts"
+Cohesion: 0.21
+Nodes (15): FirewallInspection, getHostListeners(), inspectLocalFirewall(), DnsProbe, getDefaultGateway(), getPublicIp(), InterfaceInfo, main() (+7 more)
 
 ### Community 232 - "Archival and Retention Policy"
 Cohesion: 0.15
@@ -2122,9 +2128,9 @@ Nodes (13): Command Ladder, deps:prune-store, Generated Command Catalog, Generat
 Cohesion: 0.15
 Nodes (12): Common Issues, Database migrations failing, "ECONNREFUSED" when connecting to the server, Frequently Asked Questions, How do I reset my local admin account?, I changed game rules. What should I run?, Troubleshooting and FAQ, TypeScript "cannot be resolved" warnings in the IDE (+4 more)
 
-### Community 235 - "engine/tsconfig.json"
-Cohesion: 0.22
-Nodes (8): compilerOptions, outDir, paths, rootDir, extends, include, @phalanxduel/shared, @phalanxduel/shared/hash
+### Community 235 - "IEventBus"
+Cohesion: 0.14
+Nodes (3): Event-Driven Scaling Architecture, IEventBus, PostgresEventBus
 
 ### Community 236 - "Contributor Covenant Code of Conduct"
 Cohesion: 0.15
@@ -2142,9 +2148,9 @@ Nodes (7): scripts, build, dev, start, test, test:coverage, typecheck
 Cohesion: 0.17
 Nodes (11): Acceptance Criteria, Controls, Description, Entry points, Final Summary, Game state display, Implementation Notes, Implementation Plan (+3 more)
 
-### Community 240 - "benchmark-protocols.ts"
-Cohesion: 0.13
-Nodes (24): ActionTiming, argv, BATCH, bootstrapEngine(), connectWs(), GameResult, HeapSnapshot, heapSnapshot() (+16 more)
+### Community 240 - "computeStateHash"
+Cohesion: 0.04
+Nodes (65): Description, argv, scenario, seed, { values }, arg(), main(), checkpoint() (+57 more)
 
 ### Community 241 - "TASK-51: Enhance Dockerfile with Security Hardening"
 Cohesion: 0.17
@@ -2158,9 +2164,9 @@ Nodes (11): Acceptance Criteria, Create .github/workflows/docker-security.yml, D
 Cohesion: 0.17
 Nodes (11): Acceptance Criteria, Create docs/tutorials/secrets-and-env.md, Definition of Done, Description, Dockerfile Validation, .dockerignore, Implementation, Related Tasks (+3 more)
 
-### Community 244 - "Task 2.2: Parameterize engine grid dimensions"
-Cohesion: 0.33
-Nodes (6): Step 1: Write failing tests for dynamic grid, Step 2: Run test to verify failure, Step 4: Run all engine tests, Step 5: Run the new dynamic-grid tests, Step 6: Commit, Task 2.2: Parameterize engine grid dimensions
+### Community 244 - "createAndJoinMatch"
+Cohesion: 0.21
+Nodes (13): capturePageSnapshot(), createAndJoinMatch(), describeSnapshot(), formatSession(), joinSpectator(), logGame(), logoutPlayer(), logSnapshotIfChanged() (+5 more)
 
 ### Community 245 - "phx-swiftbar"
 Cohesion: 0.29
@@ -2195,16 +2201,16 @@ Cohesion: 0.11
 Nodes (18): AI Agent Workflow, Audit-Driven Backlog Creation, Branching And PRs, CLI Defaults, Cross-Agent Communication, DAG Rules, Documentation Placement, High-Signal Surfaces (+10 more)
 
 ### Community 253 - "MCP Server"
-Cohesion: 0.04
-Nodes (47): ADMIN_INTERNAL_TOKEN, AGENT_TOKEN, ANALYSIS_PROVIDER, ANTHROPIC_API_KEY, APP_ENV, Client Build Variables, DATABASE_URL, Deployment Examples (+39 more)
+Cohesion: 0.17
+Nodes (12): AGENT_TOKEN, ANALYSIS_PROVIDER, ANTHROPIC_API_KEY, GAME_SERVER_URL, LLAMA_BASE_URL, LLAMA_MODEL, MCP_ADMIN_TOKEN, MCP_PORT (+4 more)
 
 ### Community 254 - "environment"
 Cohesion: 0.18
 Nodes (21): environment, environment, environment, ADMIN_INTERNAL_TOKEN, APP_ENV, CI, DATABASE_URL, DISPLAY (+13 more)
 
 ### Community 255 - "AchievementType"
-Cohesion: 0.29
-Nodes (6): Acceptance Criteria, Description, Final Summary, DetectorResult, AchievementMetadata, AchievementType
+Cohesion: 0.33
+Nodes (5): Acceptance Criteria, Description, Final Summary, AchievementMetadata, AchievementType
 
 ### Community 256 - "workspaces"
 Cohesion: 0.10
@@ -2242,9 +2248,9 @@ Nodes (9): Context, Definition of Done, Description, Evidence, Impact, Implement
 Cohesion: 0.18
 Nodes (10): Acceptance Criteria, Context, Definition of Done, Description, Evidence, Final Summary, Impact, Implementation Notes (+2 more)
 
-### Community 265 - "verify-contracts.ts"
-Cohesion: 0.13
-Nodes (13): ASYNCAPI_PATH, asyncapiContent, asyncapiGaps, CLIENT_JSON_SCHEMA_PATH, clientJsonSchema, clientJsonTypes, __dirname, JsonSchemaEntry (+5 more)
+### Community 265 - "useApi"
+Cohesion: 0.23
+Nodes (10): Column, DataTable(), DataTableProps, apiPatch(), useApi(), UserDetail(), handleToggleAdmin(), UserDetailData (+2 more)
 
 ### Community 266 - "task-248.04 - Phase-1D-—-PUBLIC_LOBBY-client-screen.md"
 Cohesion: 0.18
@@ -2263,20 +2269,20 @@ Cohesion: 0.18
 Nodes (10): Acceptance Criteria, Definition of Done, Dependencies, Description, Implementation, Related Tasks, Risk Assessment, TASK-53: Add Graceful Shutdown Handler (+2 more)
 
 ### Community 270 - "dod/README.md"
-Cohesion: 0.05
-Nodes (35): Canonical Ownership, Guidance, Known Duplication Hotspots, Type Ownership, API & Schmeas, Change Surfaces, Client & UI, Rules Engine (+27 more)
+Cohesion: 0.04
+Nodes (38): Active Flags, Admin Authentication, Experiment Assignment (lobby_framework), Feature Flags & Admin, Lobby Framework Decision Logic, Rollout Progression, Server Experiment Config (`PHALANX_AB_TESTS_JSON`), Telemetry Events (lobby_framework) (+30 more)
 
 ### Community 271 - "Part 2 — For Investors, Sponsors & Venue Partners"
 Cohesion: 0.18
 Nodes (11): 1. Column Cascade & Suit Boundary Map, 2. Player Skill Ladder & Mode Journey, 3. Player-Friendly 5-Step Turn Loop, 4. "One Deterministic Engine → Many Surfaces" Platform Moat, 5. Provable Fair-Play & Esports Integrity Chain, 6. Acquisition, Retention & Monetization Flywheel, 7. Engineering Assurance Pyramid (Technical Due Diligence), 8. Automated Content & Marketing Engine (+3 more)
 
-### Community 272 - "Contributing to Phalanx Duel"
-Cohesion: 0.25
-Nodes (8): 🤖 AI Collaboration, Contributing to Phalanx Duel, 🤝 Contribution Workflow, ✅ Definition of Done (DoD), 📄 Documentation, 🛠️ Getting Started, 🛡️ Security, 📐 Standards & Principles
+### Community 272 - "Reports.tsx"
+Cohesion: 0.19
+Nodes (8): highlight(), SqlBlock(), SqlBlockProps, exportCsv(), Report, ReportParam, Reports(), RunResult
 
 ### Community 273 - "DEC-2G-001 - Client UI/UX audit and remediation plan"
-Cohesion: 0.09
-Nodes (22): Anti-Regression Checklist, Blanket pass confirmation, Consequences, Constraint Classification Summary, Context, DEC-2G-001 - Client UI/UX audit and remediation plan, Decision, Defer all findings to TASK-173 polish workstream (+14 more)
+Cohesion: 0.08
+Nodes (25): Anti-Regression Checklist, Blanket pass confirmation, Consequences, Constraint Classification Summary, Context, DEC-2G-001 - Client UI/UX audit and remediation plan, Decision, Defer all findings to TASK-173 polish workstream (+17 more)
 
 ### Community 274 - "Findings"
 Cohesion: 0.12
@@ -2307,28 +2313,28 @@ Cohesion: 0.10
 Nodes (19): Artifact contract, `bin/qa/ladder-season.ts`, `bin/qa/simulate-headless.ts`, `bin/qa/simulate-ui.ts`, `bin/qa/swiftui-proof.sh`, Canonical trajectories, Key Tournament Options, Operational Notes (+11 more)
 
 ### Community 281 - "health-check.ts"
-Cohesion: 0.21
-Nodes (10): EndpointResult, EnvironmentConfig, ENVIRONMENTS, fetchEndpoint(), formatDuration(), formatMemory(), HealthStatus, main() (+2 more)
+Cohesion: 0.14
+Nodes (15): checkSync(), __dirname, fetchHealth(), ROOT, waitForServer(), EndpointResult, EnvironmentConfig, ENVIRONMENTS (+7 more)
 
 ### Community 282 - "render-fsm-and-replay-dot.ts"
-Cohesion: 0.10
-Nodes (21): @viz-js/viz@^3.31.0, @viz-js/viz, buildGraphvizDot(), buildMarkdownDoc(), buildMermaidDiagram(), main(), OUT_DIR, ROOT_DIR (+13 more)
+Cohesion: 0.16
+Nodes (16): @viz-js/viz@^3.31.0, @viz-js/viz, buildGraphvizDot(), buildMarkdownDoc(), buildMermaidDiagram(), main(), OUT_DIR, ROOT_DIR (+8 more)
 
 ### Community 283 - "properties"
 Cohesion: 0.04
 Nodes (44): additionalProperties, items, type, type, format, pattern, type, type (+36 more)
 
-### Community 284 - "Architecture"
-Cohesion: 0.15
-Nodes (13): Architecture, Canonical Sequence Views, Core Principle, Core Principles, Dependency Direction, Entities and Boundaries, Graceful Degradation & Resilience, Reliability & Persistence (+5 more)
+### Community 284 - "Context Hunter"
+Cohesion: 0.22
+Nodes (7): Complexity Gate, Context Hunter, Discovery Output, Discovery Workflow, Implementation Guardrails, Probe For Silent Knowledge, Verification
 
 ### Community 285 - "attackerIndex"
 Cohesion: 0.12
 Nodes (16): description, maximum, minimum, type, description, maximum, minimum, type (+8 more)
 
-### Community 286 - "data.ts"
-Cohesion: 0.20
-Nodes (6): McpConfig, mcpConfig, McpConfigSchema, AuthToolResponse, parseAuthToolResponse(), registerDataTools()
+### Community 286 - "Architecture"
+Cohesion: 0.14
+Nodes (14): Architecture, Canonical Sequence Views, Core Principle, Core Principles, Dependency Direction, Entities and Boundaries, Event Log, Graceful Degradation & Resilience (+6 more)
 
 ### Community 287 - "task-135 - Workstream-Pre-release-Documentation-Consolidation.md"
 Cohesion: 0.20
@@ -2378,17 +2384,21 @@ Nodes (9): Acceptance Criteria, Definition of Done, Description, Final Summary, 
 Cohesion: 0.20
 Nodes (9): 1. Contrast (29 failed + 10 near-pass = 39/63 issues, the majority), 2. Missing accessibility actions (20/63) — functionally the most serious, 3. Insufficient element descriptions (13/63), 4. Parent/child mismatch (1/63), Acceptance Criteria, Definition of Done, Description, Findings by category (+1 more)
 
-### Community 299 - "MatchActor"
-Cohesion: 0.03
-Nodes (74): Acceptance Criteria, Description, Evidence, Fix, Problem, Acceptance Criteria:, Definition of Done, Depends on (+66 more)
+### Community 299 - "task-160 - Make-match-reconnect-survive-server-restarts.md"
+Cohesion: 0.29
+Nodes (6): Acceptance Criteria, Description, Final Summary, Implementation Notes, Implementation Plan, Verification
 
-### Community 300 - "Go Duel CLI"
-Cohesion: 0.15
-Nodes (13): Architecture, Automation Mode, CLI Options, Cutting a Release, Go Duel CLI, Install Go Dependencies, Installing (alpha), Interactive Mode (+5 more)
+### Community 300 - "applyAction"
+Cohesion: 0.05
+Nodes (63): Acceptance Criteria, Description, Evidence, Fix, Problem, Architecture Notes, Completed, Configurable Grid & Bot — Branch Status (+55 more)
 
 ### Community 301 - "Demo Gate Lessons"
 Cohesion: 0.20
 Nodes (9): Automated UI and gallery capture, Current follow-up queue, Demo Gate Lessons, Infrastructure boundary, Narrated video generation pipeline, Presentation LAN topology, Stable landing checklist, Tournament launch sequence (+1 more)
+
+### Community 302 - "agents/README.md"
+Cohesion: 0.25
+Nodes (6): Agent RACI, Decision rules, Configuration, Guardrails, Phalanx Local RUM, Verification
 
 ### Community 303 - "Skill: Analyze a Match"
 Cohesion: 0.20
@@ -2418,13 +2428,13 @@ Nodes (9): For Discord/Slack, For Email/Direct, For Reddit (r/webdev, r/gamegen,
 Cohesion: 0.17
 Nodes (10): `docs/api/asyncapi.yaml`, Escalation Rule, High-Signal Surfaces, How To Use This Guide, Preferred Agent Behavior, `server/src/app.ts`, `server/src/db/migrations.ts` and `server/src/db/check-migrations.ts`, `server/src/db/schema.ts` (+2 more)
 
-### Community 310 - "seed-dev-admin.ts"
-Cohesion: 0.25
-Nodes (8): gamertagValidation, normalized, sql, Step 2: Update app.ts authenticate handler, Step 2: Update AuthPanel, formatGamertag(), normalizeGamertag(), validateGamertag()
+### Community 310 - "ref_node_crypto"
+Cohesion: 0.24
+Nodes (9): connect(), createJoinedMatch(), expectStateUnchanged(), listenWsApp(), MatchCreated, MatchJoined, Message, stateSnapshot() (+1 more)
 
-### Community 311 - "network-monitor.ts"
-Cohesion: 0.08
-Nodes (37): DOCS_DIR, generateLibraryHtml(), OUTPUT_DIR, parseApiRoutes(), parseSchemaMarkdown(), readSafe(), ROOT_DIR, TableDefinition (+29 more)
+### Community 311 - "Go Duel CLI"
+Cohesion: 0.15
+Nodes (13): Architecture, Automation Mode, CLI Options, Cutting a Release, Go Duel CLI, Install Go Dependencies, Installing (alpha), Interactive Mode (+5 more)
 
 ### Community 312 - "correlation"
 Cohesion: 0.20
@@ -2439,20 +2449,20 @@ Cohesion: 0.22
 Nodes (8): Autonomous Phalanx Duel Bot, Environment Variables, Features, Getting Started, Performance Stats, Prerequisites, Running Locally, Running with Docker
 
 ### Community 315 - "match.ts"
-Cohesion: 0.04
-Nodes (52): Acceptance Criteria, Description, Final Summary, Event-Driven Scaling Architecture, Testkit Modules, MatchAnalysisService, MatchConnectionTracker, awardDualLoopForCompletedMatch() (+44 more)
+Cohesion: 0.09
+Nodes (27): Testkit Modules, Stateful Data (server), DEFAULT_CARD_SKIN_ID, AppendActionEntry, InMemoryLedgerStore, MemoryEntry, EventCallback, InMemoryEventBus (+19 more)
 
 ### Community 316 - "label"
 Cohesion: 0.14
 Nodes (16): label, triage, if, needs, permissions, runs-on, available_labels, triaged_issues (+8 more)
 
 ### Community 317 - "main.ts"
-Cohesion: 0.06
-Nodes (29): Acceptance Criteria, Description, Verification, Acceptance Criteria, Definition of Done, Delivery Steps, Description, Final Summary (+21 more)
+Cohesion: 0.09
+Nodes (20): Acceptance Criteria, Description, Verification, Acceptance Criteria, Definition of Done, Delivery Steps, Description, Final Summary (+12 more)
 
-### Community 318 - "generate-changelog-entry.ts"
-Cohesion: 0.19
-Nodes (11): checkSync(), __dirname, fetchHealth(), ROOT, waitForServer(), CHANGELOG_PATH, __dirname, generateNotes() (+3 more)
+### Community 318 - "server/src/config.ts"
+Cohesion: 0.12
+Nodes (14): getServerConfig(), loadServerConfig(), ServerConfig, ServerConfigSchema, __dirname, registerDocsRoutes(), repoDocsRoot, __dirname (+6 more)
 
 ### Community 319 - "task-10 - State-Machine-Fidelity-Hardening.md"
 Cohesion: 0.25
@@ -2490,9 +2500,9 @@ Nodes (8): Acceptance Criteria, Description, Do Not Break, Expected Outputs, Imp
 Cohesion: 0.22
 Nodes (8): Acceptance Criteria, Description, Do Not Break, Expected Outputs, Implementation Notes, Implementation Plan, Rationale, Verification
 
-### Community 328 - "adversarial.test.ts"
-Cohesion: 0.21
-Nodes (11): client, connect(), createJoinedMatch(), expectStateUnchanged(), listenWsApp(), MatchCreated, MatchJoined, Message (+3 more)
+### Community 328 - "state-machine.test.ts"
+Cohesion: 0.05
+Nodes (45): Acceptance Criteria, Description, Final Summary, Decision, cardToken(), completedTurnNumber(), evaluateLiveness(), hasIrreversibleProgress() (+37 more)
 
 ### Community 329 - "task-19 - Player-Match-History-and-Lifetime-Stats.md"
 Cohesion: 0.22
@@ -2502,13 +2512,13 @@ Nodes (8): Acceptance Criteria, Definition of Done, Delivery Steps, Description,
 Cohesion: 0.22
 Nodes (8): Acceptance Criteria:, DB schema additions (server/src/db/schema.ts + new migration), Definition of Done, Description, Expiry background job (server/src/match-expiry.ts or inline in app.ts), Key files, Match creation changes, What to add
 
-### Community 331 - "task-243 - Add-public-open-matches-and-internal-Glicko-matchmaking.md"
-Cohesion: 0.40
-Nodes (4): Acceptance Criteria, Description, Implementation Notes, Verification
+### Community 331 - "routes/ladder.ts"
+Cohesion: 0.07
+Nodes (32): Acceptance Criteria, Description, Implementation Notes, Verification, Acceptance Criteria, Behaviour, Description, Final Summary (+24 more)
 
-### Community 332 - "task-248.09 - Phase-4B-—-Match-history-list-endpoint.md"
-Cohesion: 0.22
-Nodes (8): Acceptance Criteria, Data source, Description, Final Summary, Implementation Plan, Key files, Query params, Response
+### Community 332 - "src/routes/matches.ts"
+Cohesion: 0.07
+Nodes (33): Acceptance Criteria, Data source, Description, Final Summary, Implementation Plan, Key files, Query params, Response (+25 more)
 
 ### Community 333 - "task-24 - Per-Action-Audit-Log-Persistence.md"
 Cohesion: 0.25
@@ -2559,8 +2569,8 @@ Cohesion: 0.22
 Nodes (8): Acceptance Criteria, Definition of Done, Description, Implementation, Related Tasks, Risk Assessment, TASK-61: Update Fly.io Configuration for Hardening, Verification
 
 ### Community 345 - "Configurable Grid, AI Bot, and Advanced Match Creation — Implementation Plan"
-Cohesion: 0.15
-Nodes (13): Commit 4: Advanced Match Creation Screen, Step 1: Extend ClientMessageSchema, Step 1: Write tests for the advanced options form, Step 2: Build the advanced options section, Step 2: Update server to merge matchParams, Step 3: Add matchParams to AppState, Step 3: Write test for custom grid match, Step 4: Run all client tests (+5 more)
+Cohesion: 0.22
+Nodes (8): Commit 4: Advanced Match Creation Screen, Configurable Grid, AI Bot, and Advanced Match Creation — Implementation Plan, Step 1: Extend ClientMessageSchema, Step 2: Update server to merge matchParams, Step 3: Write test for custom grid match, Step 4: Run all tests, Step 5: Commit, Task 4.1: Extend createMatch to accept matchParams
 
 ### Community 346 - "Task 1: Add `authenticate` and `authenticated` to shared schema"
 Cohesion: 0.22
@@ -2622,13 +2632,13 @@ Nodes (6): Control plane and container verification, Host-native demo workflow, 
 Cohesion: 0.26
 Nodes (14): ADMIN_INTERNAL_TOKEN, APP_ENV, DATABASE_URL, JWT_SECRET, LOG_LEVEL, NODE_ENV, OTEL_LOGS_EXPORTER, OTEL_METRICS_EXPORTER (+6 more)
 
-### Community 377 - "info"
-Cohesion: 0.20
-Nodes (10): email, name, url, info, contact, description, license, title (+2 more)
+### Community 377 - "server/package.json"
+Cohesion: 0.13
+Nodes (14): @fastify/helmet, @fastify/swagger, drizzle-orm@^0.45.4, @fastify/helmet@^13.2.0, @fastify/swagger@^9.7.0, @opentelemetry/resources@^2.7.1, exports, drizzle-orm (+6 more)
 
-### Community 378 - "Authentication Flows"
-Cohesion: 0.20
-Nodes (10): Authentication Flows, Flow 10: Network error during auth, Flow 1: Register (happy path), Flow 2: Register with existing email, Flow 3: Register with invalid input, Flow 4: Login (happy path), Flow 5: Login with wrong credentials, Flow 6: Login with nonexistent email (+2 more)
+### Community 378 - "main.tsx"
+Cohesion: 0.24
+Nodes (9): apiPost(), App(), parseHash(), resolveDocsLibraryUrl(), root, Sidebar(), Login(), handleSubmit() (+1 more)
 
 ### Community 379 - "FUNDING.yml"
 Cohesion: 0.14
@@ -2726,9 +2736,9 @@ Nodes (7): Acceptance Criteria, Bug found and fixed (TASK-243 regression), Compl
 Cohesion: 0.15
 Nodes (12): apiVersion, path, providers, allowUiUpdates, disableDeletion, editable, folder, name (+4 more)
 
-### Community 403 - "pvl-workflow.ts"
-Cohesion: 0.22
-Nodes (9): Catalog, catalog, commandFor(), runCovered(), Scenario, scenarios, { values }, Workflow (+1 more)
+### Community 403 - "resolveColumnOverflow"
+Cohesion: 0.20
+Nodes (11): Acceptance Criteria, Definition of Done, Description, Final Summary, Implementation Notes, 2026-02-24 — PHX-FACECARD-001: Classic Face Card Destruction Eligibility, What felt effective, What to do differently (+3 more)
 
 ### Community 404 - "/ws"
 Cohesion: 0.17
@@ -2782,9 +2792,9 @@ Nodes (10): 1. Start the local dev servers, 2. Capture the Baseline, 3. Generate
 Cohesion: 0.24
 Nodes (10): label, if, needs, permissions, runs-on, contents, id-token, issues (+2 more)
 
-### Community 417 - "task-45 - Workstream-Event-Log.md"
-Cohesion: 0.25
-Nodes (7): Acceptance Criteria, Definition of Done, Description, End goal, Full lifecycle this workstream captures, Implementation Plan, Why the event log is critical
+### Community 417 - "qa/run-evidence.ts"
+Cohesion: 0.21
+Nodes (10): canonicalizeLegacyRun(), iso(), LegacyEvent, LegacyManifest, writeCanonicalRunEvidence(), events, evidence, manifest (+2 more)
 
 ### Community 418 - "TASK-60: Document Production Deployment Checklist"
 Cohesion: 0.25
@@ -2810,13 +2820,13 @@ Nodes (8): Step 1: Write the failing test, Step 2: Run test to verify it fails, 
 Cohesion: 0.20
 Nodes (10): with, app-id, github-token, permission-contents, permission-issues, permission-pull-requests, private-key, script (+2 more)
 
-### Community 424 - "tutorial-terminal.ts"
-Cohesion: 0.33
-Nodes (5): cliDir, isAllowedCaptureHost(), resolveAdminUrl(), showTerminal(), TutorialTerminal
+### Community 424 - "Panoramic View Identity Coverage & Phased Flow Mapping Plan"
+Cohesion: 0.15
+Nodes (11): Cross-Strata Identity Spine & Async Handoff Continuity, Iteration 0 — Phase 1 Panoramic Baseline *(Landed Here)*, Iteration 1 — Phase 2: Portable Ed25519 Keypair Identity & LAN Promotion (`TASK-401.02`), Iteration 2 — Phase 3: Self-Contained QR Device Flow (`TASK-401.03`), Iteration 3 — Phase 4: Optional WebAuthn Passkeys on HTTPS Main (`TASK-401.04`), Panoramic View Identity Coverage & Phased Flow Mapping Plan, Privacy & Redaction Boundary (Non-Negotiable), Sequenced Delivery Plan & Verification Gates (+3 more)
 
 ### Community 425 - "Gamertag System Implementation Plan"
-Cohesion: 0.11
-Nodes (17): Gamertag System Implementation Plan, Migration Notes, Step 1: Update the schema, Step 1: Update the schema, Step 1: Write the failing tests, Step 2: Run test to verify it fails, Step 2: Run typecheck and tests, Step 2: Run typecheck to verify schema compiles (+9 more)
+Cohesion: 0.25
+Nodes (7): Gamertag System Implementation Plan, Migration Notes, Step 1: Update the schema, Step 2: Run typecheck and tests, Step 3: Commit, Task 11: Update Authenticated Server Message Schema, Task Dependency Graph
 
 ### Community 426 - "task-11 - Joker-Wildcard-Rules.md"
 Cohesion: 0.25
@@ -2854,9 +2864,9 @@ Nodes (7): Acceptance Criteria, Comments, Definition of Done, Description, Final
 Cohesion: 0.17
 Nodes (11): networks, phx, container_name, image, networks, ports, restart, volumes (+3 more)
 
-### Community 435 - "Task B1: Add matchParams to createMatch schema and server (TDD)"
-Cohesion: 0.22
-Nodes (9): Deployment B: Configurable Match Parameters (end-to-end), Step 1: Run full test suite, Step 1: Write failing test, Step 2: Manual smoke test (if dev server available), Step 3: Commit any fixes, Step 3: Run all tests, Step 4: Commit, Task B1: Add matchParams to createMatch schema and server (TDD) (+1 more)
+### Community 435 - "Phalanx Duel Test Constitution"
+Cohesion: 0.14
+Nodes (14): CI Quality Gates, Core Principles, Fairness Protection Principles, Fixture And Scenario Standards, Forbidden Patterns, Negative-Path Standards, Phalanx Duel Test Constitution, Replay Verification Standards (+6 more)
 
 ### Community 436 - "jobs"
 Cohesion: 0.17
@@ -2894,9 +2904,9 @@ Nodes (8): Configuration and Environment Management, DSL Annotations, Environmen
 Cohesion: 0.25
 Nodes (7): 1.1 Degraded Network Policy, 1. Gameplay Responsiveness (Latency), 2. System Availability, 3. Scalability & Throughput, 4. Error Budgets & Policy, 5. Continuous Verification, Performance Targets and Service Level Objectives (SLOs)
 
-### Community 445 - "state-machine.test.ts"
-Cohesion: 0.05
-Nodes (45): Implementation Notes, Acceptance Criteria, Description, Final Summary, Acceptance Criteria, Description, Evidence, Fix options (+37 more)
+### Community 445 - "task-267 - PHX-GL-010-Real-Time-Shadow-Protocol-Parity-Detection.md"
+Cohesion: 0.50
+Nodes (3): Acceptance Criteria, Description, Final Summary
 
 ### Community 446 - "Phalanx Duel visual vernacular"
 Cohesion: 0.25
@@ -2970,29 +2980,29 @@ Nodes (6): Acceptance Criteria, Definition of Done, Description, Final Summary, 
 Cohesion: 0.29
 Nodes (6): Acceptance Criteria, Definition of Done, Description, Implementation Notes, Implementation Plan, Verification
 
-### Community 464 - "task-125 - Unify-Scenario-Orchestration-across-Headless-and-API-Runners.md"
-Cohesion: 0.33
-Nodes (5): Acceptance Criteria, Definition of Done, Description, Implementation Plan, Verification
+### Community 464 - "task-345.11 - Contain-Production-OTel-Failure-Without-Affecting-Gameplay.md"
+Cohesion: 0.18
+Nodes (9): Acceptance Criteria, Definition of Done, Description, Final Summary, Implementation Notes, Implementation Plan, isOtelSdkDisabled(), OtelEnvironment (+1 more)
 
-### Community 465 - "task-126 - Implement-Real-Time-State-Drift-Detection-in-API-Playthrough.md"
-Cohesion: 0.29
-Nodes (6): Acceptance Criteria, Definition of Done, Description, Final Summary, Implementation Notes, Implementation Plan
+### Community 465 - "@playwright/test"
+Cohesion: 0.18
+Nodes (4): @playwright/test@^1.65.0, @playwright/test, out, src
 
 ### Community 466 - "task-129 - Establish-Continuous-API-Integration-Testing-Gate.md"
 Cohesion: 0.29
 Nodes (6): Acceptance Criteria, Definition of Done, Description, Implementation Notes, Implementation Plan, Verification
 
-### Community 467 - "getPhaseLabel"
-Cohesion: 0.15
-Nodes (15): Acceptance Criteria, Definition of Done, Description, Final Summary, Step 1: Write the failing tests, Step 2: Run test to verify it fails, Step 3: Extract and export the functions in game.ts, Step 4: Run tests (+7 more)
+### Community 467 - "steps"
+Cohesion: 0.43
+Nodes (7): steps, id, if, name, run, uses, steps
 
 ### Community 468 - "task-131 - Implement-RESTful-Match-Discovery-and-Joining.md"
 Cohesion: 0.29
 Nodes (6): Acceptance Criteria, Definition of Done, Description, Implementation Notes, Implementation Plan, Verification
 
-### Community 469 - "task-160 - Make-match-reconnect-survive-server-restarts.md"
-Cohesion: 0.29
-Nodes (6): Acceptance Criteria, Description, Final Summary, Implementation Notes, Implementation Plan, Verification
+### Community 469 - "generate-library.ts"
+Cohesion: 0.25
+Nodes (10): DOCS_DIR, generateLibraryHtml(), OUTPUT_DIR, parseApiRoutes(), parseSchemaMarkdown(), readSafe(), rewriteSvgRepoLinks(), ROOT_DIR (+2 more)
 
 ### Community 470 - "task-173.02 - Polish-browser-feedback-and-reconnect-affordances-in-the-web-client.md"
 Cohesion: 0.29
@@ -3010,9 +3020,9 @@ Nodes (6): Acceptance Criteria, Description, Evidence, Expected behavior, Final 
 Cohesion: 0.29
 Nodes (6): Acceptance Criteria, Description, Evidence, Expected behavior, Final Summary, Problem
 
-### Community 474 - "Core Criteria"
-Cohesion: 0.22
-Nodes (8): 1. Specification Alignment, 2. Verification, 3. Trust & Safety, 4. Code Quality, 5. Observability, 6. Accessibility & UX, 7. AI-Assisted Work, Core Criteria
+### Community 474 - "task-248.06 - Phase-3A-—-Spectator-lobby-API.md"
+Cohesion: 0.24
+Nodes (8): Acceptance Criteria, Description, Filtering, Final Summary, Implementation Plan, Key files, Response shape, SpectatorMatchSummary
 
 ### Community 475 - "task-205 - Add-missing-golden-scenario-tests-hearts-club-no-destruction-back-rank-ace-vs-ace-deck-exhaustion-duplicate-action.md"
 Cohesion: 0.29
@@ -3042,9 +3052,9 @@ Nodes (6): Acceptance Criteria, DAG Overview, Description, Final Summary, Implem
 Cohesion: 0.29
 Nodes (6): Acceptance Criteria, Description, Historical Outcome, Implementation Notes, References, Verification
 
-### Community 482 - "build-episode.mjs"
-Cohesion: 0.38
-Nodes (9): applyPronunciation(), exec, formatVttTime(), here, main(), parseNarrationMd(), probeDuration(), repoRoot (+1 more)
+### Community 482 - "play-a-browser-match.md"
+Cohesion: 0.18
+Nodes (5): Relationships, Steps, Steps, Relationships, Relationships
 
 ### Community 483 - "task-279 - Harden-OTel-exporter-behavior-when-collector-is-unavailable.md"
 Cohesion: 0.29
@@ -3090,21 +3100,21 @@ Nodes (6): Acceptance Criteria, Definition of Done, Description, Planned Change,
 Cohesion: 0.29
 Nodes (6): Acceptance Criteria, Definition of Done, Description, Implementation Notes, Plan, Requirements
 
-### Community 494 - "Configurable Grid, AI Bot, and Advanced Match Creation — Implementation Plan"
-Cohesion: 0.14
-Nodes (13): Commit 2: Dynamic Grid Rendering, Configurable Grid, AI Bot, and Advanced Match Creation — Implementation Plan, Step 1: Write failing test, Step 1: Write failing test, Step 2: Run to verify failure, Step 2: Update renderBattlefield, Step 3: Extend advanceBackRow → advanceColumn, Step 3: Run all client tests (+5 more)
+### Community 494 - "Task 2.2: Parameterize engine grid dimensions"
+Cohesion: 0.17
+Nodes (12): Commit 2: Dynamic Grid Rendering, Step 1: Write failing test, Step 1: Write failing tests for dynamic grid, Step 2: Run test to verify failure, Step 2: Update renderBattlefield, Step 3: Run all client tests, Step 4: Commit, Step 4: Run all engine tests (+4 more)
 
 ### Community 495 - "Gameplay Assurance Charter"
-Cohesion: 0.17
-Nodes (11): Assurance Scope, Assurance Status, Authority Model, Calculation Provenance, Completion Semantics, Evidence Levels, Gameplay Assurance Charter, Gap Lifecycle (+3 more)
+Cohesion: 0.18
+Nodes (10): Assurance Scope, Assurance Status, Authority Model, Completion Semantics, Evidence Levels, Gameplay Assurance Charter, Gap Lifecycle, Observer Knowledge and Noninterference (+2 more)
 
-### Community 496 - "Task C1: Heuristic strategy (TDD)"
-Cohesion: 0.20
-Nodes (9): Deployable Increments Plan — AI Bot & Configurable Match Parameters, Deployment C: Heuristic Bot Strategy (optional enhancement), Step 1: Write failing tests, Step 2: Implement heuristic strategy, Step 3: Wire through server and client, Step 4: Run all tests, Step 5: Commit, Summary: Deployment Order (+1 more)
-
-### Community 497 - "Backlog Task Manager"
+### Community 496 - "src/run-evidence.ts"
 Cohesion: 0.22
-Nodes (7): Backlog Task Manager, CLI Patterns, Core Responsibilities, Execution Updates, Operating Rules, Task Quality Bar, Backlog Task Manager
+Nodes (8): CanonicalRunEvidence, RunEvidenceActionSchema, RunEvidenceArtifactSchema, RunEvidenceAssertionSchema, RunEvidenceEventSchema, RunEvidenceSchema, SafePathSchema, evidence
+
+### Community 497 - "MatchDetail.tsx"
+Cohesion: 0.31
+Nodes (7): IntegrityBadge(), IntegrityBadgeProps, actionDsl(), EventEntry, Match, MatchDetail(), TransactionEntry
 
 ### Community 498 - "Auth Feature Implementation Plan"
 Cohesion: 0.29
@@ -3118,9 +3128,9 @@ Nodes (7): Step 1: Set HttpOnly cookie on register**, Step 2: Set HttpOnly cooki
 Cohesion: 0.29
 Nodes (7): Step 1: Write the failing test, Step 2: Run test to verify it fails, Step 3: Write minimal implementation, Step 4: Export from shared index, Step 5: Run test to verify it passes, Step 6: Commit, Task 1: Shared formatGamertag Helper
 
-### Community 501 - "ai-agent-workflow.md"
-Cohesion: 0.22
-Nodes (7): Complexity Gate, Context Hunter, Discovery Output, Discovery Workflow, Implementation Guardrails, Probe For Silent Knowledge, Verification
+### Community 501 - "Dashboard.tsx"
+Cohesion: 0.31
+Nodes (6): StatBadge(), StatBadgeProps, Dashboard(), MatchRow, timeAgo(), UserRow
 
 ### Community 502 - "Rolling 7-Day Elo Ladder Implementation Plan"
 Cohesion: 0.29
@@ -3130,9 +3140,9 @@ Nodes (6): Rolling 7-Day Elo Ladder Implementation Plan, Step 1: Add player stat
 Cohesion: 0.29
 Nodes (7): Step 1: Write failing tests for ladder routes, Step 2: Run tests to verify they fail, Step 3: Implement ladder routes, Step 4: Register routes in app.ts, Step 5: Run tests, Step 6: Commit, Task 6: Add Ladder API Routes
 
-### Community 504 - "Configurable Grid & Bot — Branch Status"
-Cohesion: 0.29
-Nodes (6): Architecture Notes, Completed, Configurable Grid & Bot — Branch Status, Deployment A: Play vs AI Bot (10 commits, all reviewed), Known Issues (Non-Blocking), What's Done
+### Community 504 - "task-21 - Ranked-Matchmaking-Queue.md"
+Cohesion: 0.22
+Nodes (8): Acceptance Criteria, Definition of Done, Delivery Steps, Description, Final Summary, Planned Change, Problem Scenario, References
 
 ### Community 505 - "task-308 - Define-repo-local-agent-skills-for-Phalanx-workflows.md"
 Cohesion: 0.29
@@ -3174,9 +3184,9 @@ Nodes (6): Acceptance Criteria, Definition of Done, Description, Final Summary, 
 Cohesion: 0.29
 Nodes (6): Acceptance Criteria, Definition of Done, Description, Final Summary, Implementation Notes, Implementation Plan
 
-### Community 515 - "facecard.test.ts"
-Cohesion: 0.39
-Nodes (8): emptyBf(), jack(), king(), makeBfCard(), makeFCState(), makePlayer(), number5(), queen()
+### Community 515 - "task-122 - API-Only-Playthrough-Script-and-Shared-Scenario-Orchestration.md"
+Cohesion: 0.25
+Nodes (7): Acceptance Criteria, Definition of Done, Description, Implementation Plan, Verification, GameScenario, PlaythroughScenario
 
 ### Community 516 - "task-343.07 - Enforce-Observer-Safe-Knowledge-for-Players-Spectators-Bots-and-Replays.md"
 Cohesion: 0.29
@@ -3206,9 +3216,9 @@ Nodes (6): Acceptance Criteria, Definition of Done, Description, Final Summary, 
 Cohesion: 0.29
 Nodes (6): Acceptance Criteria, Definition of Done, Description, Final Summary, Implementation Notes, Implementation Plan
 
-### Community 523 - "task-249 - Engine-blessed-combat-explanation-surface.md"
-Cohesion: 0.12
-Nodes (16): Acceptance Criteria, Description, Final Summary, Implementation Notes, Implementation Plan, Reference, Sequencing, Why (+8 more)
+### Community 523 - "capture-gameplay-gif.ts"
+Cohesion: 0.25
+Nodes (10): argv, clickCommandBtn(), exec, main(), MAX_TURNS, openCommandDrawer(), OUT_DIR, playTurn() (+2 more)
 
 ### Community 524 - "task-34 - Workstream-Ranked-Platform-Delivery.md"
 Cohesion: 0.29
@@ -3250,9 +3260,13 @@ Nodes (7): reset-dev-admin.sh script, _assert_dev_db(), DATABASE_URL, ensure_dev
 Cohesion: 0.20
 Nodes (10): jobs, publish-sdks, sanity, if, name, needs, runs-on, if (+2 more)
 
-### Community 534 - "Task A5: "vs Bot" button in lobby (TDD)"
+### Community 534 - "task-125 - Unify-Scenario-Orchestration-across-Headless-and-API-Runners.md"
 Cohesion: 0.25
-Nodes (8): Step 1: Write failing test, Step 2: Run to verify failure, Step 3: Add opponent field to ClientMessageSchema, Step 4: Add "Play vs Bot" button to lobby, Step 5: Update server createMatch handler, Step 6: Run all tests, Step 7: Commit, Task A5: "vs Bot" button in lobby (TDD)
+Nodes (7): Acceptance Criteria, Definition of Done, Description, Implementation Notes, Implementation Plan, Verification, loadScenario()
+
+### Community 535 - "makeRepoDouble"
+Cohesion: 0.14
+Nodes (5): cloneMatch(), listenWsApp(), makeRepoDouble(), sendAndWait(), withReliableMsgId()
 
 ### Community 536 - "Pavel — PVL specialist agent"
 Cohesion: 0.29
@@ -3270,9 +3284,9 @@ Nodes (6): Canonical Policy, Contact, Open Source and Trademarks, Permitted Use,
 Cohesion: 0.22
 Nodes (9): Canonical admin architecture, Classification, Current Remediation Boundary, Health Semantics, Production Support Contract, Release Contract, Supported System Matrix, Temporary OTel containment (2026-07-14) (+1 more)
 
-### Community 540 - "Feature Flags & Admin"
-Cohesion: 0.22
-Nodes (9): Active Flags, Admin Authentication, Experiment Assignment (lobby_framework), Feature Flags & Admin, Lobby Framework Decision Logic, Rollout Progression, Server Experiment Config (`PHALANX_AB_TESTS_JSON`), Telemetry Events (lobby_framework) (+1 more)
+### Community 540 - "Production Deployment Checklist"
+Cohesion: 0.33
+Nodes (5): Canonical References, Pre-Deployment, Production Deployment Checklist, Production Promotion, Rollback Triggers
 
 ### Community 541 - "pnpm"
 Cohesion: 0.29
@@ -3282,21 +3296,21 @@ Nodes (7): oxc-parser@0.133.0, pnpm, onlyBuiltDependencies, patchedDependencies,
 Cohesion: 0.25
 Nodes (8): Badge semantics, Changelog-driven development, Implementation Principles, No confirmation fatigue, No-op phase smoothing, Playability invariant, QA automation contract, Single canonical phase map
 
-### Community 543 - "@playwright/test"
-Cohesion: 0.11
-Nodes (14): argv, clickCommandBtn(), exec, main(), MAX_TURNS, openCommandDrawer(), OUT_DIR, playTurn() (+6 more)
+### Community 543 - "Delivery Pipeline"
+Cohesion: 0.33
+Nodes (6): Delivery Pipeline, Explicit verification and release, Local gates, Optional automation, Production promotion, Routine pushes and pull requests
 
 ### Community 544 - "Narrated demo video pipeline"
 Cohesion: 0.29
 Nodes (6): How assembly works, Live — record the client actually playing, Narrated demo video pipeline, Offline (no dev stack) — footage from an existing playthrough, Requirements, Run it
 
-### Community 545 - "task-327 - V2-GODOT-015-Adapt-local-QA-harness-for-Godot-gameplay-automation.md"
+### Community 545 - "triage"
 Cohesion: 0.33
-Nodes (5): Acceptance Criteria, Definition of Done, Description, Implementation Notes, Implementation Plan
+Nodes (6): triage, available_labels, selected_labels, outputs, runs-on, timeout-minutes
 
-### Community 546 - "P1-001: Renderer Decomposition Design"
-Cohesion: 0.25
-Nodes (7): Constraints, Extraction Order, Module Contracts, Module Map (after decomposition), P1-001: Renderer Decomposition Design, Problem, TDD Loop (per extraction)
+### Community 546 - "Runtime Variables"
+Cohesion: 0.20
+Nodes (10): ADMIN_INTERNAL_TOKEN, APP_ENV, DATABASE_URL, GAME_SERVER_INTERNAL_URL, HOST, JWT_SECRET, NODE_ENV, PORT / PHALANX_SERVER_PORT (+2 more)
 
 ### Community 547 - "specVersion"
 Cohesion: 0.50
@@ -3310,9 +3324,9 @@ Nodes (5): additionalProperties, properties, required, type, initiative
 Cohesion: 0.22
 Nodes (9): GAME_SERVER_URL, TOOL_PROFILE, container_name, depends_on, environment, networks, ports, restart (+1 more)
 
-### Community 552 - "Sequential Workplan"
+### Community 552 - "Description"
 Cohesion: 0.25
-Nodes (8): Sequential Workplan, Step 0. Tighten the production/tooling firewall, Step 1. Establish the tooling contract boundary, Step 2. Align tooling with shared game-domain types, Step 3. Rename executable-local option types, Step 4. Rename narration-only card classification vocabulary, Step 5. Add a narrow anti-regression check, Step 6. Close the loop in docs
+Nodes (7): Acceptance Criteria, Definition of Done, Description, End goal, Full lifecycle this workstream captures, Implementation Plan, Why the event log is critical
 
 ### Community 553 - "modePassRules"
 Cohesion: 0.40
@@ -3322,9 +3336,9 @@ Nodes (5): additionalProperties, properties, required, type, modePassRules
 Cohesion: 0.22
 Nodes (9): jobs, review, contents, id-token, issues, pull-requests, permissions, runs-on (+1 more)
 
-### Community 555 - "DEC-2A-004 - Backlog-integrated documentation governance"
-Cohesion: 0.40
-Nodes (4): Consequences, Context, DEC-2A-004 - Backlog-integrated documentation governance, Decision
+### Community 555 - "Contributing to Phalanx Duel"
+Cohesion: 0.25
+Nodes (8): 🤖 AI Collaboration, Contributing to Phalanx Duel, 🤝 Contribution Workflow, ✅ Definition of Done (DoD), 📄 Documentation, 🛠️ Getting Started, 🛡️ Security, 📐 Standards & Principles
 
 ### Community 556 - "Disk Hygiene & Asset Management"
 Cohesion: 0.33
@@ -3346,9 +3360,9 @@ Nodes (5): Canonical sources and tools, DSL contract, Operating rules, Phalanx K
 Cohesion: 0.29
 Nodes (6): Acceptance Criteria, Definition of Done, Description, Implementation Notes, Verification, GameViewModel
 
-### Community 561 - "export-monograph-data.ts"
-Cohesion: 0.25
-Nodes (7): datalakeCatalogPath, metrics, OUT_FILE, pkg, ROOT_DIR, RuleEntry, ruleEvidence
+### Community 561 - "Environment Variables Reference"
+Cohesion: 0.22
+Nodes (8): Environment Variables Reference, FLY_APP_NAME, Fly.io Auto-Set Variables, FLY_MACHINE_ID, FLY_REGION, Quick Reference, References, Validation
 
 ### Community 562 - "task-132 - Backlog-Truthfulness-and-Workflow-Alignment-Pass.md"
 Cohesion: 0.33
@@ -3370,9 +3384,9 @@ Nodes (5): Acceptance Criteria, Description, Implementation Notes, Rationale, Ve
 Cohesion: 0.33
 Nodes (5): Acceptance Criteria, Description, Implementation Notes, Rationale, Verification
 
-### Community 567 - "render-marp-slides.mjs"
-Cohesion: 0.29
-Nodes (7): args, fmtIdx, main(), OUT_DIR, ROOT_DIR, runMarp(), SRC
+### Community 567 - "OpenTelemetry and Collector Topology"
+Cohesion: 0.22
+Nodes (9): Derived Topology Resource Attributes, OpenTelemetry and Collector Topology, OTEL_CONSOLE_LOGS_ENABLED, OTEL_EXPORTER_OTLP_ENDPOINT, OTEL_EXPORTER_OTLP_PROTOCOL, OTEL_SDK_DISABLED, OTEL_SERVICE_NAME, OTEL_SERVICE_VERSION (+1 more)
 
 ### Community 568 - "task-157 - Add-Session-and-Reconnect-Telemetry-Semantics.md"
 Cohesion: 0.33
@@ -3423,8 +3437,8 @@ Cohesion: 0.33
 Nodes (5): Acceptance Criteria, Definition of Done, Description, Final Summary, Implementation Notes
 
 ### Community 580 - "engine/src/calculation-provenance.ts"
-Cohesion: 0.15
-Nodes (20): Acceptance Criteria, Definition of Done, Description, Final Summary, Implementation Notes, 2026-02-24 — PHX-FACECARD-001: Classic Face Card Destruction Eligibility, What felt effective, What to do differently (+12 more)
+Cohesion: 0.26
+Nodes (11): CombatCalculationTrace, applyClub(), applyDiamond(), applyHeart(), applySpade(), constantInput(), stateInput(), CardBoundaryInput (+3 more)
 
 ### Community 581 - "task-18 - Optional-Player-Accounts-and-Gamertags.md"
 Cohesion: 0.33
@@ -3491,12 +3505,12 @@ Cohesion: 0.33
 Nodes (5): Acceptance Criteria, Data sources, Definition of Done, Description, Response changes
 
 ### Community 597 - "$ref"
-Cohesion: 0.33
-Nodes (6): messageId, name, payload, summary, title, AckClientMessage
+Cohesion: 0.25
+Nodes (8): messageId, name, payload, summary, title, AckClientMessage, $ref, payload
 
-### Community 598 - "deriveEventsFromEntry"
-Cohesion: 0.04
-Nodes (58): What was done, Acceptance Criteria, Critical architecture note, Description, Implementation Notes, Implementation Plan, Key design decisions, Risks and Unknowns (+50 more)
+### Community 598 - "LocalMatchManager"
+Cohesion: 0.11
+Nodes (8): buildFallbackConfig(), RecoverPlayerParams, buildMatchEventLog(), createUnrecoverableErrorEvent(), LocalMatchManager, MatchError, PlayerConnection, isGameOver()
 
 ### Community 599 - "task-307 - Workstream-Reproducible-ladder-and-ranking-simulation-validation.md"
 Cohesion: 0.33
@@ -3542,9 +3556,9 @@ Nodes (5): Acceptance Criteria, Definition of Done, Description, Implementation 
 Cohesion: 0.33
 Nodes (5): Acceptance Criteria, Definition of Done, Description, Implementation Notes, Implementation Plan
 
-### Community 610 - "task-45.6 - Game-Log-Viewer.md"
-Cohesion: 0.33
-Nodes (5): 1. "View Log" link on the game-over screen, 2. Match history / log browser, Acceptance Criteria, Description, Implementation Notes
+### Community 610 - "Backlog Best Practices"
+Cohesion: 0.25
+Nodes (7): 1. The Leverage-First Mindset, 2. Backlog as the System of Record, 3. DAG-Based Sequencing, 4. Execution Waves, 5. Architectural Convergence, 6. Commit Protocol, Backlog Best Practices
 
 ### Community 611 - "task-74 - Implement-Unified-Secret-Management-Utility.md"
 Cohesion: 0.33
@@ -3554,25 +3568,25 @@ Nodes (5): Acceptance Criteria, Definition of Done, Description, Implementation 
 Cohesion: 0.29
 Nodes (7): Commit 3: Server Defaults Endpoint, Step 1: Write failing test, Step 2: Run to verify failure, Step 3: Add the endpoint, Step 4: Run tests, Step 5: Commit, Task 3.1: Add GET /api/defaults endpoint
 
-### Community 613 - "devDependencies"
-Cohesion: 0.29
-Nodes (7): devDependencies, jsdom@^29.1.1, typescript@^6.0.3, vite@^8.3.7, typescript, vite, jsdom
+### Community 613 - "21. Card Visibility and Fog of War"
+Cohesion: 0.25
+Nodes (8): 21.1 Hands and Draw Piles, 21.2 Battlefield, 21.3 Graveyard (Discard Pile), 21.4 Observer Noninterference, 21.5 Spectator and Replay Lifecycle, 21.6 Competitive and Research Bots, 21.7 Observer-Safe Calculation Evidence, 21. Card Visibility and Fog of War
 
 ### Community 614 - "Commit 1: game.ts TDD Decomposition"
-Cohesion: 0.11
-Nodes (19): Commit 1: game.ts TDD Decomposition, Step 1: Check complexity, Step 1: Write failing tests for createBattlefieldCell, Step 1: Write the failing tests, Step 2: Lower ESLint complexity ratchet, Step 2: Run test to verify failure, Step 2: Run test to verify it fails, Step 3: Extract createBattlefieldCell (+11 more)
+Cohesion: 0.15
+Nodes (13): Commit 1: game.ts TDD Decomposition, Step 1: Write failing tests for createBattlefieldCell, Step 1: Write the failing tests, Step 2: Run test to verify failure, Step 2: Run test to verify it fails, Step 3: Extract createBattlefieldCell, Step 3: Extract the function, Step 4: Run all tests (+5 more)
 
-### Community 615 - "ref_node_child_process"
-Cohesion: 0.10
-Nodes (20): buildSpec(), HistoryRow, main(), openBrowser(), openHistoryView(), renderHtml(), execFileAsync, main() (+12 more)
-
-### Community 616 - "TurnViewModel"
+### Community 615 - "TurnViewModel"
 Cohesion: 0.29
 Nodes (7): Current Priority, Implementation Notes, [0.5.0-rev.5] - 2026-04-13, Added, Fixed, Layer 6: Shared Wire Contracts & Validation (`@phalanxduel/shared`), TurnViewModel
 
-### Community 617 - "additional_context"
+### Community 616 - "task-248.08 - Phase-4A-—-Match-replay-API.md"
 Cohesion: 0.29
-Nodes (7): description, required, type, additional_context, on, workflow_call, inputs
+Nodes (6): Acceptance Criteria, Description, Endpoint 1 — `GET /api/matches/:id/actions`, Endpoint 2 — `GET /api/matches/:id/replay?step=N`, Final Summary, Key files
+
+### Community 617 - "task-278 - Collapse-MatchInstance-mutable-god-object-into-MatchActor-—-enforce-match-invariants-at-the-seam.md"
+Cohesion: 0.29
+Nodes (6): Acceptance Criteria:, Definition of Done, Depends on, Description, Problem, Scope
 
 ### Community 618 - "Task 8: AuthPanel improvements (modal, a11y, validation, token storage)"
 Cohesion: 0.33
@@ -3587,28 +3601,28 @@ Cohesion: 0.33
 Nodes (6): Step 1: Run full CI locally, Step 2: Push schema to Neon, Step 3: Verify with a manual registration, Step 4: Commit any final adjustments, Step 5: Push and deploy, Task 14: Push Schema to Neon & Integration Test
 
 ### Community 621 - "Task 9: Update Client AuthPanel for Gamertag"
-Cohesion: 0.40
-Nodes (5): Step 1: Update AuthUser interface, Step 3: Update AuthPanel tests, Step 4: Run client tests, Step 5: Commit, Task 9: Update Client AuthPanel for Gamertag
+Cohesion: 0.33
+Nodes (6): Step 1: Update AuthUser interface, Step 2: Update AuthPanel, Step 3: Update AuthPanel tests, Step 4: Run client tests, Step 5: Commit, Task 9: Update Client AuthPanel for Gamertag
 
-### Community 622 - "steps"
-Cohesion: 0.43
-Nodes (7): steps, id, if, name, run, uses, steps
+### Community 622 - "game-automator.ts"
+Cohesion: 0.40
+Nodes (4): BrowserPhase, GameAutomatorOptions, QuickDeployStrategy, CliOptions
 
 ### Community 623 - "Task 2: Gamertag Validation & Normalization (Shared)"
 Cohesion: 0.33
 Nodes (6): Step 1: Write the failing tests, Step 2: Run tests to verify they fail, Step 3: Write minimal implementation, Step 4: Run tests to verify they pass, Step 5: Commit, Task 2: Gamertag Validation & Normalization (Shared)
 
-### Community 624 - "demo-llama.ts"
+### Community 624 - "Task 0: Set up client test infrastructure"
 Cohesion: 0.29
-Nodes (6): client, hasAnalyze, state, text, transport, ts
+Nodes (7): Step 1: Add jsdom to client devDependencies and test script, Step 2: Create `client/vitest.config.ts`, Step 3: Extend `client/tsconfig.json` include to cover tests, Step 4: Write a smoke test, Step 5: Run and verify, Step 6: Commit, Task 0: Set up client test infrastructure
 
-### Community 625 - "Task 3: Content Filter (Server-Side)"
-Cohesion: 0.33
-Nodes (6): Step 1: Write the failing tests, Step 2: Run test to verify it fails, Step 3: Write minimal implementation, Step 4: Run test to verify it passes, Step 5: Commit, Task 3: Content Filter (Server-Side)
-
-### Community 626 - "generate-schemas.ts"
+### Community 625 - "parseArgs"
 Cohesion: 0.29
-Nodes (6): main(), PUBLIC_SCHEMAS, SCHEMAS_DIR, SCRIPT_DIR, SHARED_ROOT, TYPES_PATH
+Nodes (3): isPlayerType(), parseArgs(), showHelp()
+
+### Community 626 - "3. Comprehensive Layer-by-Layer Inventory"
+Cohesion: 0.29
+Nodes (7): 3. Comprehensive Layer-by-Layer Inventory, Layer 1: Edge, DNS & Network Perimeter, Layer 2: Observability Ingestion & Sinks (The Telemetry Boundary), Layer 3: Client Applications & Presentation Touchpoints (The Edges), Layer 4: Server Runtime & Transport Gateway, Layer 5: Data Persistence & Database Adapters, Layer 7: The Sacred Core (`@phalanxduel/engine`) — The Innermost Heart
 
 ### Community 627 - "Task 7: Gamertag Change Endpoint"
 Cohesion: 0.33
@@ -3650,9 +3664,9 @@ Nodes (5): Acceptance Criteria, Definition of Done, Description, Implementation 
 Cohesion: 0.33
 Nodes (5): Acceptance Criteria, Definition of Done, Description, Execution Plan, Implementation Plan
 
-### Community 637 - "shared/src/calculation-provenance.ts"
+### Community 637 - "reliable-channel.ts"
 Cohesion: 0.48
-Nodes (4): CalculationVerificationResult, evaluateCalculationStep(), requireArity(), verifyCalculationProvenance()
+Nodes (5): buildReliableMessage(), createReliableMessageUuid(), isRetry(), isStale(), ReliableEntry
 
 ### Community 638 - "task-328.01 - V2-GODOT-017-Canonical-reference-playthrough-artifact-contract.md"
 Cohesion: 0.33
@@ -3714,9 +3728,9 @@ Nodes (5): Acceptance Criteria, Definition of Done, Description, Implementation 
 Cohesion: 0.22
 Nodes (9): 1. The "Commit & Push" Loop, 2. Monitoring a Run, 3. Deploying to Staging/Production, CI/CD Manager Skill, Common Workflows, Core Responsibilities, Helper CLI Patterns, Operating Rules (+1 more)
 
-### Community 653 - "Agent skills"
-Cohesion: 0.33
-Nodes (6): Agent skills, Architecture, Execution Protocols, Issue tracker, Testing & Parity Verification, Triage labels
+### Community 653 - "panoramic-aggregator.mjs"
+Cohesion: 0.43
+Nodes (7): buildPanoramicSnapshot(), inferPairId(), inferRole(), inferWorkflowId(), matchesSearch(), percentile(), WORKFLOW_CATALOG
 
 ### Community 655 - "Phalanx Keymaster Agent"
 Cohesion: 0.33
@@ -3739,7 +3753,7 @@ Cohesion: 0.33
 Nodes (6): Dashboard configuration, Phalanx O2 Operator, Safe boundaries, Setup and health, Signal priorities, Verification and handoff
 
 ### Community 660 - "archive/README.md"
-Cohesion: 0.10
+Cohesion: 0.11
 Nodes (13): Canonical Documentation Map, Canonical Topic Homes, Known Secondary or Non-Canonical Surfaces, Placement Rules, Verification Questions for Later Cleanup Tasks, Core Objectives, Prompt, Repository Hardening Audit Prompt (+5 more)
 
 ### Community 661 - "Production Path Review Guideline"
@@ -3755,8 +3769,8 @@ Cohesion: 0.33
 Nodes (5): Indexable, Non-indexable, Notes, Query-param URLs to block, Robots & Sitemap Route Decisions
 
 ### Community 664 - "task-401.02 - Auth-Phase-2-Portable-Ed25519-keypair-identity-and-LAN-to-Main-promotion.md"
-Cohesion: 0.50
-Nodes (3): Acceptance Criteria, Definition of Done, Description
+Cohesion: 0.40
+Nodes (4): Acceptance Criteria, Definition of Done, Description, Implementation & Verification Notes
 
 ### Community 665 - "task-401.03 - Auth-Phase-3-Self-contained-QR-Device-Flow-for-Xbox-and-duel-cli.md"
 Cohesion: 0.50
@@ -3766,9 +3780,9 @@ Nodes (3): Acceptance Criteria, Definition of Done, Description
 Cohesion: 0.33
 Nodes (5): Accessibility and fallback, Card Cosmetics, Dual Loop design contract, Ownership and visibility, Registry
 
-### Community 668 - "Verification"
-Cohesion: 0.40
-Nodes (5): Commands to run, Expected output, QA steps, Verification, Verification evidence
+### Community 668 - "Agent skills"
+Cohesion: 0.33
+Nodes (6): Agent skills, Architecture, Execution Protocols, Issue tracker, Testing & Parity Verification, Triage labels
 
 ### Community 669 - "Knip report"
 Cohesion: 0.40
@@ -3778,13 +3792,13 @@ Nodes (4): Knip report, Unused exported types (1), Unused exports (1), Unused fi
 Cohesion: 0.50
 Nodes (3): Acceptance Criteria, Definition of Done, Description
 
-### Community 671 - "Phalanx Duel demo observability packet"
+### Community 671 - "task-156 - Establish-Gameplay-Root-Spans-and-Browser-QA-Correlation.md"
 Cohesion: 0.33
-Nodes (6): Correlation keys, Five-minute walkthrough, Launch surfaces, Phalanx Duel demo observability packet, Recovery cue, What each backend proves
+Nodes (5): Acceptance Criteria, Description, Implementation Notes, Implementation Plan, Verification
 
-### Community 672 - "SCMC Talk — Demo Directory & Rehearsal Script"
+### Community 672 - "task-45.6 - Game-Log-Viewer.md"
 Cohesion: 0.33
-Nodes (6): After, If something breaks, Pre-flight (do this before people arrive), Run of show, SCMC Talk — Demo Directory & Rehearsal Script, What you're bringing
+Nodes (5): 1. "View Log" link on the game-over screen, 2. Match history / log browser, Acceptance Criteria, Description, Implementation Notes
 
 ### Community 673 - "task-401 - Workstream-Autonomous-Email-Less-Identity-LAN-Promotion.md"
 Cohesion: 0.50
@@ -4066,13 +4080,13 @@ Nodes (4): Acceptance Criteria, Definition of Done, Description, Final Summary
 Cohesion: 0.40
 Nodes (4): Acceptance Criteria, Description, Implementation Notes, Implementation Plan
 
-### Community 743 - "task-197 - Wire-matchActions-ledger-appendAction-never-called-in-production-action-path.md"
+### Community 743 - "Task 6: Clean up renderer.ts and ratchet ESLint"
 Cohesion: 0.33
-Nodes (5): Acceptance Criteria, Definition of Done, Description, Evidence, Expected behavior
+Nodes (6): Step 1: Verify renderer.ts is ~200 LOC, Step 2: Remove unused imports, Step 3: Lower ESLint complexity for client, Step 4: Run lint, typecheck, and full test suite, Step 5: Commit, Task 6: Clean up renderer.ts and ratchet ESLint
 
-### Community 744 - "Task 6: Update Auth Routes for Gamertag"
+### Community 744 - "task-327 - V2-GODOT-015-Adapt-local-QA-harness-for-Godot-gameplay-automation.md"
 Cohesion: 0.33
-Nodes (6): Step 1: Write the failing tests, Step 2: Run test to verify it fails, Step 4: Update existing tests, Step 5: Run tests to verify they pass, Step 6: Commit, Task 6: Update Auth Routes for Gamertag
+Nodes (5): Acceptance Criteria, Definition of Done, Description, Implementation Notes, Implementation Plan
 
 ### Community 745 - "interface"
 Cohesion: 0.29
@@ -4102,9 +4116,9 @@ Nodes (5): Step 1: Write the failing test**, Step 2: Add auth import and send au
 Cohesion: 0.40
 Nodes (5): Step 1: Add profile fields to AuthUser, Step 2: Update lobby auth area display, Step 3: Run client tests, Step 4: Commit, Task 13: Profile Display in Lobby
 
-### Community 752 - "playerName"
-Cohesion: 0.12
-Nodes (15): Acceptance Criteria, Description, Final Summary, Acceptance Criteria, Definition of Done, Description, Implementation Notes, Flow 8: WebSocket authentication (+7 more)
+### Community 752 - "Task 10: Update Lobby Display for Gamertag"
+Cohesion: 0.40
+Nodes (5): Step 1: Update lobby.ts auth display, Step 2: Hide warrior name input for authenticated users, Step 3: Run client tests, Step 4: Commit, Task 10: Update Lobby Display for Gamertag
 
 ### Community 753 - "Task 2: Create `elo_snapshots` Table"
 Cohesion: 0.40
@@ -4202,21 +4216,17 @@ Nodes (4): Acceptance Criteria, Definition of Done, Description, Implementation 
 Cohesion: 0.40
 Nodes (4): Acceptance Criteria, Definition of Done, Description, Final Summary
 
-### Community 778 - "scripts"
-Cohesion: 0.33
-Nodes (6): scripts, build, dev, test, test:coverage, typecheck
+### Community 778 - "validateAction"
+Cohesion: 0.05
+Nodes (46): Implementation Notes, Acceptance Criteria, Description, Evidence, Expected behavior, Final Summary, Implementation notes, Problem (+38 more)
 
 ### Community 779 - "app-production"
 Cohesion: 0.29
 Nodes (7): container_name, extra_hosts, networks, ports, profiles, restart, app-production
 
-### Community 780 - "task-37 - Fast-Start-Path-for-DeploymentPhase-QA.md"
+### Community 781 - "additional_context"
 Cohesion: 0.29
-Nodes (6): Acceptance Criteria, Definition of Done, Delivery Steps, Description, Planned Change, Problem Scenario
-
-### Community 781 - "Production Deployment Checklist"
-Cohesion: 0.33
-Nodes (5): Canonical References, Pre-Deployment, Production Deployment Checklist, Production Promotion, Rollback Triggers
+Nodes (7): description, required, type, additional_context, on, workflow_call, inputs
 
 ### Community 782 - "DEC-2E-002 - Native Zod Schema Conversion for OpenAPI"
 Cohesion: 0.40
@@ -4258,9 +4268,9 @@ Nodes (5): Panel repair workflow, Phalanx OpenObserve Dashboard, Preconditions, 
 Cohesion: 0.29
 Nodes (6): networks, phalanx-cluster, driver, services, volumes, cluster_postgres_data
 
-### Community 793 - "Delivery Pipeline"
-Cohesion: 0.33
-Nodes (6): Delivery Pipeline, Explicit verification and release, Local gates, Optional automation, Production promotion, Routine pushes and pull requests
+### Community 793 - "Idea: public-library networked demo"
+Cohesion: 0.29
+Nodes (7): Goal, Idea: public-library networked demo, Proposed public surface, Proposed topology, Rehearsal safety, Repo work needed before enabling it, Tailscale alternative
 
 ### Community 794 - "Phalanx Duel"
 Cohesion: 0.40
@@ -4294,17 +4304,17 @@ Nodes (7): image, test, container, if, name, runs-on, services
 Cohesion: 0.40
 Nodes (4): Keeping schemas in sync, Public Event Schemas, Schemas, What's included vs excluded
 
-### Community 809 - "Task A1: Bot engine — random strategy (TDD)"
+### Community 809 - "scripts"
 Cohesion: 0.33
-Nodes (6): Step 1: Write failing test, Step 2: Run test to verify failure, Step 3: Implement bot.ts, Step 4: Run test to verify pass, Step 5: Commit, Task A1: Bot engine — random strategy (TDD)
+Nodes (6): scripts, build, dev, test, test:coverage, typecheck
 
 ### Community 810 - "Task 2.1: Export DEFAULT_MATCH_PARAMS from shared"
 Cohesion: 0.33
 Nodes (6): Step 1: Write failing test, Step 2: Run test to verify failure, Step 3: Add the constant to schema.ts, Step 4: Run tests, Step 5: Commit, Task 2.1: Export DEFAULT_MATCH_PARAMS from shared
 
-### Community 811 - "task-106 - Durable-Audit-Trail.md"
-Cohesion: 0.40
-Nodes (4): Acceptance Criteria, Implementation Notes, Key Design Decision, Verification
+### Community 811 - "Task 1.5: Verify complexity and update ESLint ratchet"
+Cohesion: 0.33
+Nodes (6): Step 1: Check complexity, Step 2: Lower ESLint complexity ratchet, Step 3: Run lint, Step 4: Run all tests, Step 5: Commit, Task 1.5: Verify complexity and update ESLint ratchet
 
 ### Community 812 - "task-101 - Fix-Floating-and-Misused-Promises.md"
 Cohesion: 0.50
@@ -4354,17 +4364,17 @@ Nodes (3): Acceptance Criteria, Definition of Done, Description
 Cohesion: 0.50
 Nodes (3): Acceptance Criteria, Description, Final Summary
 
-### Community 824 - "Task A3: Server bot match management (TDD)"
-Cohesion: 0.33
-Nodes (6): Step 1: Write failing test, Step 2: Run to verify failure, Step 4: Run test to verify pass, Step 5: Run all server tests, Step 6: Commit, Task A3: Server bot match management (TDD)
+### Community 824 - "match-types.ts"
+Cohesion: 0.08
+Nodes (23): Step 1: Write failing test, Step 2: Run to verify failure, Step 3: Implement bot support in match.ts, Step 4: Run test to verify pass, Step 5: Run all server tests, Step 6: Commit, Task A3: Server bot match management (TDD), Phalanx Duel — Rule Amendments (+15 more)
 
 ### Community 825 - "task-119 - Implement-Predictive-Simulation-Endpoint-for-Legal-Moves.md"
 Cohesion: 0.50
 Nodes (3): Acceptance Criteria, Description, Final Summary
 
-### Community 826 - "Task 6: Clean up renderer.ts and ratchet ESLint"
+### Community 826 - "AckServerMessage"
 Cohesion: 0.33
-Nodes (6): Step 1: Verify renderer.ts is ~200 LOC, Step 2: Remove unused imports, Step 3: Lower ESLint complexity for client, Step 4: Run lint, typecheck, and full test suite, Step 5: Commit, Task 6: Clean up renderer.ts and ratchet ESLint
+Nodes (6): messageId, name, payload, summary, title, AckServerMessage
 
 ### Community 827 - "task-211 - Remove-debug-Trigger-Test-Error-button-from-production-client.md"
 Cohesion: 0.50
@@ -4462,9 +4472,9 @@ Nodes (3): Acceptance Criteria, Description, Final Summary
 Cohesion: 0.33
 Nodes (6): messageId, name, payload, summary, title, ActionMessage
 
-### Community 851 - "Adoption Phases"
-Cohesion: 0.40
-Nodes (5): Adoption Phases, Phase 0 — Confirm Inventory, Phase 1 — Advisory Gates (no behavior changes), Phase 2 — Hard Gates for Low-Noise Rules, Phase 4 — Runtime / Performance / DB Validation
+### Community 851 - "Task 2.3: Add auto-promote logic for deeper grids"
+Cohesion: 0.33
+Nodes (6): Step 1: Write failing test, Step 2: Run to verify failure, Step 3: Extend advanceBackRow → advanceColumn, Step 4: Run all engine tests, Step 5: Commit, Task 2.3: Add auto-promote logic for deeper grids
 
 ### Community 852 - "task-254 - Player-Profile-Achievements-UI-Badge-Gallery-Social-Proof.md"
 Cohesion: 0.50
@@ -4515,8 +4525,8 @@ Cohesion: 0.50
 Nodes (3): Acceptance Criteria, Description, Final Summary
 
 ### Community 864 - "messages"
-Cohesion: 0.17
-Nodes (12): messageId, name, summary, title, messages, AckServerMessage, PingClientMessage, messageId (+4 more)
+Cohesion: 0.33
+Nodes (6): messages, PingClientMessage, messageId, name, summary, title
 
 ### Community 865 - "task-268 - PHX-GL-006-Cross-Protocol-Performance-Benchmarking.md"
 Cohesion: 0.50
@@ -4554,9 +4564,9 @@ Nodes (3): Acceptance Criteria:, Definition of Done, Description
 Cohesion: 0.50
 Nodes (3): Acceptance Criteria, Description, Final Summary
 
-### Community 874 - "Proposed CI Integration"
-Cohesion: 0.40
-Nodes (5): Proposed CI Integration, `verify:ci`, `verify:full` (~60s), `verify:quick` (~10s), `verify:release`
+### Community 874 - "Task 4.2: Build collapsible advanced options UI"
+Cohesion: 0.33
+Nodes (6): Step 1: Write tests for the advanced options form, Step 2: Build the advanced options section, Step 3: Add matchParams to AppState, Step 4: Run all client tests, Step 5: Commit, Task 4.2: Build collapsible advanced options UI
 
 ### Community 875 - "task-80 - OWASP-Audit-XSS-Prevention.md"
 Cohesion: 0.50
@@ -4894,21 +4904,21 @@ Nodes (6): OpponentDisconnectedMessage, messageId, name, payload, summary, title
 Cohesion: 0.33
 Nodes (5): ADR-032 - Retain ESLint and Prettier over Biome, Consequences, Context, Decision, Rationale
 
-### Community 962 - "Phalanx Local RUM"
-Cohesion: 0.50
-Nodes (4): Configuration, Guardrails, Phalanx Local RUM, Verification
+### Community 962 - "Task 5: Gamertag Assignment Helper (Server)"
+Cohesion: 0.33
+Nodes (6): Step 1: Write the failing tests, Step 2: Run test to verify it fails, Step 3: Write minimal implementation, Step 4: Run test to verify it passes, Step 5: Commit, Task 5: Gamertag Assignment Helper (Server)
 
 ### Community 964 - "OpponentReconnectedMessage"
-Cohesion: 0.25
-Nodes (8): payload, OpponentReconnectedMessage, messageId, name, payload, summary, title, $ref
+Cohesion: 0.33
+Nodes (6): OpponentReconnectedMessage, messageId, name, payload, summary, title
 
 ### Community 965 - "Task 12: Profile Update Endpoint"
 Cohesion: 0.33
 Nodes (6): Step 1: Write the failing tests, Step 2: Run test to verify it fails, Step 3: Implement the endpoint, Step 4: Run tests to verify they pass, Step 5: Commit, Task 12: Profile Update Endpoint
 
-### Community 966 - "AI Collaboration Policy"
-Cohesion: 0.40
-Nodes (5): Accountability, Agent Operating Rules, AI Collaboration Policy, Instruction Hygiene, Review And Verification
+### Community 966 - "Execution Plan"
+Cohesion: 0.33
+Nodes (6): Execution Plan, Phase 1. Canonicalize the playthrough artifact contract, Phase 2. Use shared `DamageMode` instead of redefining it, Phase 3. Rename narration-specific card classification types, Phase 4. Rename executable-local option types for clarity, Phase 5. Add a narrow guardrail against recurrence
 
 ### Community 968 - "verify.sh"
 Cohesion: 0.67
@@ -4974,13 +4984,13 @@ Nodes (6): Acceptance Criteria, Definition of Done, Description, Final Summary, 
 Cohesion: 0.33
 Nodes (6): Content that should be merged, Content that should be relocated into Backlog-managed structure, Content that should stay outside Backlog, Likely deletions needing human review, Safe deletions after execution-task verification, Safe Deletions vs Review-gated Changes
 
-### Community 1052 - "🏗️ Hybrid Development Model"
-Cohesion: 0.50
-Nodes (4): 1. Host-Native Development (Primary), 2. Containerized Automation & Verification, 3. Production Parity, 🏗️ Hybrid Development Model
+### Community 1052 - "3. Deployment Debugging"
+Cohesion: 0.33
+Nodes (6): 3.1 Monitoring Logs, 3.2 Common Startup Errors, 3.3 Interactive Debugging (Fly SSH), 3.4 Database Migration Triage, 3.5 Build Context Issues, 3. Deployment Debugging
 
-### Community 1053 - "[1.6.0] - 2026-11-25"
-Cohesion: 0.50
-Nodes (4): [1.6.0] - 2026-11-25, Added, Changed, Fixed
+### Community 1053 - "Task 3: Content Filter (Server-Side)"
+Cohesion: 0.33
+Nodes (6): Step 1: Write the failing tests, Step 2: Run test to verify it fails, Step 3: Write minimal implementation, Step 4: Run test to verify it passes, Step 5: Commit, Task 3: Content Filter (Server-Side)
 
 ### Community 1054 - "DEC-2E-004 - Centralized Game Rule Schemas"
 Cohesion: 0.50
@@ -4990,33 +5000,33 @@ Nodes (3): Consequences, Context, DEC-2E-004 - Centralized Game Rule Schemas
 Cohesion: 0.33
 Nodes (6): DAG, Execution Order, Wave 1: Correctness (land first), Wave 2: Legibility (parallel, unblocked), Wave 3: Explainability (sequential dependencies), Wave 4: Learning and accessibility
 
-### Community 1056 - "Sequential Execution Plan"
+### Community 1056 - "3.2 Common Procedures"
 Cohesion: 0.33
-Nodes (6): Phase 1. Remove avoidable code suppressions, Phase 2. Narrow unavoidable runtime suppressions, Phase 3. Minimize formatting and markdown suppression breadth, Phase 4. Add auditable suppression guardrails, Phase 5. Document the policy as a standing repo rule, Sequential Execution Plan
+Nodes (6): 3.2 Common Procedures, Active Match Restart Recovery, Database Migration Triage, Deployment Rollback, Secret Exposure Response, Stuck Match Recovery
 
-### Community 1057 - "triage"
-Cohesion: 0.33
-Nodes (6): triage, available_labels, selected_labels, outputs, runs-on, timeout-minutes
+### Community 1057 - "shared/src/calculation-provenance.ts"
+Cohesion: 0.47
+Nodes (5): Calculation Provenance, CalculationVerificationResult, evaluateCalculationStep(), requireArity(), verifyCalculationProvenance()
 
 ### Community 1058 - "contact_links"
 Cohesion: 0.33
 Nodes (5): blank_issues_enabled, contact_links, about, name, url
 
-### Community 1059 - "Phalanx Duel System Features"
-Cohesion: 0.50
-Nodes (4): Delivery surfaces, Phalanx Duel System Features, Tactical play, Trust and replay surfaces
-
-### Community 1060 - "task-248.03 - Phase-1C-—-Create-public-match-UI-option.md"
+### Community 1059 - "format-combat-proof.ts"
 Cohesion: 0.40
-Nodes (4): Acceptance Criteria, Definition of Done, Description, Key files
+Nodes (4): formatCombatProofTrace(), formatOp(), ProofFormat, CalculationStep
+
+### Community 1060 - "task-174 - Add-Skip-Reinforcement-button-to-ReinforcementPhase.md"
+Cohesion: 0.40
+Nodes (4): Acceptance Criteria, Definition of Done, Description, Final Summary
 
 ### Community 1061 - "task-78 - OWASP-Audit-Authorization-Access-Control.md"
 Cohesion: 0.40
 Nodes (4): Acceptance Criteria, Definition of Done, Description, Implementation Notes
 
-### Community 1062 - "task-374 - Alpha-distribution-duel-cli-go-installable-tagged-GitHub-release.md"
+### Community 1062 - "processMatchAchievements"
 Cohesion: 0.40
-Nodes (4): Acceptance Criteria, Comments, Definition of Done, Description
+Nodes (4): Acceptance Criteria, Description, Final Summary, processMatchAchievements()
 
 ### Community 1063 - "DEC-2E-001 - Authoritative View Model Projection"
 Cohesion: 0.40
@@ -5026,9 +5036,13 @@ Nodes (4): Consequences, Context, DEC-2E-001 - Authoritative View Model Projecti
 Cohesion: 0.40
 Nodes (4): interface, default_prompt, display_name, short_description
 
-### Community 1065 - "Section 4: AI Bot (P3-001)"
-Cohesion: 0.40
-Nodes (5): Architecture, BotConfig, Section 4: AI Bot (P3-001), Server integration (`server/src/match.ts`), Strategies
+### Community 1065 - "Task 8: Update WebSocket Auth & Match Identity"
+Cohesion: 0.33
+Nodes (6): Step 1: Update match.ts PlayerConnection, Step 2: Update app.ts authenticate handler, Step 3: Update createMatch and joinMatch callers, Step 4: Run the full test suite, Step 5: Commit, Task 8: Update WebSocket Auth & Match Identity
+
+### Community 1067 - "Phase 1: Email-Optional Signup + Single-Use Recovery Codes"
+Cohesion: 0.50
+Nodes (4): 1.1 Schema (`server/src/db/schema.ts`), 1.2 API (`server/src/routes/auth.ts`), 1.3 Client (`client/src/components/AuthPanel.tsx`), Phase 1: Email-Optional Signup + Single-Use Recovery Codes
 
 ### Community 1091 - "outputs"
 Cohesion: 0.40
@@ -5094,97 +5108,113 @@ Nodes (7): 2026-02-24 — DeploymentPhase config propagation fix, Retrospectives
 Cohesion: 0.50
 Nodes (4): startedAt, format, pattern, type
 
-### Community 1150 - "task-345.11 - Contain-Production-OTel-Failure-Without-Affecting-Gameplay.md"
-Cohesion: 0.20
-Nodes (9): Acceptance Criteria, Definition of Done, Description, Final Summary, Implementation Notes, Implementation Plan, isOtelSdkDisabled(), OtelEnvironment (+1 more)
+### Community 1137 - "Phase 3: Self-Contained QR Device Flow (Xbox, Consoles & `duel-cli`)"
+Cohesion: 0.50
+Nodes (4): 3.1 Schema (`server/src/db/schema.ts`), 3.2 API (`server/src/routes/auth.ts`), 3.3 Client Flow, Phase 3: Self-Contained QR Device Flow (Xbox, Consoles & `duel-cli`)
+
+### Community 1138 - "mailer.ts"
+Cohesion: 0.18
+Nodes (7): Email Configuration, MAIL_FROM, POSTMARK_SERVER_TOKEN, SUPPORT_EMAIL, EmailProvider, LogProvider, PostmarkEmailProvider
+
+### Community 1139 - "DEC-2A-004 - Backlog-integrated documentation governance"
+Cohesion: 0.40
+Nodes (4): Consequences, Context, DEC-2A-004 - Backlog-integrated documentation governance, Decision
+
+### Community 1140 - "task-191 - Fix-simulate-ui.ts-selectors-broken-by-UI-phase-label-rework.md"
+Cohesion: 0.50
+Nodes (3): Acceptance Criteria, Description, Final Summary
+
+### Community 1141 - "Task 4: Database Schema Migration"
+Cohesion: 0.50
+Nodes (4): Step 1: Update the schema, Step 2: Run typecheck to verify schema compiles, Step 3: Commit, Task 4: Database Schema Migration
+
+### Community 1150 - "9. Troubleshooting & Incident Response"
+Cohesion: 0.40
+Nodes (5): 9. Troubleshooting & Incident Response, Issue 1: "Players can connect to Wi-Fi but cannot open the game URL", Issue 2: Live Probe says `REFUSED (Local)` in `phx-tournament-ports`, Issue 3: Live Probe says `FW DROP (Host)`, Issue 4: "DNS Mismatch / UNRESOLVED"
+
+### Community 1154 - "Adoption Phases"
+Cohesion: 0.40
+Nodes (5): Adoption Phases, Phase 0 — Confirm Inventory, Phase 1 — Advisory Gates (no behavior changes), Phase 2 — Hard Gates for Low-Noise Rules, Phase 4 — Runtime / Performance / DB Validation
+
+### Community 1155 - "Proposed CI Integration"
+Cohesion: 0.40
+Nodes (5): Proposed CI Integration, `verify:ci`, `verify:full` (~60s), `verify:quick` (~10s), `verify:release`
+
+### Community 1157 - "Client Build Variables"
+Cohesion: 0.50
+Nodes (4): Client Build Variables, VITE_AB_LOBBY_PREACT_PERCENT, VITE_PHX_RUM_TOKEN, VITE_PREACT_LOBBY
 
 ### Community 1164 - "gemini-review.yml"
 Cohesion: 0.12
 Nodes (16): description, required, type, concurrency, cancel-in-progress, group, defaults, run (+8 more)
 
-### Community 1187 - "Section 2: Dynamic Grid Rendering"
+### Community 1178 - "Deployment Examples"
+Cohesion: 0.50
+Nodes (4): Deployment Examples, Docker Compose, Fly.io, Local Development
+
+### Community 1179 - "AI Collaboration Policy"
 Cohesion: 0.40
-Nodes (5): Client changes, Goal, Section 2: Dynamic Grid Rendering, Shared changes, What doesn't change
+Nodes (5): Accountability, Agent Operating Rules, AI Collaboration Policy, Instruction Hygiene, Review And Verification
 
-### Community 1188 - "Deployment A: Play vs AI Bot (random strategy)"
-Cohesion: 0.40
-Nodes (5): Deployment A: Play vs AI Bot (random strategy), Step 1: Add exports, Step 2: Verify build, Step 3: Commit, Task A2: Export bot from engine index
-
-### Community 1189 - "Task A4: Bot auto-turn scheduling (TDD)"
-Cohesion: 0.40
-Nodes (5): Step 1: Write failing test, Step 2: Implement scheduleBotTurn, Step 3: Run tests, Step 4: Commit, Task A4: Bot auto-turn scheduling (TDD)
-
-### Community 1190 - "Task B2: Client sends matchParams via advanced options UI (TDD)"
-Cohesion: 0.40
-Nodes (5): Step 1: Write failing test, Step 2: Implement advanced options UI, Step 3: Run all tests, Step 4: Commit, Task B2: Client sends matchParams via advanced options UI (TDD)
-
-### Community 1191 - "Task 8: Update WebSocket Auth & Match Identity"
-Cohesion: 0.40
-Nodes (5): Step 1: Update match.ts PlayerConnection, Step 3: Update createMatch and joinMatch callers, Step 4: Run the full test suite, Step 5: Commit, Task 8: Update WebSocket Auth & Match Identity
-
-### Community 1192 - "Phalanx Duel — Rule Amendments"
-Cohesion: 0.40
-Nodes (4): Phalanx Duel — Rule Amendments, RA-001: Wire-Format Terminology — Graveyard vs `discardPile`, RA-002: `SCHEMA_VERSION` vs `specVersion` Semantics, RA-003: Match Parameter Override Contract
-
-### Community 1193 - "task-267 - PHX-GL-010-Real-Time-Shadow-Protocol-Parity-Detection.md"
+### Community 1188 - "🏗️ Hybrid Development Model"
 Cohesion: 0.50
-Nodes (3): Acceptance Criteria, Description, Final Summary
+Nodes (4): 1. Host-Native Development (Primary), 2. Containerized Automation & Verification, 3. Production Parity, 🏗️ Hybrid Development Model
 
-### Community 1194 - "Task 4: Add coverage threshold enforcement"
+### Community 1189 - "[1.6.0] - 2026-11-25"
 Cohesion: 0.50
-Nodes (4): Step 1: Add coverage config, Step 2: Run coverage to verify threshold passes, Step 3: Commit, Task 4: Add coverage threshold enforcement
+Nodes (4): [1.6.0] - 2026-11-25, Added, Changed, Fixed
 
-### Community 1195 - "Task 5: Update TODO.md and run full suite"
+### Community 1190 - "2. Standard Deployment"
 Cohesion: 0.50
-Nodes (4): Step 1: Update P1-002 status, Step 2: Run the full test suite from root, Step 3: Commit, Task 5: Update TODO.md and run full suite
+Nodes (4): 2.1 Pre-Deployment, 2.2 Production Promotion, 2.3 Active-Match Deployment Semantics, 2. Standard Deployment
 
-### Community 1197 - "Task 1: Test `cards.ts` — pure functions"
+### Community 1192 - "4. Venue Network & DNS Setup (At the Venue)"
 Cohesion: 0.50
-Nodes (4): Step 1: Write the test file, Step 2: Run tests to verify they pass, Step 3: Commit, Task 1: Test `cards.ts` — pure functions
+Nodes (4): 4. Venue Network & DNS Setup (At the Venue), Step 4.1: Connect to Venue Network and Determine LAN IP, Step 4.2: Test for Venue Wi-Fi Client Isolation (CRITICAL), Step 4.3: Configure DNS A-Records
 
-### Community 1198 - "Task 3: Test `connection.ts` — WebSocket wrapper"
+### Community 1193 - "7. Command Center: Dual-Screen Live Monitoring"
 Cohesion: 0.50
-Nodes (4): Step 1: Write the test file, Step 2: Run tests to verify they pass, Step 3: Commit, Task 3: Test `connection.ts` — WebSocket wrapper
+Nodes (4): 7. Command Center: Dual-Screen Live Monitoring, Menu Bar: SwiftBar Integration, Terminal 1: Network & Infrastructure (`phx-tournament-top`), Terminal 2: Game Runtime & Combat Analytics (`phx-top`)
 
-### Community 1240 - "Section 3: Server Defaults Endpoint + Advanced Match Screen"
+### Community 1194 - "Phalanx Duel System Features"
 Cohesion: 0.50
-Nodes (4): Client: Advanced Match Creation, Section 3: Server Defaults Endpoint + Advanced Match Screen, Server: Extended createMatch message, Server: `GET /api/defaults`
+Nodes (4): Delivery surfaces, Phalanx Duel System Features, Tactical play, Trust and replay surfaces
 
-### Community 1701 - "app.ts"
-Cohesion: 0.04
-Nodes (30): Problem, Acceptance Criteria, Description, Expected behavior, Final Summary, Implementation notes, Implementation Notes, Implementation Plan (+22 more)
-
-### Community 1736 - "[1.3.0] - 2026-05-08"
+### Community 1195 - "Phalanx Duel Infrastructure & Deployment Topology"
 Cohesion: 0.50
-Nodes (4): [1.3.0] - 2026-05-08, Added, Changed, Fixed
+Nodes (4): Overview, Phalanx Duel Infrastructure & Deployment Topology, Subsystems & Ports Reference, Topology Diagram
 
-### Community 1787 - "3. Reliability & Recovery Use Cases"
-Cohesion: 0.50
-Nodes (4): 3.1 Point-in-Time Recovery, 3.2 Dispute Resolution, 3.3 Performance Monitoring, 3. Reliability & Recovery Use Cases
+### Community 1240 - "5. Scaling & Resource Management"
+Cohesion: 0.67
+Nodes (3): 5.1 Manual Scaling, 5.2 Match Cleanup, 5. Scaling & Resource Management
+
+### Community 1701 - "PostgresLedgerStore"
+Cohesion: 0.05
+Nodes (29): Acceptance Criteria, Definition of Done, Description, Evidence, Expected behavior, Problem, Acceptance Criteria, Description (+21 more)
 
 ### Community 1842 - "Record Phalanx Duel tutorials"
 Cohesion: 0.33
 Nodes (5): Capture and edit, Distribution, Outputs and Shorts review, Record Phalanx Duel tutorials, What went wrong in the first batch
 
 ## Knowledge Gaps
-- **19 isolated node(s):** `COREPACK_ENABLE_DOWNLOAD_PROMPT`, `AGENT_TOKEN`, `ESLINT_SKIP_PROJECT_SERVICE`, `github.com/phalanxduel/phalanxduel/clients/go/duel-cli`, `AGENT_TOKEN` (+14 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 8553 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **843 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **21 isolated node(s):** `RFC-8032`, `RFC-6234`, `COREPACK_ENABLE_DOWNLOAD_PROMPT`, `OTELCOL_INTAKE_OTLP_GRPC_ENDPOINT`, `OTELCOL_INTAKE_OTLP_HTTP_ENDPOINT` (+16 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 8589 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **839 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `scripts` connect `scripts` to `package.json`?**
-  _High betweenness centrality (0.018) - this node is a cross-community bridge._
+  _High betweenness centrality (0.029) - this node is a cross-community bridge._
 - **Are the 11 inferred relationships involving `applyAction()` (e.g. with `Acceptance Criteria` and `Key files`) actually correct?**
   _`applyAction()` has 11 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `COREPACK_ENABLE_DOWNLOAD_PROMPT`, `AGENT_TOKEN`, `ESLINT_SKIP_PROJECT_SERVICE` to the rest of the system?**
-  _19 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **What connects `RFC-8032`, `RFC-6234`, `COREPACK_ENABLE_DOWNLOAD_PROMPT` to the rest of the system?**
+  _21 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `scripts` be split into smaller, more focused modules?**
   _Cohesion score 0.011049723756906077 - nodes in this community are weakly interconnected._
-- **Why does `MatchInstance` connect `match.ts` to `traceDbQuery`, `matchmaking.ts`, `db/schema.ts`, `registerAuthRoutes`, `MatchActor`, `server/src/cosmetics.ts`, `src/routes/matches.ts`, `deriveEventsFromEntry`, `GameState`, `getValidActions`, `applyAction`, `Task 1: Add `bot_strategy` Column to Matches Schema`, `state-machine.test.ts`, `MatchEventLog`?**
-  _High betweenness centrality (0.015) - this node is a cross-community bridge._
+- **Why does `messages` connect `messages` to `GameViewModelMessage`, `JoinMatchMessage`, `RejoinMatchMessage`, `SpectatorJoinedMessage`, `WatchMatchMessage`, `asyncapi.yaml`, `JoinQueueMessage`, `LeaveQueueMessage`, `MatchCreatedMessage`, `MatchErrorMessage`, `AckServerMessage`, `MatchJoinedMessage`, `OpponentDisconnectedMessage`, `OpponentReconnectedMessage`, `PingServerMessage`, `PongClientMessage`, `PongServerMessage`, `QueueJoinedMessage`, `ActionErrorMessage`, `QueueLeftMessage`, `ActionMessage`, `QueueMatchFoundMessage`, `$ref`, `AuthenticatedMessage`, `AuthenticateMessage`, `AuthErrorMessage`, `CreateMatchMessage`, `ForceReloadMessage`, `GameStateMessage`?**
+  _High betweenness centrality (0.018) - this node is a cross-community bridge._
 - **Are the 14 inferred relationships involving `createInitialState()` (e.g. with `Evidence` and `Fix`) actually correct?**
   _`createInitialState()` has 14 INFERRED edges - model-reasoned connections that need verification._
 - **Should `types.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.024161073825503355 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.02834354080615297 - nodes in this community are weakly interconnected._
