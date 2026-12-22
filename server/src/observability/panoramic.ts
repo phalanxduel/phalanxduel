@@ -1,7 +1,15 @@
-import { randomUUID } from 'node:crypto';
 import { appendFile, mkdir } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { trace } from '@opentelemetry/api';
+import {
+  buildEvent,
+  createPairId,
+  extractOtelContext,
+  resolveSinkPath,
+  safeLabel as pvlSafeLabel,
+  type PanoramicBoundaryRole,
+  type PanoramicEventV1,
+} from '@panoramic-view/core';
 import type { PhalanxEvent, TransactionLogEntry } from '@phalanxduel/shared';
 
 export type PanoramicStatus = 'up' | 'down';
@@ -105,10 +113,7 @@ let writeQueue = Promise.resolve();
 let directoryReady: Promise<void> | undefined;
 
 function enabledPath(): string | undefined {
-  const appEnv =
-    process.env.APP_ENV ?? (process.env.NODE_ENV === 'production' ? 'production' : 'local');
-  if (appEnv !== 'local' && process.env.NODE_ENV !== 'development') return undefined;
-  return process.env.ZDOTS_APP_LOG?.trim() || undefined;
+  return resolveSinkPath(process.env);
 }
 
 function traceIdForMatch(matchId: string): string {
@@ -121,11 +126,57 @@ function spanIdForSequence(sequenceNumber: number): string {
 }
 
 function safeLabel(value: string): string {
-  return value.replace(/[\r\n]+/g, ' ').slice(0, 120);
+  return pvlSafeLabel(value, 120);
 }
 
 export function createPanoramicPairId(prefix: string): string {
-  return `${prefix}-${randomUUID().replace(/-/g, '').slice(0, 12)}`;
+  return createPairId(prefix);
+}
+
+/** Convert a Phalanx Duel PanoramicRecord into the canonical panoramic.event.v1 envelope. */
+export function toPanoramicEventV1(record: PanoramicRecord): PanoramicEventV1 {
+  const roleMap: Record<PanoramicRole, PanoramicBoundaryRole> = {
+    ingress: 'ingress',
+    egress: 'egress',
+    exception: 'error',
+    checkpoint: 'checkpoint',
+  };
+  return buildEvent({
+    observed_at: record.timestamp,
+    journey_id: record.match_id,
+    run_id: record.qa_run_id ?? record.ws_session_id ?? record.span_id,
+    correlation_id: record.ws_session_id ?? record.trace_id,
+    workflow_id: record.workflow_id ?? 'combat.resolution',
+    flow_id: `${record.workflow_id ?? 'combat.resolution'}.v1`,
+    cohort: record.qa_run_id ? 'control' : 'operational',
+    fixture_key: record.qa_run_id ?? null,
+    checkpoint_id: record.node_id ?? record.kind,
+    stage: record.lane,
+    component: record.source,
+    outcome: record.status === 'down' ? 'failed' : 'ok',
+    error_code: record.error_code ?? null,
+    boundary: record.role
+      ? {
+          pair_id: record.pair_id ?? null,
+          role: roleMap[record.role],
+        }
+      : null,
+    timing: { duration_ms: record.duration_ms },
+    service: {
+      name: record.service_name,
+      namespace: record.service_namespace,
+      environment: record.deployment_environment,
+    },
+    otel:
+      record.otel_trace_id && record.otel_span_id
+        ? { trace_id: record.otel_trace_id, span_id: record.otel_span_id }
+        : null,
+    extensions: {
+      match_id: record.match_id,
+      ...(record.sequence_number !== undefined ? { sequence_number: record.sequence_number } : {}),
+      ...(record.turn_hash ? { turn_hash: record.turn_hash } : {}),
+    },
+  });
 }
 
 function nonEmpty(value: string | undefined): string | undefined {
@@ -321,9 +372,9 @@ export function startPanoramicAuthPair(opts: {
 }): PanoramicAuthPairHandle {
   const pairId = createPanoramicPairId(opts.prefix);
   const startedAt = performance.now();
-  const activeCtx = trace.getActiveSpan()?.spanContext();
-  const otelTraceId = activeCtx?.traceId;
-  const otelSpanId = activeCtx?.spanId;
+  const otelCtx = extractOtelContext(trace.getActiveSpan());
+  const otelTraceId = otelCtx?.trace_id ?? undefined;
+  const otelSpanId = otelCtx?.span_id ?? undefined;
 
   emitPanoramicRecords([
     buildPanoramicProcessRecord({
@@ -401,6 +452,14 @@ export function challengePairId(challengeId: string): string {
   return `chl-${challengeId.replace(/-/g, '').slice(0, 12)}`;
 }
 
+function activeOtelIds(): { otelTraceId?: string; otelSpanId?: string } {
+  const otelCtx = extractOtelContext(trace.getActiveSpan());
+  return {
+    otelTraceId: otelCtx?.trace_id ?? undefined,
+    otelSpanId: otelCtx?.span_id ?? undefined,
+  };
+}
+
 export function emitPanoramicAsyncAuthIngress(opts: {
   workflowId: PanoramicAuthWorkflowId;
   pairId: string;
@@ -410,7 +469,7 @@ export function emitPanoramicAsyncAuthIngress(opts: {
   label: string;
   source: string;
 }): void {
-  const activeCtx = trace.getActiveSpan()?.spanContext();
+  const { otelTraceId, otelSpanId } = activeOtelIds();
   emitPanoramicRecords([
     buildPanoramicProcessRecord({
       workflowId: opts.workflowId,
@@ -424,8 +483,8 @@ export function emitPanoramicAsyncAuthIngress(opts: {
       label: opts.label,
       source: opts.source,
       matchId: 'auth',
-      otelTraceId: activeCtx?.traceId,
-      otelSpanId: activeCtx?.spanId,
+      otelTraceId,
+      otelSpanId,
     }),
   ]);
 }
@@ -440,7 +499,7 @@ export function emitPanoramicAsyncAuthEgress(opts: {
   source: string;
   durationMs?: number;
 }): void {
-  const activeCtx = trace.getActiveSpan()?.spanContext();
+  const { otelTraceId, otelSpanId } = activeOtelIds();
   emitPanoramicRecords([
     buildPanoramicProcessRecord({
       workflowId: opts.workflowId,
@@ -454,8 +513,8 @@ export function emitPanoramicAsyncAuthEgress(opts: {
       label: opts.label,
       source: opts.source,
       matchId: 'auth',
-      otelTraceId: activeCtx?.traceId,
-      otelSpanId: activeCtx?.spanId,
+      otelTraceId,
+      otelSpanId,
       durationMs: opts.durationMs,
     }),
   ]);
@@ -472,7 +531,7 @@ export function emitPanoramicAsyncAuthException(opts: {
   source: string;
   durationMs?: number;
 }): void {
-  const activeCtx = trace.getActiveSpan()?.spanContext();
+  const { otelTraceId, otelSpanId } = activeOtelIds();
   emitPanoramicRecords([
     buildPanoramicProcessRecord({
       workflowId: opts.workflowId,
@@ -488,8 +547,8 @@ export function emitPanoramicAsyncAuthException(opts: {
       label: opts.label,
       source: opts.source,
       matchId: 'auth',
-      otelTraceId: activeCtx?.traceId,
-      otelSpanId: activeCtx?.spanId,
+      otelTraceId,
+      otelSpanId,
       durationMs: opts.durationMs,
     }),
   ]);

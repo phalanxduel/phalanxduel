@@ -6,6 +6,7 @@ import {
   buildPanoramicTurnRecords,
   challengePairId,
   createPanoramicPairId,
+  toPanoramicEventV1,
 } from '../src/observability/panoramic.js';
 import { verifyReplayBundlesIntegrity } from '../src/routes/auth-keys.js';
 
@@ -205,5 +206,26 @@ describe('PVL Panoramic View records', () => {
         },
       ]),
     ).toEqual({ ok: false, matchId: 'lan-tampered' });
+  });
+
+  it('converts Phalanx PanoramicRecord into valid panoramic.event.v1', () => {
+    const rec = buildPanoramicProcessRecord({
+      workflowId: 'turn.action',
+      pairId: 'act-1234567890ab',
+      role: 'exception',
+      nodeId: 'err.action_rejected',
+      errorCode: 'NOT_TURN',
+      lane: 'state-machine',
+      kind: 'action.rejected',
+      label: 'attack rejected',
+      source: 'server/src/match-actor.ts',
+      matchId,
+      qaRunId: 'qa-run-1',
+    });
+    const ev = toPanoramicEventV1(rec);
+    expect(ev.schema_version).toBe('panoramic.event.v1');
+    expect(ev.journey_id).toBe(matchId);
+    expect(ev.cohort).toBe('control');
+    expect(ev.boundary?.role).toBe('error');
   });
 });

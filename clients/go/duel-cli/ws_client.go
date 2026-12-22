@@ -1,14 +1,18 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"math/rand"
 	"net/http"
+	"os"
 	"sync"
 	"time"
 
+	"github.com/Panoramic-View-Labs/panoramic-go/pkg/panoramic"
+	"github.com/Panoramic-View-Labs/panoramic-go/semconv"
 	"github.com/gorilla/websocket"
 )
 
@@ -254,11 +258,67 @@ func (c *wsClient) keepRunning() bool {
 	return c.shouldReconnect
 }
 
+func (c *wsClient) panoramicCarrier() panoramic.Carrier {
+	carrier := panoramic.CarrierFromEnv(os.Getenv)
+	if carrier.JourneyID == "" {
+		c.mu.Lock()
+		matchID := c.session.MatchID
+		c.mu.Unlock()
+		if matchID != "" {
+			carrier.JourneyID = matchID
+		} else {
+			carrier.JourneyID = "duel-cli-session"
+		}
+	}
+	if carrier.RunID == "" {
+		carrier.RunID = panoramic.NewUUIDv7(time.Now())
+	}
+	if carrier.WorkflowID == "" {
+		carrier.WorkflowID = "ws.session"
+	}
+	if carrier.FlowID == "" {
+		carrier.FlowID = "phalanx-duel-cli.v1"
+	}
+	if carrier.Cohort == "" {
+		carrier.Cohort = semconv.PanoramicCohortOperational
+	}
+	return carrier
+}
+
+func (c *wsClient) emitPanoramicEvent(checkpointID, outcome string, errCode string) {
+	ctx := panoramic.WithCarrier(context.Background(), c.panoramicCarrier())
+	sink := panoramic.SinkFromEnv(os.Getenv)
+	ev := panoramic.Event{
+		CheckpointID: checkpointID,
+		Stage:        panoramic.StrPtr("ws-transport"),
+		Component:    panoramic.StrPtr("duel-cli"),
+		Surface:      panoramic.StrPtr("ws"),
+		Outcome:      outcome,
+		ErrorCode:    panoramic.StrPtr(errCode),
+		Boundary: &panoramic.Boundary{
+			Role: semconv.PanoramicBoundaryRoleCheckpoint,
+			URI:  panoramic.StrPtr(c.url),
+		},
+		Service: panoramic.Service{
+			Name:        "duel-cli",
+			Namespace:   panoramic.StrPtr("phalanxduel"),
+			Environment: panoramic.StrPtr("local"),
+		},
+	}
+	if errCode != "" {
+		ev.Boundary.Role = semconv.PanoramicBoundaryRoleError
+	}
+	_ = sink.Emit(ctx, ev)
+}
+
 func (c *wsClient) dial() (*websocket.Conn, error) {
-	conn, _, err := websocket.DefaultDialer.Dial(c.url, http.Header{
+	headers := http.Header{
 		"Origin": []string{c.origin},
-	})
+	}
+	panoramic.InjectHTTPHeaders(c.panoramicCarrier(), headers)
+	conn, _, err := websocket.DefaultDialer.Dial(c.url, headers)
 	if err != nil {
+		c.emitPanoramicEvent("ws.dial", "failed", "WS_DIAL_FAILED")
 		return nil, err
 	}
 	return conn, nil
@@ -270,6 +330,7 @@ func (c *wsClient) handleOpen(conn *websocket.Conn) {
 	c.lastServerMessage = time.Now()
 	c.reconnectDelay = c.config.InitialReconnect
 	c.mu.Unlock()
+	c.emitPanoramicEvent("ws.open", "ok", "")
 
 	conn.SetPongHandler(func(appData string) error {
 		c.noteServerActivity()

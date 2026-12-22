@@ -1,3 +1,5 @@
+github.com/Panoramic-View-Labs/panoramic-go v0.0.0-20261222181349-4f59f53e3c8e h1:xWtkwUFdV2WDC1biKGfQaPmTmC0fE+772TUQjBRIBqI=
+github.com/Panoramic-View-Labs/panoramic-go v0.0.0-20261222181349-4f59f53e3c8e/go.mod h1:hIFJD9P4/fyWZJTVoatQn+uonyz4pbnmABJjmgM5FAA=
 github.com/gorilla/websocket v1.5.3 h1:saDtZ6Pbx/0u+bgYQ3q96pZgCzfhKXGPqt7kZ72aNNg=
 github.com/gorilla/websocket v1.5.3/go.mod h1:YR8l580nyteQvAITg2hZ9XVh4b55+EU/adAjf1fMHhE=
 github.com/kr/pretty v0.2.1 h1:Fmg33tUaq4/8ym9TJN1x7sLJnHVwhP33CNkpYV/7rwI=

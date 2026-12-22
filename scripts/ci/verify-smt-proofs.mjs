@@ -11,7 +11,30 @@ const execFileAsync = promisify(execFile);
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SMT_FILE = path.join(ROOT_DIR, 'docs/formal/phalanx_duel_proofs.smt2');
 
+async function tryPanoramicCLI() {
+  try {
+    const { stdout } = await execFileAsync(
+      'panoramic',
+      ['verify', 'z3', '--root', ROOT_DIR, '--dir', path.dirname(SMT_FILE)],
+      { cwd: ROOT_DIR },
+    );
+    const cert = JSON.parse(stdout);
+    console.log(
+      `Panoramic Z3 verification passed: ${cert.proved_count}/${cert.total_count} formal theorems proved (${cert.z3_version}).`,
+    );
+    return true;
+  } catch (err) {
+    if (err && err.code === 'ENOENT') {
+      return false;
+    }
+    throw err;
+  }
+}
+
 async function main() {
+  if (await tryPanoramicCLI()) {
+    return;
+  }
   const { stdout } = await execFileAsync('z3', [SMT_FILE], { cwd: ROOT_DIR });
   const lines = stdout
     .split(/\r?\n/)
