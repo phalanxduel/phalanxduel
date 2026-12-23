@@ -43,7 +43,7 @@
     "@opentelemetry/sdk-node": "^0.218.0",
     "@opentelemetry/sdk-trace-node": "^2.7.1",
     "@opentelemetry/semantic-conventions": "^1.40.0",
-    "@panoramicviewlabs/core": "github:panoramicviewlabs/panoramic-ts#f88cf696af8ec815d35746dc6b35f5c23325a85b",
+    "@panoramicviewlabs/core": "github:panoramicviewlabs/panoramic-ts#v0.1.0",
     "@phalanxduel/engine": "workspace:*",
     "@phalanxduel/shared": "workspace:*",
     "bcryptjs": "^3.0.3",

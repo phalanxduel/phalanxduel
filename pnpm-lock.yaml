@@ -516,8 +516,8 @@ importers:
         specifier: ^1.40.0
         version: 1.40.0
       '@panoramicviewlabs/core':
-        specifier: github:panoramicviewlabs/panoramic-ts#f88cf696af8ec815d35746dc6b35f5c23325a85b
-        version: https://codeload.github.com/panoramicviewlabs/panoramic-ts/tar.gz/f88cf696af8ec815d35746dc6b35f5c23325a85b
+        specifier: github:panoramicviewlabs/panoramic-ts#v0.1.0
+        version: https://codeload.github.com/panoramicviewlabs/panoramic-ts/tar.gz/314f298433c2e2d1644fb6df584202841ac16b8e
       '@phalanxduel/engine':
         specifier: workspace:*
         version: link:../engine
@@ -2559,8 +2559,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@panoramicviewlabs/core@https://codeload.github.com/panoramicviewlabs/panoramic-ts/tar.gz/f88cf696af8ec815d35746dc6b35f5c23325a85b':
-    resolution: {tarball: https://codeload.github.com/panoramicviewlabs/panoramic-ts/tar.gz/f88cf696af8ec815d35746dc6b35f5c23325a85b}
+  '@panoramicviewlabs/core@https://codeload.github.com/panoramicviewlabs/panoramic-ts/tar.gz/314f298433c2e2d1644fb6df584202841ac16b8e':
+    resolution: {tarball: https://codeload.github.com/panoramicviewlabs/panoramic-ts/tar.gz/314f298433c2e2d1644fb6df584202841ac16b8e}
     version: 0.1.0
     engines: {node: '>=22.0.0'}
 
@@ -8906,7 +8906,7 @@ snapshots:
   '@oxc-resolver/binding-win32-x64-msvc@11.20.0':
     optional: true
 
-  '@panoramicviewlabs/core@https://codeload.github.com/panoramicviewlabs/panoramic-ts/tar.gz/f88cf696af8ec815d35746dc6b35f5c23325a85b': {}
+  '@panoramicviewlabs/core@https://codeload.github.com/panoramicviewlabs/panoramic-ts/tar.gz/314f298433c2e2d1644fb6df584202841ac16b8e': {}
 
   '@paralleldrive/cuid2@2.3.1':
     dependencies:
