@@ -228,4 +228,41 @@ describe('PVL Panoramic View records', () => {
     expect(ev.cohort).toBe('control');
     expect(ev.boundary?.role).toBe('error');
   });
+
+  it('preserves turn payloads and bot decision telemetry across panoramic.event.v1', () => {
+    const deployRecords = buildPanoramicTurnRecords(
+      matchId,
+      entry,
+      [
+        {
+          id: 'ev-deploy',
+          type: 'functional_update',
+          name: 'game.deploy',
+          timestamp: entry.timestamp,
+          payload: { gridIndex: 2, phaseAfter: 'AttackPhase' },
+          status: 'ok',
+        } as PhalanxEvent,
+      ],
+      'qa-example-20260905',
+    );
+    expect(deployRecords[0]?.payload).toEqual({ gridIndex: 2, phaseAfter: 'AttackPhase' });
+    const botRec = buildPanoramicProcessRecord({
+      workflowId: 'turn.action',
+      pairId: 'bot-abc123def456',
+      role: 'checkpoint',
+      nodeId: 'bot.decision',
+      lane: 'bot-evaluator',
+      kind: 'bot.decision',
+      label: 'bot(mcts) selected attack',
+      source: 'engine/src/bot.ts:computeBotAction',
+      matchId,
+      playerIndex: 1,
+      payload: { strategy: 'mcts', mctsIterations: 500, turnNumber: 3 },
+    });
+    const botEv = toPanoramicEventV1(botRec);
+    expect(botEv.extensions).toMatchObject({
+      match_id: matchId,
+      payload: { strategy: 'mcts', mctsIterations: 500, turnNumber: 3 },
+    });
+  });
 });

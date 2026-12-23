@@ -75,6 +75,7 @@ export interface PanoramicRecord {
   phase_trace_digest?: string;
   msg_id?: string | null;
   player_index?: number;
+  payload?: Record<string, unknown>;
 }
 
 export interface PanoramicProcessInput {
@@ -107,6 +108,7 @@ export interface PanoramicProcessInput {
   msgId?: string | null;
   playerIndex?: number;
   timestamp?: string;
+  payload?: Record<string, unknown>;
 }
 
 let writeQueue = Promise.resolve();
@@ -175,6 +177,7 @@ export function toPanoramicEventV1(record: PanoramicRecord): PanoramicEventV1 {
       match_id: record.match_id,
       ...(record.sequence_number !== undefined ? { sequence_number: record.sequence_number } : {}),
       ...(record.turn_hash ? { turn_hash: record.turn_hash } : {}),
+      ...(record.payload ? { payload: record.payload } : {}),
     },
   });
 }
@@ -205,6 +208,7 @@ function optionalProcessFields(input: PanoramicProcessInput): Partial<PanoramicR
     ['phase_trace_digest', input.phaseTraceDigest],
     ['msg_id', input.msgId],
     ['player_index', input.playerIndex],
+    ['payload', input.payload],
   ];
   for (const [key, value] of entries) {
     if (value !== undefined) {
@@ -305,6 +309,9 @@ export function buildPanoramicTurnRecords(
     kind: safeLabel(event.name),
     label: safeLabel(event.name),
     source: 'engine/src/events.ts',
+    ...(event.payload && Object.keys(event.payload).length > 0
+      ? { payload: event.payload as Record<string, unknown> }
+      : {}),
   }));
 }
 

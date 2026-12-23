@@ -606,10 +606,37 @@ export class MatchActor {
       if (!this._botConfig) return;
 
       const turnSeed = this._botConfig.seed + this._state.turnNumber;
+      const decisionStarted = performance.now();
       const action = computeBotAction(this._state, botIdx, {
         ...this._botConfig,
         seed: turnSeed,
       });
+
+      emitPanoramicRecords([
+        buildPanoramicProcessRecord({
+          workflowId: 'turn.action',
+          pairId: createPanoramicPairId('bot'),
+          role: 'checkpoint',
+          nodeId: 'bot.decision',
+          lane: 'bot-evaluator',
+          kind: 'bot.decision',
+          label: `bot(${this._botConfig.strategy}) selected ${action.type}`,
+          source: 'engine/src/bot.ts:computeBotAction',
+          matchId: this.matchId,
+          qaRunId: this._qaRunId,
+          durationMs: performance.now() - decisionStarted,
+          actionType: action.type,
+          phaseBefore: this._state.phase,
+          playerIndex: botIdx,
+          payload: {
+            strategy: this._botConfig.strategy,
+            seed: turnSeed,
+            mctsIterations: this._botConfig.mctsIterations ?? 500,
+            turnNumber: this._state.turnNumber,
+            chosenAction: action,
+          },
+        }),
+      ]);
 
       void this.dispatchAction(botPlayer.playerId, action, this._authorizedPlayers, {
         onSuccess: () => {},
