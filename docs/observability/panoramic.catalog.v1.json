@@ -1,0 +1,267 @@
+{
+  "schema_version": 1,
+  "registry_id": "panoramic-view",
+  "source_system_id": "phalanxduel",
+  "identity_strategy": "match_id + sequence_number + boundary_pair_id",
+  "reviewed_source_revision": "6a52e620fba4d6571a37b90c78bcd5af81dc300e",
+  "github_source_ref": "6a52e620fba4d6571a37b90c78bcd5af81dc300e",
+  "source_revision_state": "published",
+  "published_source_revision": "6a52e620fba4d6571a37b90c78bcd5af81dc300e",
+  "deployed_source_revision": "unknown",
+  "description": "Curated process composition, decision gates, and narrative contracts for Phalanx Duel.",
+  "narrative": {
+    "narrative_id": "narrative/phalanxduel-root",
+    "stated_purpose": "Execute deterministic card-duel matches across WebSocket, HTTP, CLI, and MCTS bot brains while proving every rule transition and rejection strictly from external layer telemetry.",
+    "promise": "Every accepted action advances the 2x4 board deterministically with an intact SHA-256 hash chain, and every invalid packet fails closed without mutating match state.",
+    "consequence_if_broken": "Illegal out-of-turn moves mutate state hashes silently or observers must inspect server RAM instead of reconstructing the board from layer telemetry.",
+    "assumptions": [
+      "Engine combat and phase transitions contain zero hidden RNG outside declared match seeds.",
+      "MatchActor persists an ordered transaction log carrying state_hash_before and state_hash_after per committed action."
+    ],
+    "non_goals": ["Telemetry streams never grant players access to hidden opponent deck order."],
+    "acceptable_interrupts": [
+      "ILLEGAL_ACTION",
+      "UNAUTHORIZED",
+      "DATABASE_UNAVAILABLE",
+      "MATCH_UNRECOVERABLE_ERROR"
+    ],
+    "dialogue_prompt": "Compare state_hash continuity and bot.decision payloads against validateAction rejections to verify fail-closed safety versus engine rule regressions.",
+    "owner_role": "Mike Hall"
+  },
+  "communities": [
+    {
+      "id": "community/just3ws-systems",
+      "name": "just3ws Systems",
+      "description": "Personal software platforms sharing Panoramic View contracts.",
+      "lifecycle": "approved"
+    }
+  ],
+  "domains": [
+    {
+      "id": "domain/phalanx-http-aspect",
+      "community_id": "community/just3ws-systems",
+      "name": "HTTP Edge & Access Seam",
+      "domain_type": "technology_inventory",
+      "lifecycle": "approved",
+      "narrative": {
+        "narrative_id": "narrative/phalanx-http-aspect",
+        "stated_purpose": "Enforce fail-closed auth and DB availability guards plus OTel tracing at a uniform Fastify route seam without obscuring route handlers.",
+        "promise": "Protected routes return 401 when unauthenticated, 503 when DB is unavailable, and emit trace spans on every permitted request.",
+        "assumptions": [
+          "JWT signing keys and active-user checks remain reachable at request admission time."
+        ],
+        "non_goals": ["Route aspects do not evaluate turn-level game rules."],
+        "acceptable_interrupts": ["UNAUTHORIZED", "DATABASE_UNAVAILABLE"],
+        "owner_role": "Mike Hall"
+      }
+    },
+    {
+      "id": "domain/phalanx-match-engine",
+      "community_id": "community/just3ws-systems",
+      "name": "Match Actor, Bot Brain & Combat Engine",
+      "domain_type": "technology_inventory",
+      "lifecycle": "approved",
+      "narrative": {
+        "narrative_id": "narrative/phalanx-match-engine",
+        "stated_purpose": "Compose ws.session, match.bootstrap, bot.decision, turn.action admission, and combat.resolution into an event-sourced deterministic duel.",
+        "promise": "An external consumer folding emitted telemetry reconstructs exact player LP, 2x4 grid slots, destroyed cards, and MCTS bot intent without peeking into engine memory.",
+        "assumptions": [
+          "buildPanoramicTurnRecords preserves domain payload fields alongside state hashes.",
+          "Bot action selection emits pre-commit bot.decision before MatchActor dispatches validateAction."
+        ],
+        "non_goals": ["Bot heuristics never bypass MatchActor action validation."],
+        "acceptable_interrupts": ["ILLEGAL_ACTION", "GAME_NOT_INIT", "MATCH_UNRECOVERABLE_ERROR"],
+        "owner_role": "Mike Hall"
+      }
+    }
+  ],
+  "assets": [
+    {
+      "id": "workflow/match-lifecycle",
+      "type": "workflow_contract",
+      "name": "Match Lifecycle (ws.session -> match.bootstrap -> turn.action -> combat.resolution)",
+      "domain_id": "domain/phalanx-match-engine",
+      "lifecycle": "approved",
+      "composes": [
+        "workflow/match-bootstrap",
+        "workflow/turn-action",
+        "workflow/combat-resolution",
+        "gate/validate-action",
+        "workflow/route-aspect"
+      ],
+      "narrative": {
+        "narrative_id": "narrative/phalanx-match-lifecycle",
+        "stated_purpose": "Orchestrate the full lifecycle of a duel from socket join and initial deal through turn-by-turn resolution and verifiable replay.",
+        "promise": "Every connected match advances from bootstrap to terminal gameOver (or explicit forfeit/error) with uninterrupted sequence numbers.",
+        "consequence_if_broken": "Matches desynchronize across players or completed matches fail deterministic replay under /api/matches/:id/replay.",
+        "assumptions": [
+          "WebSocket session authentication resolves player identity before mutating actions execute.",
+          "Deterministic seed and transaction log remain intact for replay checks."
+        ],
+        "non_goals": ["Does not permit post-hoc manual edits to committed transaction entries."],
+        "acceptable_interrupts": ["forfeit", "ILLEGAL_ACTION"],
+        "dialogue_prompt": "Check turn sequence gaps, err.action_rejected spikes, or state_hash mismatches across MatchActor and engine events.",
+        "owner_role": "Mike Hall"
+      },
+      "sources": [
+        {
+          "repo": "phalanxduel/phalanxduel",
+          "path": "server/src/ws-handler.ts",
+          "start_line": 205,
+          "end_line": 415
+        },
+        {
+          "repo": "phalanxduel/phalanxduel",
+          "path": "engine/src/state-machine.ts",
+          "start_line": 1,
+          "end_line": 320
+        }
+      ]
+    },
+    {
+      "id": "workflow/match-bootstrap",
+      "type": "workflow_contract",
+      "name": "Match Bootstrap & Join Seam (L1 -> L2)",
+      "domain_id": "domain/phalanx-match-engine",
+      "lifecycle": "approved",
+      "parent_asset_id": "workflow/match-lifecycle",
+      "narrative": {
+        "narrative_id": "narrative/phalanx-match-bootstrap",
+        "stated_purpose": "Admit authenticated players or bots into a newly initialized duel arena and close the join ingress/egress pair cleanly.",
+        "promise": "Every joinMatch or initializeGame closes its match.bootstrap pair cleanly with playerIndex assigned or emits err.match_error.",
+        "assumptions": [
+          "Bot or player seats resolve deterministically before the first DeploymentPhase action."
+        ],
+        "non_goals": ["Does not advance combat phases during match bootstrap."],
+        "acceptable_interrupts": ["JOIN_FAILED", "MATCH_NOT_FOUND"],
+        "owner_role": "Mike Hall"
+      },
+      "sources": [
+        {
+          "repo": "phalanxduel/phalanxduel",
+          "path": "server/src/ws-handler.ts",
+          "start_line": 745,
+          "end_line": 835
+        }
+      ]
+    },
+    {
+      "id": "workflow/route-aspect",
+      "type": "operational_interface",
+      "name": "withRouteAspect HTTP Seam",
+      "domain_id": "domain/phalanx-http-aspect",
+      "lifecycle": "approved",
+      "parent_asset_id": "workflow/match-lifecycle",
+      "narrative": {
+        "narrative_id": "narrative/phalanx-route-aspect",
+        "stated_purpose": "Keep cross-cutting HTTP tracing, DB availability checks, and JWT auth guards on one reusable boundary.",
+        "promise": "No protected HTTP route runs its business handler without validated active-user claims and an active tracing span.",
+        "assumptions": ["Fastify handlers adopt withRouteAspect uniformly at route registration."],
+        "non_goals": ["Does not perform turn-phase validation inside HTTP transport wrappers."],
+        "acceptable_interrupts": ["UNAUTHORIZED", "DATABASE_UNAVAILABLE"],
+        "owner_role": "Mike Hall"
+      },
+      "sources": [
+        {
+          "repo": "phalanxduel/phalanxduel",
+          "path": "server/src/http-aspect.ts",
+          "start_line": 72,
+          "end_line": 112
+        }
+      ]
+    },
+    {
+      "id": "workflow/turn-action",
+      "type": "workflow_contract",
+      "name": "Turn Action Admission & Bot Decision (L1 -> L2)",
+      "domain_id": "domain/phalanx-match-engine",
+      "lifecycle": "approved",
+      "parent_asset_id": "workflow/match-lifecycle",
+      "composes": ["gate/validate-action", "workflow/combat-resolution"],
+      "narrative": {
+        "narrative_id": "narrative/phalanx-turn-action",
+        "stated_purpose": "Separate pre-commit bot heuristic choice (MCTS iterations, turnSeed, chosenAction) from authoritative state admission.",
+        "promise": "Every bot move emits bot.decision prior to MatchActor dispatch and then either commits cleanly or records explicit rejection.",
+        "assumptions": [
+          "computeBotAction executes synchronously against a snapshot of _state with declared turnSeed."
+        ],
+        "non_goals": [
+          "bot.decision does not mutate game state until dispatchAction validates and applies it."
+        ],
+        "acceptable_interrupts": ["ILLEGAL_ACTION"],
+        "owner_role": "Mike Hall"
+      },
+      "sources": [
+        {
+          "repo": "phalanxduel/phalanxduel",
+          "path": "server/src/match-actor.ts",
+          "start_line": 610,
+          "end_line": 650
+        }
+      ]
+    },
+    {
+      "id": "gate/validate-action",
+      "type": "decision_gate",
+      "name": "MatchActor Action Validation Gate (L2 -> L3)",
+      "domain_id": "domain/phalanx-match-engine",
+      "lifecycle": "approved",
+      "parent_asset_id": "workflow/turn-action",
+      "narrative": {
+        "narrative_id": "narrative/phalanx-validate-action",
+        "stated_purpose": "Reject illegal, out-of-turn, or post-fatal-error commands at the actor boundary before mutating engine state.",
+        "promise": "Invalid packets fail closed with ActionError (ILLEGAL_ACTION) and buildPanoramicFailureRecord while state_hash stays invariant.",
+        "consequence_if_broken": "Corrupted turn transitions pollute the transaction log and break deterministic Z3 and replay guarantees.",
+        "assumptions": [
+          "validateAction enforces canonical phase and turn ownership invariants from @phalanxduel/engine."
+        ],
+        "non_goals": [
+          "Validation rejects bad input strictly without attempting implicit state repair."
+        ],
+        "acceptable_interrupts": ["ILLEGAL_ACTION", "GAME_NOT_INIT", "MATCH_UNRECOVERABLE_ERROR"],
+        "owner_role": "Mike Hall"
+      },
+      "sources": [
+        {
+          "repo": "phalanxduel/phalanxduel",
+          "path": "server/src/match-actor.ts",
+          "start_line": 651,
+          "end_line": 671
+        },
+        {
+          "repo": "phalanxduel/phalanxduel",
+          "path": "server/src/observability/panoramic.ts",
+          "start_line": 322,
+          "end_line": 354
+        }
+      ]
+    },
+    {
+      "id": "workflow/combat-resolution",
+      "type": "workflow_contract",
+      "name": "Combat & Phase Cascade Telemetry (L3 -> L4)",
+      "domain_id": "domain/phalanx-match-engine",
+      "lifecycle": "approved",
+      "parent_asset_id": "workflow/turn-action",
+      "narrative": {
+        "narrative_id": "narrative/phalanx-combat-resolution",
+        "stated_purpose": "Emit full phase brackets and structured damage/placement payloads across layers so state shape can be folded strictly from events.",
+        "promise": "Every engine transition records exact state hashes plus event payload details (gridIndex, incomingDamage, overflow, lpAfter, destroyed) without hiding math.",
+        "assumptions": [
+          "buildPanoramicTurnRecords preserves non-empty PhalanxEvent payloads verbatim."
+        ],
+        "non_goals": ["Does not recompute combat math in the observability adapter."],
+        "acceptable_interrupts": [],
+        "owner_role": "Mike Hall"
+      },
+      "sources": [
+        {
+          "repo": "phalanxduel/phalanxduel",
+          "path": "server/src/observability/panoramic.ts",
+          "start_line": 259,
+          "end_line": 315
+        }
+      ]
+    }
+  ]
+}

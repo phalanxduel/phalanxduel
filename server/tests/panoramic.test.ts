@@ -227,6 +227,7 @@ describe('PVL Panoramic View records', () => {
     expect(ev.journey_id).toBe(matchId);
     expect(ev.cohort).toBe('control');
     expect(ev.boundary?.role).toBe('error');
+    expect(ev.extensions?.narrative_ref).toBe('narrative/phalanx-validate-action');
   });
 
   it('preserves turn payloads and bot decision telemetry across panoramic.event.v1', () => {
@@ -246,6 +247,7 @@ describe('PVL Panoramic View records', () => {
       'qa-example-20260905',
     );
     expect(deployRecords[0]?.payload).toEqual({ gridIndex: 2, phaseAfter: 'AttackPhase' });
+    expect(deployRecords[0]?.narrative_ref).toBe('narrative/phalanx-combat-resolution');
     const botRec = buildPanoramicProcessRecord({
       workflowId: 'turn.action',
       pairId: 'bot-abc123def456',
@@ -262,6 +264,7 @@ describe('PVL Panoramic View records', () => {
     const botEv = toPanoramicEventV1(botRec);
     expect(botEv.extensions).toMatchObject({
       match_id: matchId,
+      narrative_ref: 'narrative/phalanx-turn-action',
       payload: { strategy: 'mcts', mctsIterations: 500, turnNumber: 3 },
     });
   });

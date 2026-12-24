@@ -75,6 +75,7 @@ export interface PanoramicRecord {
   phase_trace_digest?: string;
   msg_id?: string | null;
   player_index?: number;
+  narrative_ref?: string;
   payload?: Record<string, unknown>;
 }
 
@@ -135,6 +136,31 @@ export function createPanoramicPairId(prefix: string): string {
   return createPairId(prefix);
 }
 
+const WORKFLOW_NARRATIVE_REF: Partial<Record<PanoramicWorkflowId, string>> = {
+  'auth.enroll': 'narrative/phalanx-http-aspect',
+  'auth.authenticate': 'narrative/phalanx-http-aspect',
+  'auth.recover': 'narrative/phalanx-http-aspect',
+  'auth.session_bind': 'narrative/phalanx-http-aspect',
+  'auth.promote': 'narrative/phalanx-http-aspect',
+  'auth.device_link': 'narrative/phalanx-http-aspect',
+  'ws.session': 'narrative/phalanx-match-lifecycle',
+  'match.bootstrap': 'narrative/phalanx-match-bootstrap',
+  'turn.action': 'narrative/phalanx-turn-action',
+  'combat.resolution': 'narrative/phalanx-combat-resolution',
+  'match.recovery': 'narrative/phalanx-match-lifecycle',
+  'match.spectate': 'narrative/phalanx-match-lifecycle',
+};
+
+export function resolveNarrativeRef(
+  workflowId?: PanoramicWorkflowId,
+  nodeId?: string,
+): string | undefined {
+  if (nodeId === 'err.action_rejected' || nodeId === 'gate.validate_action') {
+    return 'narrative/phalanx-validate-action';
+  }
+  return workflowId ? WORKFLOW_NARRATIVE_REF[workflowId] : undefined;
+}
+
 /** Convert a Phalanx Duel PanoramicRecord into the canonical panoramic.event.v1 envelope. */
 export function toPanoramicEventV1(record: PanoramicRecord): PanoramicEventV1 {
   const roleMap: Record<PanoramicRole, PanoramicBoundaryRole> = {
@@ -175,6 +201,7 @@ export function toPanoramicEventV1(record: PanoramicRecord): PanoramicEventV1 {
         : null,
     extensions: {
       match_id: record.match_id,
+      ...(record.narrative_ref ? { narrative_ref: record.narrative_ref } : {}),
       ...(record.sequence_number !== undefined ? { sequence_number: record.sequence_number } : {}),
       ...(record.turn_hash ? { turn_hash: record.turn_hash } : {}),
       ...(record.payload ? { payload: record.payload } : {}),
@@ -250,6 +277,7 @@ export function buildPanoramicProcessRecord(input: PanoramicProcessInput): Panor
     pair_id: input.pairId,
     role: input.role,
     node_id: input.nodeId,
+    narrative_ref: resolveNarrativeRef(input.workflowId, input.nodeId),
     ...optionalProcessFields(input),
   };
 }
@@ -276,6 +304,7 @@ export function buildPanoramicTurnRecords(
     workflow_id: 'combat.resolution' as const,
     role: 'checkpoint' as const,
     node_id: 'engine.event',
+    narrative_ref: resolveNarrativeRef('combat.resolution', 'engine.event'),
     service_name: 'phx-server' as const,
     service_namespace: 'phalanxduel' as const,
     deployment_environment: 'local' as const,
@@ -339,6 +368,7 @@ export function buildPanoramicFailureRecord(
     workflow_id: 'turn.action',
     role: 'exception',
     node_id: 'err.action_rejected',
+    narrative_ref: resolveNarrativeRef('turn.action', 'err.action_rejected'),
     intersection_id: 'intersection.action_rejected',
     service_name: 'phx-server',
     service_namespace: 'phalanxduel',
