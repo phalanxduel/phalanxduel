@@ -726,12 +726,43 @@ export class MatchActor {
   ): Promise<void> {
     if (this._state) return; // already init
 
+    const bootPairId = createPanoramicPairId('boot');
+    const bootStartedAt = performance.now();
     const createdAtIso = new Date(initialData.createdAt).toISOString();
     this._authorizedPlayers = initialData.players.map((p, idx) => ({
       playerId: p.playerId,
       playerIndex: idx,
     }));
     const gameConfig = this._buildGameConfig(initialData.players, createdAtIso);
+
+    const rows = gameConfig.matchParams?.rows ?? 2;
+    const columns = gameConfig.matchParams?.columns ?? 4;
+    const startingLifepoints = gameConfig.gameOptions?.startingLifepoints ?? 20;
+
+    emitPanoramicRecords([
+      buildPanoramicProcessRecord({
+        workflowId: 'match.bootstrap',
+        pairId: bootPairId,
+        role: 'ingress',
+        nodeId: 'match.bootstrap',
+        lane: 'match-session',
+        kind: 'match.bootstrap.ingress',
+        label: `Bootstrap ${rows}x${columns} arena`,
+        source: 'server/src/match-actor.ts:initializeGame',
+        matchId: this.matchId,
+        qaRunId: this._qaRunId,
+        payload: {
+          rows,
+          columns,
+          startingLifepoints,
+          players: initialData.players.map((p, index) => ({
+            index,
+            name: p.playerName,
+            kind: this._botPlayerIndex === index ? 'bot' : 'human',
+          })),
+        },
+      }),
+    ]);
 
     // Since MatchActor imports GameConfig we can cast it
     const preInitState = createInitialState(gameConfig);
@@ -789,6 +820,28 @@ export class MatchActor {
         stateHashAfter: initEntry.stateHashAfter,
         msgId: initEntry.msgId ?? null,
       });
+
+      emitPanoramicRecords([
+        buildPanoramicProcessRecord({
+          workflowId: 'match.bootstrap',
+          pairId: bootPairId,
+          role: 'egress',
+          nodeId: 'match.create.egress',
+          lane: 'match-session',
+          kind: 'match.bootstrap.egress',
+          label: `Arena initialized (${this._state.phase})`,
+          source: 'server/src/match-actor.ts:initializeGame',
+          matchId: this.matchId,
+          qaRunId: this._qaRunId,
+          durationMs: performance.now() - bootStartedAt,
+          sequenceNumber: initEntry.sequenceNumber,
+          phaseBefore: preInitState.phase,
+          phaseAfter: this._state.phase,
+          stateHashBefore: initEntry.stateHashBefore,
+          stateHashAfter: initEntry.stateHashAfter,
+          turnHash: initEntry.turnHash,
+        }),
+      ]);
 
       this.checkForBotTurn();
     } else {

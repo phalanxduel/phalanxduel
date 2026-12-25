@@ -187,7 +187,7 @@ export async function readRecentPanoramicRecords(filePath, options = {}) {
     const trimmed = line.trim();
     if (!trimmed) continue;
     try {
-      records.push(JSON.parse(trimmed));
+      records.push(normalizePanoramicRecord(JSON.parse(trimmed)));
     } catch {
       // Skip partially flushed line during concurrent append.
     }
@@ -197,6 +197,51 @@ export async function readRecentPanoramicRecords(filePath, options = {}) {
     records,
     fileSize: fileStat.size,
     truncated: startPos > 0,
+  };
+}
+
+export function normalizePanoramicRecord(raw) {
+  if (!raw || raw.schema_version !== 'panoramic.event.v1') return raw;
+  const ext = raw.extensions || {};
+  const roleMap = { error: 'exception' };
+  const boundaryRole = raw.boundary?.role;
+  const role = boundaryRole ? roleMap[boundaryRole] || boundaryRole : undefined;
+  return {
+    timestamp: raw.observed_at,
+    trace_id: raw.otel?.trace_id || raw.correlation_id || raw.journey_id,
+    span_id: raw.otel?.span_id || raw.run_id,
+    match_id: ext.match_id || raw.journey_id || 'session',
+    qa_run_id: ext.qa_run_id ?? raw.fixture_key ?? undefined,
+    lane: raw.stage || 'game-engine',
+    kind: ext.kind || raw.checkpoint_id,
+    label: ext.label || ext.kind || raw.checkpoint_id,
+    status: raw.outcome === 'failed' ? 'down' : 'up',
+    duration_ms: raw.timing?.duration_ms ?? 0,
+    source: raw.component || 'phx-server',
+    confidence: raw.outcome === 'failed' ? 'observed-failure' : 'high',
+    workflow_id: raw.workflow_id,
+    pair_id: raw.boundary?.pair_id ?? undefined,
+    role,
+    node_id: raw.checkpoint_id,
+    auth_method: ext.auth_method,
+    key_fingerprint: ext.key_fingerprint,
+    intersection_id: ext.intersection_id,
+    error_code: raw.error_code ?? raw.gate?.reason_code ?? undefined,
+    ws_session_id: ext.ws_session_id,
+    otel_trace_id: raw.otel?.trace_id ?? undefined,
+    otel_span_id: raw.otel?.span_id ?? undefined,
+    phase_before: ext.phase_before,
+    phase_after: ext.phase_after,
+    sequence_number: ext.sequence_number,
+    action_type: ext.action_type,
+    state_hash_before: ext.state_hash_before,
+    state_hash_after: ext.state_hash_after,
+    turn_hash: ext.turn_hash,
+    phase_trace_digest: ext.phase_trace_digest,
+    msg_id: ext.msg_id,
+    player_index: ext.player_index,
+    narrative_ref: raw.narrative_ref ?? ext.narrative_ref,
+    payload: ext.payload,
   };
 }
 

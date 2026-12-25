@@ -6,8 +6,8 @@
   "reviewed_source_revision": "6a52e620fba4d6571a37b90c78bcd5af81dc300e",
   "github_source_ref": "6a52e620fba4d6571a37b90c78bcd5af81dc300e",
   "source_revision_state": "published",
-  "published_source_revision": "6a52e620fba4d6571a37b90c78bcd5af81dc300e",
-  "deployed_source_revision": "unknown",
+  "published_source_revision": "764016ab656f3f48dffada970913575c817314ef",
+  "deployed_source_revision": "local-dev",
   "description": "Curated process composition, decision gates, and narrative contracts for Phalanx Duel.",
   "narrative": {
     "narrative_id": "narrative/phalanxduel-root",
@@ -105,13 +105,13 @@
       },
       "sources": [
         {
-          "repo": "phalanxduel/phalanxduel",
+          "repo": "phalanxduel/game",
           "path": "server/src/ws-handler.ts",
           "start_line": 205,
           "end_line": 415
         },
         {
-          "repo": "phalanxduel/phalanxduel",
+          "repo": "phalanxduel/game",
           "path": "engine/src/state-machine.ts",
           "start_line": 1,
           "end_line": 320
@@ -138,7 +138,7 @@
       },
       "sources": [
         {
-          "repo": "phalanxduel/phalanxduel",
+          "repo": "phalanxduel/game",
           "path": "server/src/ws-handler.ts",
           "start_line": 745,
           "end_line": 835
@@ -163,7 +163,7 @@
       },
       "sources": [
         {
-          "repo": "phalanxduel/phalanxduel",
+          "repo": "phalanxduel/game",
           "path": "server/src/http-aspect.ts",
           "start_line": 72,
           "end_line": 112
@@ -193,7 +193,7 @@
       },
       "sources": [
         {
-          "repo": "phalanxduel/phalanxduel",
+          "repo": "phalanxduel/game",
           "path": "server/src/match-actor.ts",
           "start_line": 610,
           "end_line": 650
@@ -223,13 +223,13 @@
       },
       "sources": [
         {
-          "repo": "phalanxduel/phalanxduel",
+          "repo": "phalanxduel/game",
           "path": "server/src/match-actor.ts",
           "start_line": 651,
           "end_line": 671
         },
         {
-          "repo": "phalanxduel/phalanxduel",
+          "repo": "phalanxduel/game",
           "path": "server/src/observability/panoramic.ts",
           "start_line": 322,
           "end_line": 354
@@ -256,7 +256,7 @@
       },
       "sources": [
         {
-          "repo": "phalanxduel/phalanxduel",
+          "repo": "phalanxduel/game",
           "path": "server/src/observability/panoramic.ts",
           "start_line": 259,
           "end_line": 315

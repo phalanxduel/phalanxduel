@@ -161,6 +161,41 @@ export function resolveNarrativeRef(
   return workflowId ? WORKFLOW_NARRATIVE_REF[workflowId] : undefined;
 }
 
+const OPTIONAL_EXTENSION_KEYS: readonly (keyof PanoramicRecord)[] = [
+  'narrative_ref',
+  'qa_run_id',
+  'sequence_number',
+  'action_type',
+  'phase_before',
+  'phase_after',
+  'state_hash_before',
+  'state_hash_after',
+  'turn_hash',
+  'phase_trace_digest',
+  'player_index',
+  'msg_id',
+  'ws_session_id',
+  'auth_method',
+  'key_fingerprint',
+  'intersection_id',
+  'payload',
+];
+
+function toEventExtensions(record: PanoramicRecord): Record<string, unknown> {
+  const extensions: Record<string, unknown> = {
+    match_id: record.match_id,
+    kind: record.kind,
+    label: record.label,
+  };
+  for (const key of OPTIONAL_EXTENSION_KEYS) {
+    const val = record[key];
+    if (val !== undefined && val !== '') {
+      extensions[key] = val;
+    }
+  }
+  return extensions;
+}
+
 /** Convert a Phalanx Duel PanoramicRecord into the canonical panoramic.event.v1 envelope. */
 export function toPanoramicEventV1(record: PanoramicRecord): PanoramicEventV1 {
   const roleMap: Record<PanoramicRole, PanoramicBoundaryRole> = {
@@ -189,6 +224,15 @@ export function toPanoramicEventV1(record: PanoramicRecord): PanoramicEventV1 {
           role: roleMap[record.role],
         }
       : null,
+    ...(record.node_id === 'err.action_rejected'
+      ? {
+          gate: {
+            gate_id: 'validate-action',
+            disposition: 'rejected',
+            reason_code: record.error_code ?? null,
+          },
+        }
+      : {}),
     timing: { duration_ms: record.duration_ms },
     service: {
       name: record.service_name,
@@ -199,13 +243,7 @@ export function toPanoramicEventV1(record: PanoramicRecord): PanoramicEventV1 {
       record.otel_trace_id && record.otel_span_id
         ? { trace_id: record.otel_trace_id, span_id: record.otel_span_id }
         : null,
-    extensions: {
-      match_id: record.match_id,
-      ...(record.narrative_ref ? { narrative_ref: record.narrative_ref } : {}),
-      ...(record.sequence_number !== undefined ? { sequence_number: record.sequence_number } : {}),
-      ...(record.turn_hash ? { turn_hash: record.turn_hash } : {}),
-      ...(record.payload ? { payload: record.payload } : {}),
-    },
+    extensions: toEventExtensions(record),
   });
 }
 
@@ -601,7 +639,7 @@ export function emitPanoramicRecords(records: PanoramicRecord[]): void {
       await directoryReady;
       await appendFile(
         path,
-        `${records.map((record) => JSON.stringify(record)).join('\n')}\n`,
+        `${records.map((record) => JSON.stringify(toPanoramicEventV1(record))).join('\n')}\n`,
         'utf8',
       );
     })

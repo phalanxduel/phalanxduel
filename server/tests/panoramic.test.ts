@@ -1,11 +1,16 @@
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { PhalanxEvent, TransactionLogEntry } from '@phalanxduel/shared';
+import { validateEvent } from '@panoramicviewlabs/core';
 import {
   buildPanoramicFailureRecord,
   buildPanoramicProcessRecord,
   buildPanoramicTurnRecords,
   challengePairId,
   createPanoramicPairId,
+  emitPanoramicRecords,
   toPanoramicEventV1,
 } from '../src/observability/panoramic.js';
 import { verifyReplayBundlesIntegrity } from '../src/routes/auth-keys.js';
@@ -227,7 +232,13 @@ describe('PVL Panoramic View records', () => {
     expect(ev.journey_id).toBe(matchId);
     expect(ev.cohort).toBe('control');
     expect(ev.boundary?.role).toBe('error');
+    expect(ev.gate).toEqual({
+      gate_id: 'validate-action',
+      disposition: 'rejected',
+      reason_code: 'NOT_TURN',
+    });
     expect(ev.extensions?.narrative_ref).toBe('narrative/phalanx-validate-action');
+    expect(ev.extensions?.kind).toBe('action.rejected');
   });
 
   it('preserves turn payloads and bot decision telemetry across panoramic.event.v1', () => {
@@ -267,5 +278,42 @@ describe('PVL Panoramic View records', () => {
       narrative_ref: 'narrative/phalanx-turn-action',
       payload: { strategy: 'mcts', mctsIterations: 500, turnNumber: 3 },
     });
+  });
+
+  it('writes schema-valid panoramic.event.v1 lines when PANORAMIC_SINK is set', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'phx-pvl-sink-'));
+    const sinkFile = join(dir, 'events.jsonl');
+    const prevSink = process.env.PANORAMIC_SINK;
+    process.env.PANORAMIC_SINK = sinkFile;
+    try {
+      emitPanoramicRecords([
+        buildPanoramicProcessRecord({
+          workflowId: 'match.bootstrap',
+          pairId: 'boot-111122223333',
+          role: 'ingress',
+          nodeId: 'match.bootstrap',
+          lane: 'match-session',
+          kind: 'match.bootstrap.ingress',
+          label: 'Bootstrap test arena',
+          source: 'server/tests/panoramic.test.ts',
+          matchId,
+          qaRunId: 'qa-sink-test',
+        }),
+      ]);
+      // Allow async writeQueue promise to flush
+      await new Promise((resolve) => setTimeout(resolve, 40));
+      const lines = readFileSync(sinkFile, 'utf8')
+        .trim()
+        .split('\n')
+        .map((line) => JSON.parse(line));
+      expect(lines).toHaveLength(1);
+      expect(validateEvent(lines[0])).toEqual([]);
+      expect(lines[0].extensions.narrative_ref).toBe('narrative/phalanx-match-bootstrap');
+      expect(lines[0].cohort).toBe('control');
+    } finally {
+      if (prevSink === undefined) delete process.env.PANORAMIC_SINK;
+      else process.env.PANORAMIC_SINK = prevSink;
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
