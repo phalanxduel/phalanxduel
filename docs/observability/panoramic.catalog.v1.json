@@ -125,6 +125,7 @@
       "domain_id": "domain/phalanx-match-engine",
       "lifecycle": "approved",
       "parent_asset_id": "workflow/match-lifecycle",
+      "composes": ["workflow/turn-action"],
       "narrative": {
         "narrative_id": "narrative/phalanx-match-bootstrap",
         "stated_purpose": "Admit authenticated players or bots into a newly initialized duel arena and close the join ingress/egress pair cleanly.",
@@ -243,6 +244,7 @@
       "domain_id": "domain/phalanx-match-engine",
       "lifecycle": "approved",
       "parent_asset_id": "workflow/turn-action",
+      "composes": ["workflow/turn-action"],
       "narrative": {
         "narrative_id": "narrative/phalanx-combat-resolution",
         "stated_purpose": "Emit full phase brackets and structured damage/placement payloads across layers so state shape can be folded strictly from events.",
