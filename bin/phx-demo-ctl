@@ -219,6 +219,21 @@ stop_cockpit_server() {
     kill "$pid" 2>/dev/null || true
     rm -f "$COCKPIT_PID_FILE"
   fi
+  if command -v tmux >/dev/null 2>&1 && tmux has-session -t phx 2>/dev/null; then
+    tmux kill-window -t phx:cockpit 2>/dev/null || true
+  fi
+  if command -v lsof >/dev/null 2>&1; then
+    local listener_pids
+    listener_pids=$(lsof -ti "tcp:${COCKPIT_PORT}" -sTCP:LISTEN 2>/dev/null || true)
+    if [ -n "$listener_pids" ]; then
+      # shellcheck disable=SC2086
+      kill $listener_pids 2>/dev/null || true
+      for _ in 1 2 3 4; do
+        lsof -ti "tcp:${COCKPIT_PORT}" -sTCP:LISTEN >/dev/null 2>&1 || break
+        sleep 0.5
+      done
+    fi
+  fi
 }
 
 write_quicklinks() {

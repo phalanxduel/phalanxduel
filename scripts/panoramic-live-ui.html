@@ -661,9 +661,9 @@
       (function () {
         const apiBase = window.location.pathname.replace(/\/panoramic\/?$/, '') + '/api/panoramic';
         const urlParams = new URLSearchParams(window.location.search);
-        const startAll = urlParams.get('mode') === 'all';
+        const startLive = urlParams.get('mode') === 'live';
         const state = {
-          since: urlParams.get('since') ?? (startAll ? '' : new Date().toISOString()),
+          since: urlParams.get('since') ?? (startLive ? new Date().toISOString() : ''),
           domain: urlParams.get('domain') || 'all',
           match: urlParams.get('match') || 'all',
           workflow: urlParams.get('workflow') || 'all',
