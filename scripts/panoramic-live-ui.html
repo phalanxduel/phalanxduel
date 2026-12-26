@@ -234,6 +234,90 @@
       .pulse-ring {
         animation: pulse 1.2s ease-out infinite;
       }
+      .proof-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+        gap: 0.7rem;
+        padding: 0.75rem 0.9rem;
+      }
+      .proof-card {
+        text-align: left;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 0.75rem 0.85rem;
+        cursor: pointer;
+        color: var(--ink);
+        font: inherit;
+        transition:
+          border-color 0.15s ease,
+          transform 0.12s ease;
+      }
+      .proof-card:hover {
+        border-color: var(--blue);
+        transform: translateY(-1px);
+      }
+      .proof-card.proven {
+        border-color: rgba(56, 211, 153, 0.45);
+      }
+      .proof-card.guarded {
+        border-color: rgba(245, 185, 66, 0.55);
+      }
+      .proof-card.broken {
+        border-color: rgba(255, 107, 107, 0.65);
+        background: rgba(255, 107, 107, 0.08);
+      }
+      .proof-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.35rem;
+      }
+      .proof-title {
+        font-weight: 700;
+        font-size: 13px;
+      }
+      .proof-badge {
+        font: 700 10px/1 var(--mono);
+        padding: 0.25rem 0.45rem;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+      .proof-badge.proven {
+        color: var(--green);
+        border-color: rgba(56, 211, 153, 0.5);
+        background: rgba(56, 211, 153, 0.12);
+      }
+      .proof-badge.guarded {
+        color: var(--amber);
+        border-color: rgba(245, 185, 66, 0.55);
+        background: rgba(245, 185, 66, 0.14);
+      }
+      .proof-badge.broken {
+        color: var(--red);
+        border-color: rgba(255, 107, 107, 0.55);
+        background: rgba(255, 107, 107, 0.15);
+      }
+      .proof-badge.idle {
+        color: var(--muted);
+      }
+      .proof-line {
+        font-size: 12px;
+        color: var(--muted);
+        margin: 0.25rem 0;
+      }
+      .proof-line strong {
+        color: var(--ink);
+      }
+      .proof-anchor {
+        font: 11px/1.35 var(--mono);
+        color: var(--cyan);
+        margin-top: 0.35rem;
+        overflow-wrap: anywhere;
+      }
       @keyframes pulse {
         0% {
           opacity: 0.9;
@@ -487,6 +571,19 @@
         </div>
       </section>
 
+      <section class="panel" aria-label="Live Proof Anchors: Is Each Process Working as Intended">
+        <div class="panel-header">
+          <span class="panel-title"
+            >Proof Anchors · What Proves Each Process Is Working as Intended (Click Card to
+            Filter)</span
+          >
+          <span class="mono muted" style="font-size: 11px"
+            >Play at localhost:5173 -> watch each claim flip live from source-anchored signals</span
+          >
+        </div>
+        <div id="proof-anchors-grid" class="proof-grid"></div>
+      </section>
+
       <section class="panel">
         <div class="query-bar">
           <select id="filter-domain" aria-label="Filter by strata domain">
@@ -589,6 +686,7 @@
           matches: document.getElementById('kpi-matches'),
           updated: document.getElementById('kpi-updated'),
           svg: document.getElementById('pv-map'),
+          proofGrid: document.getElementById('proof-anchors-grid'),
           tbody: document.getElementById('pair-tbody'),
           inspector: document.getElementById('inspector'),
           domainSel: document.getElementById('filter-domain'),
@@ -949,6 +1047,183 @@
           `;
         }
 
+        function renderProofAnchors(data) {
+          if (!el.proofGrid) return;
+          const wfMap = new Map((data.workflows || []).map((w) => [w.id, w]));
+          const summary = data.summary || {};
+          const interList = data.intersections || [];
+          const hashBroken = !summary.hash_chain_valid || summary.hash_chain_breaks > 0;
+          const hasOrphans = (summary.orphaned_ingresses || 0) > 0;
+
+          const countWf = (ids) =>
+            ids.reduce(
+              (acc, id) => {
+                const w = wfMap.get(id);
+                if (!w) return acc;
+                acc.completed += w.completed || 0;
+                acc.interrupted += w.interrupted || 0;
+                acc.open += w.open || 0;
+                acc.total += w.total || 0;
+                return acc;
+              },
+              { completed: 0, interrupted: 0, open: 0, total: 0 },
+            );
+
+          const authStat = countWf(['auth.authenticate', 'auth.session_bind', 'auth.enroll']);
+          const bootStat = countWf(['ws.session', 'match.bootstrap']);
+          const turnStat = countWf(['turn.action']);
+          const combatStat = countWf(['combat.resolution']);
+          const recoveryStat = countWf(['match.recovery', 'match.spectate']);
+          const actionRejections = interList
+            .filter((i) =>
+              /illegal|action_rejected|validate/i.test(
+                i.intersection_id + (i.error_codes || []).join(','),
+              ),
+            )
+            .reduce((n, i) => n + (i.count || 0), 0);
+
+          const cards = [
+            {
+              title: '1. Identity & Socket Bind',
+              wfFilter: 'auth.session_bind',
+              stateFilter: 'all',
+              anchor: 'server/src/routes/auth.ts -> auth.session_bind (pair_id + otel_trace_id)',
+              provesOk:
+                'Sign-in closes 1:1 with zero >5s orphans and binds a verified session to WebSocket.',
+              provesFail: 'Silent 401 loop, dropped trace correlation, or hung login ingress.',
+              badge:
+                authStat.total === 0
+                  ? { cls: 'idle', text: 'Waiting' }
+                  : hasOrphans && authStat.open > 0
+                    ? { cls: 'broken', text: `Broken (${authStat.open} open)` }
+                    : authStat.completed > 0
+                      ? { cls: 'proven', text: `Proven (${authStat.completed} ok)` }
+                      : { cls: 'guarded', text: `Rejected (${authStat.interrupted})` },
+            },
+            {
+              title: '2. Lobby & Match Bootstrap',
+              wfFilter: 'match.bootstrap',
+              stateFilter: 'all',
+              anchor: 'server/src/ws-handler.ts:745-835 (match.create.ingress -> egress)',
+              provesOk:
+                'Player + Bot seats bind deterministically and redacted initial board state broadcasts.',
+              provesFail: 'JOIN_FAILED exception or match.bootstrap hanging open >5s without deal.',
+              badge:
+                bootStat.total === 0
+                  ? { cls: 'idle', text: 'Waiting' }
+                  : wfMap.get('match.bootstrap')?.interrupted > 0
+                    ? {
+                        cls: 'broken',
+                        text: `Broken (${wfMap.get('match.bootstrap').interrupted})`,
+                      }
+                    : (wfMap.get('match.bootstrap')?.completed || 0) > 0
+                      ? {
+                          cls: 'proven',
+                          text: `Proven (${wfMap.get('match.bootstrap').completed} dealt)`,
+                        }
+                      : { cls: 'guarded', text: `WS Open (${wfMap.get('ws.session')?.open || 0})` },
+            },
+            {
+              title: '3. Fail-Closed Illegal Move Gate',
+              wfFilter: 'turn.action',
+              stateFilter: actionRejections > 0 ? 'interrupted' : 'all',
+              anchor: 'server/src/match-actor.ts:651-671 (validateAction -> err.action_rejected)',
+              provesOk:
+                'Invalid/out-of-turn play fires INTERRUPTED while state_hash_breaks stays 0 (state unchanged).',
+              provesFail:
+                'Bad packet mutates board silently (hash_chain_breaks > 0) or fails without intersection.',
+              badge: hashBroken
+                ? { cls: 'broken', text: `HASH BREAK (${summary.hash_chain_breaks})` }
+                : actionRejections > 0
+                  ? { cls: 'proven', text: `Guard Proven (${actionRejections} rejected, 0 breaks)` }
+                  : turnStat.interrupted > 0
+                    ? { cls: 'guarded', text: `Guarded (${turnStat.interrupted})` }
+                    : { cls: 'idle', text: 'Try Illegal Move' },
+            },
+            {
+              title: '4. Turn Commit & Hash Chain',
+              wfFilter: 'combat.resolution',
+              stateFilter: 'all',
+              anchor:
+                'server/src/match-actor.ts:610-650 -> engine/src/events.ts (stateHashBefore -> After)',
+              provesOk:
+                'Legal deploy/attack closes 1:1 with SHA-256 hash continuity and full damage/LP payloads.',
+              provesFail:
+                'Hash chain breaks, WS action hangs before engine commit, or payloads omit card deltas.',
+              badge: hashBroken
+                ? { cls: 'broken', text: `CHAIN BROKEN (${summary.hash_chain_breaks})` }
+                : combatStat.completed > 0
+                  ? { cls: 'proven', text: `Verified (${summary.hash_chain_links} links)` }
+                  : combatStat.total > 0
+                    ? { cls: 'guarded', text: `Observed (${combatStat.total})` }
+                    : { cls: 'idle', text: 'Play Legal Turn' },
+            },
+            {
+              title: '5. Pre-Commit Bot Intent',
+              wfFilter: 'turn.action',
+              stateFilter: 'all',
+              anchor:
+                'server/src/match-actor.ts:610 (computeBotAction -> bot.decision -> dispatchAction)',
+              provesOk:
+                'Bot MCTS choice emits provenance before MatchActor validates & commits combat.',
+              provesFail:
+                'Bot mutates state silently inside engine without pre-commit bot.decision or validation.',
+              badge: hashBroken
+                ? { cls: 'broken', text: 'Broken Chain' }
+                : turnStat.completed > 0 && combatStat.completed > 0
+                  ? {
+                      cls: 'proven',
+                      text: `Pipeline Paired (${turnStat.completed}/${combatStat.completed})`,
+                    }
+                  : turnStat.total > 0
+                    ? { cls: 'guarded', text: `Active (${turnStat.total})` }
+                    : { cls: 'idle', text: 'Trigger Bot Turn' },
+            },
+            {
+              title: '6. Reconnect & Spectator Redaction',
+              wfFilter: 'match.recovery',
+              stateFilter: 'all',
+              anchor: 'server/src/ws-handler.ts:205-415 (match.rejoin / match.watch)',
+              provesOk:
+                'Page reload or spectator join resyncs authoritative state without leaking hidden hands.',
+              provesFail: 'Reconnect hits MATCH_NOT_FOUND, sequence skips, or stale seat lockout.',
+              badge:
+                recoveryStat.total === 0
+                  ? { cls: 'idle', text: 'Refresh / Spectate' }
+                  : recoveryStat.interrupted > 0
+                    ? { cls: 'broken', text: `Failed (${recoveryStat.interrupted})` }
+                    : { cls: 'proven', text: `Proven (${recoveryStat.completed} ok)` },
+            },
+          ];
+
+          el.proofGrid.innerHTML = cards
+            .map(
+              (c, idx) => `
+              <button type="button" class="proof-card ${c.badge.cls}" data-proof-idx="${idx}" data-wf="${esc(c.wfFilter)}" data-st="${esc(c.stateFilter)}">
+                <div class="proof-head">
+                  <span class="proof-title">${esc(c.title)}</span>
+                  <span class="proof-badge ${c.badge.cls}">${esc(c.badge.text)}</span>
+                </div>
+                <div class="proof-line"><strong>Works:</strong> ${esc(c.provesOk)}</div>
+                <div class="proof-line"><strong>Broken:</strong> ${esc(c.provesFail)}</div>
+                <div class="proof-anchor">${esc(c.anchor)}</div>
+              </button>
+            `,
+            )
+            .join('');
+
+          for (const cardEl of el.proofGrid.querySelectorAll('.proof-card')) {
+            cardEl.addEventListener('click', () => {
+              state.workflow = cardEl.dataset.wf || 'all';
+              state.outcome = cardEl.dataset.st || 'all';
+              state.intersection = 'all';
+              el.workflowSel.value = state.workflow;
+              el.stateSel.value = state.outcome;
+              refresh();
+            });
+          }
+        }
+
         async function refresh() {
           try {
             const res = await fetch(buildQueryUrl(), { cache: 'no-store' });
@@ -971,6 +1246,7 @@
             el.updated.textContent = `updated ${shortTime(data.generated_at)}`;
 
             renderMatchesDropdown(data.matches || []);
+            renderProofAnchors(data);
             renderMap(data);
             renderPairs(data.pairs || []);
 
