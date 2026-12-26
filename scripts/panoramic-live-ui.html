@@ -473,6 +473,52 @@
       .muted {
         color: var(--muted);
       }
+      details.walkthrough-panel > summary {
+        list-style: none;
+        cursor: pointer;
+        user-select: none;
+      }
+      details.walkthrough-panel > summary::-webkit-details-marker {
+        display: none;
+      }
+      .walkthrough-body {
+        padding: 0.85rem 1rem 1rem;
+        display: grid;
+        gap: 0.85rem;
+      }
+      .walkthrough-intro {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 0.75rem;
+      }
+      .walkthrough-card {
+        padding: 0.7rem 0.85rem;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: var(--surface-2);
+        font-size: 12.5px;
+      }
+      .walkthrough-card h3 {
+        margin: 0 0 0.35rem;
+        font: 700 12px/1.2 var(--mono);
+        color: var(--cyan);
+        text-transform: uppercase;
+      }
+      .walkthrough-card p {
+        margin: 0;
+        color: var(--ink);
+      }
+      .walkthrough-table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+      }
+      .walkthrough-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        align-items: center;
+      }
       .empty {
         padding: 2rem 1rem;
         text-align: center;
@@ -515,9 +561,148 @@
           <a class="nav-link" href="https://jaeger.localhost/search" target="_blank" rel="noopener">
             Jaeger ↗
           </a>
+          <a
+            class="nav-link"
+            href="./view?file=docs/observability/localhost-playthrough-proof-guide.md"
+            target="_blank"
+            rel="noopener"
+          >
+            Walkthrough Doc ↗
+          </a>
+          <a
+            class="nav-link"
+            href="https://panoramicviewlabs.github.io/phalanx/#purpose-walkthrough"
+            target="_blank"
+            rel="noopener"
+          >
+            PVL Guide ↗
+          </a>
           <a class="nav-link" href="./" target="_blank" rel="noopener">Cockpit ↗</a>
         </div>
       </header>
+
+      <details class="panel walkthrough-panel">
+        <summary class="panel-header">
+          <span class="panel-title">
+            PVL Walkthrough · What This Cockpit Is &amp; How Game Purpose Maps to Signals
+          </span>
+          <span class="mono muted" style="font-size: 11px">
+            Click to expand: Cockpit anatomy · 6 embedded purposes · Signal matrix
+          </span>
+        </summary>
+        <div class="walkthrough-body">
+          <div class="walkthrough-intro">
+            <div class="walkthrough-card">
+              <h3>1. What /demo/panoramic Is</h3>
+              <p>
+                <code>scripts/demo-cockpit-server.mjs</code> +
+                <code>scripts/panoramic-aggregator.mjs</code> tailing
+                <code>logs/panoramic.jsonl</code> (<code>panoramic.event.v1</code>) every second.
+                Instead of counting HTTP 200 responses, it reconciles 1:1
+                <code>ingress -&gt; egress</code> causal pairs, <code>&gt;5s</code> stalled orphans,
+                <code>validateAction</code> rejections, and SHA-256
+                <code>state_hash</code> continuity against
+                <code>docs/observability/panoramic.catalog.v1.json</code>.
+              </p>
+            </div>
+            <div class="walkthrough-card">
+              <h3>2. Where Purpose Lives in Phalanx Duel</h3>
+              <p>
+                Instrumenting the duel exposed what actually matters: login is incomplete until
+                WebSocket seat bind finishes; deals must stay fog-of-war redacted; invalid packets
+                must fail closed with zero <code>state_hash</code> drift; external observers must
+                reconstruct the entire <code>2x4</code> board from emitted events; MCTS bots must
+                announce <code>bot.decision</code> pre-commit; and tab reloads must recover without
+                sequence gaps.
+              </p>
+            </div>
+          </div>
+          <div class="walkthrough-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Embedded Purpose</th>
+                  <th>Source Anchor / Seam</th>
+                  <th>Panoramic View + OTel Signal</th>
+                  <th>What Proves It Live</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Accountable HTTP -&gt; WS Identity</td>
+                  <td class="mono">auth.ts:417,566 -&gt; ws-handler.ts:209</td>
+                  <td class="mono">
+                    auth.authenticate, auth.session_bind, ws.session + ws_session_id + otel.trace_id
+                  </td>
+                  <td>Proof #1 Proven; login pairs close 1:1, 0 &gt;5s orphans</td>
+                </tr>
+                <tr>
+                  <td>Redacted Deterministic Deal</td>
+                  <td class="mono">ws-handler.ts:390,640,745-835</td>
+                  <td class="mono">match.bootstrap (match.create.ingress -&gt; egress)</td>
+                  <td>Proof #2 Proven; human &amp; bot seats deal cleanly</td>
+                </tr>
+                <tr>
+                  <td>Fail-Closed Rule Guard</td>
+                  <td class="mono">match-actor.ts:651-671 -&gt; panoramic.ts:322</td>
+                  <td class="mono">
+                    turn.action gate=validate-action rejected (err.action_rejected)
+                  </td>
+                  <td>Proof #3 Guard Proven; INTERRUPTED while Hash Chain stays VERIFIED</td>
+                </tr>
+                <tr>
+                  <td>Reconstructible Board Math</td>
+                  <td class="mono">match-actor.ts:610-650 -&gt; panoramic.ts:259</td>
+                  <td class="mono">
+                    combat.resolution (state_hash_before -&gt; after, turn_hash, PhalanxEvent)
+                  </td>
+                  <td>Proof #4 Verified; sequential hash links increment, 0 breaks</td>
+                </tr>
+                <tr>
+                  <td>Transparent Pre-Commit Bot</td>
+                  <td class="mono">match-actor.ts:610-624 (computeBotAction)</td>
+                  <td class="mono">
+                    checkpoint bot.decision -&gt; turn.action -&gt; combat.resolution
+                  </td>
+                  <td>Proof #5 Pipeline Paired; MCTS intent precedes commit</td>
+                </tr>
+                <tr>
+                  <td>Lossless Rejoin &amp; Redaction</td>
+                  <td class="mono">ws-handler.ts:205-415</td>
+                  <td class="mono">match.recovery, match.spectate (match.rejoin / match.watch)</td>
+                  <td>Proof #6 Proven; exact state_hash &amp; sequence restore</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="walkthrough-links">
+            <a
+              class="nav-link"
+              href="./view?file=docs/observability/localhost-playthrough-proof-guide.md"
+              target="_blank"
+              rel="noopener"
+            >
+              Full In-Repo Walkthrough Markdown ↗
+            </a>
+            <a
+              class="nav-link"
+              href="https://panoramicviewlabs.github.io/phalanx/#purpose-walkthrough"
+              target="_blank"
+              rel="noopener"
+            >
+              PVL Interactive Case Study (/phalanx/) ↗
+            </a>
+            <a
+              class="nav-link"
+              href="https://panoramicviewlabs.github.io/ccs/"
+              target="_blank"
+              rel="noopener"
+            >
+              Contrast: Cold Legacy Audit (/ccs/) ↗
+            </a>
+          </div>
+        </div>
+      </details>
 
       <section class="kpi-row" aria-live="polite">
         <div class="kpi">
